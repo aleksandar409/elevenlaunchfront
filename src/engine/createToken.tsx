@@ -19,6 +19,7 @@ import { createCreateMetadataAccountV3Instruction,
 } from "@metaplex-foundation/mpl-token-metadata";
 import { AnchorWallet, WalletContextState } from "@solana/wallet-adapter-react";
 import { uploadMetadata } from "../api/token";
+import { TokenCreationForm } from '../types';
 
 
 const createMint = async(mintAuthority: PublicKey, freezeAuthority: PublicKey | null, decimals: number) => {
@@ -66,24 +67,28 @@ const mintToken = async(mint: PublicKey, mintAuthority: PublicKey, mintAmount: b
     return ixs;
 }
 
-const createMetadata = async(walletCtx: AnchorWallet, mint: PublicKey, name: string, symbol: string, description: string, imgFile: File, websiteLink: string | undefined, twitterLink: string | undefined, tgLink: string | undefined, whitepaperLink: string | undefined, mintAuthority: PublicKey, updateAuthority: PublicKey, totalSupply: number, liveTime: number) => {
+const createMetadata = async (
+    walletCtx: AnchorWallet,
+    mint: PublicKey,
+    mintAuthority: PublicKey,
+    updateAuthority: PublicKey,
+    formData: TokenCreationForm
+) => {
     // console.log(`Creating metadata with mint ${mint}...`);
     if (!walletCtx.publicKey)
         throw new Error("Wallet not connected!");
 
     const metadata = {
-        name,
-        symbol,
-        description,
-        website: websiteLink,
-        twitter: twitterLink,
-        telegram: tgLink,
-        whitepaper: whitepaperLink,
-        totalsupply: totalSupply,
-        livetime: liveTime,
+        name: formData.tokenName,
+        symbol: formData.tokenTicker,
+        description: formData.tokenDescription,
+        website: formData.tokenWebsite,
+        twitter: formData.tokenTwitter,
+        telegram: formData.tokenTelegram,
+        totalsupply: formData.totalSupply,
     };
 
-    const {imageUrl, metadataUri/*, whitepaperfilename: whitePaperUri*/} = await uploadMetadata(imgFile/*, whitePaperFile*/, metadata/*, mint.toBase58()*/);
+    const {imageUrl, metadataUri} = await uploadMetadata(formData.tokenImageFile, metadata);
     if (!imageUrl || !metadataUri)
         throw new Error("Failed to upload metadata!");
 
@@ -99,8 +104,8 @@ const createMetadata = async(walletCtx: AnchorWallet, mint: PublicKey, name: str
 
     // on-chain metadata format
     const tokenMetadata = {
-        name, 
-        symbol, 
+        name: formData.tokenName, 
+        symbol: formData.tokenTicker, 
         uri: metadataUri, 
         sellerFeeBasisPoints: 0, 
         // @ts-ignore
@@ -143,7 +148,7 @@ const revokeMintAuthority = async(mint: PublicKey, mintAuthority: PublicKey) => 
 };
 
 
-export const createToken = async(walletCtx: AnchorWallet, name: string, ticker: string, description: string, imgFile: File, websiteLink: string | undefined, twitterLink: string | undefined, tgLink: string | undefined, whitepaperLink: string | undefined, totalSupply: number, liveTime: number) => {
+export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreationForm) => {
     // console.log(`${walletCtx.publicKey.toBase58()} is creating a new token with name: '${name}', ticker: '${ticker}', description: '${description}'`);
     // console.log(`  website: '${websiteLink}', twitterLink: '${twitterLink}', telegramLink: '${tgLink}'...`);
 
@@ -160,12 +165,19 @@ export const createToken = async(walletCtx: AnchorWallet, name: string, ticker: 
         // console.log('  mint:', mintKeypair.publicKey.toBase58());
 
         /* Step 2 - Create metadata */
-        const {imageUrl, ix: metadataIx} = await createMetadata(walletCtx, mintKeypair.publicKey, name, ticker, description, imgFile, websiteLink, twitterLink, tgLink, whitepaperLink, walletCtx.publicKey, walletCtx.publicKey, totalSupply, liveTime);
-        createIxs.push(metadataIx);
+        const {imageUrl, ix: metadataIx} = await createMetadata(
+            walletCtx,
+            mintKeypair.publicKey,
+            walletCtx.publicKey,
+            walletCtx.publicKey,
+            formData
+        );
+        
+            createIxs.push(metadataIx);
         // console.log('  metadata:', imageUrl, metadataIx);
         
         /* Step 3 - Mint tokens to owner */
-        const mintIxs = await mintToken(mintKeypair.publicKey, walletCtx.publicKey, BigInt(totalSupply), TOKEN_DECIMALS);
+        const mintIxs = await mintToken(mintKeypair.publicKey, walletCtx.publicKey, BigInt(formData.totalSupply), TOKEN_DECIMALS);
         createIxs = [...createIxs, ...mintIxs];
         // console.log('  minted tokens to owner');
 
@@ -174,7 +186,7 @@ export const createToken = async(walletCtx: AnchorWallet, name: string, ticker: 
         createIxs.push(revokeIx);
         // console.log('  revoked mintAuthority');
 
-        return { mintKeypair, imageUrl, createIxs/*, whitePaperUri*/ };
+        return { mintKeypair, imageUrl, createIxs };
     } catch (err) {
         console.error(`Failed to create token: ${err}`);
         if (err instanceof Error) {

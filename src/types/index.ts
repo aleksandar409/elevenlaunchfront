@@ -26,6 +26,9 @@ export interface LaunchedToken extends Token {
 export interface TokenCreationForm {
   tokenName: string;
   tokenTicker: string;
+  tokenImage: string;
+  tokenImageName: string;
+  tokenImageFile: File | null;
   tokenDescription: string;
   tokenWebsite?: string;
   tokenTwitter?: string;

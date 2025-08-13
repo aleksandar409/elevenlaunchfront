@@ -124,10 +124,20 @@ export async function uploadTokenInfo(logoFile: File) {
   return response.data;
 }
 
-export async function createUtilityTokenRequest(name: string, ticker: string, desc: string, logo: File, twitter: string | undefined, telegram: string | undefined, website: string | undefined, whitepaper: string | undefined, totalsupply: number, livetime: number, passport: File | null, nidfront: File | null, nidback: File | null, driver: File | null, email: string, userfullname: string, phonenumber: string, country: string) {
+export async function createUtilityTokenRequest(
+  name: string,
+  ticker: string,
+  desc: string,
+  logo: File,
+  twitter: string | undefined,
+  telegram: string | undefined,
+  website: string | undefined,
+  whitepaper: string | undefined,
+  totalsupply: number
+) {
   // console.log('createUtilityTokenRequest---', name, ticker, desc, logo, twitter, telegram, website, whitepaper, totalsupply, livetime)
   const result = await axiosPrivate.put(`/token/utility_token_request`, {
-    logo: logo.name, passport: passport ? passport.name : null, nidfront: nidfront ? nidfront.name : null, nidback: nidback ? nidback.name : null, driver: driver ? driver.name : null, name, ticker, desc, twitter, telegram, website, whitepaper, totalsupply, livetime, email, userfullname, phonenumber, country
+    logo: logo.name, name, ticker, desc, twitter, telegram, website, whitepaper, totalsupply
   });
   // console.log('createUtilityTokenRequest---', result.data)
 
@@ -135,15 +145,7 @@ export async function createUtilityTokenRequest(name: string, ticker: string, de
     if (result.data.id) {
       const formData = new FormData()
       formData.append('logo', logo)
-      formData.append('passport', passport)
-      formData.append('nidfront', nidfront)
-      formData.append('nidback', nidback)
-      formData.append('driver', driver)
       formData.append('logoname', result.data.logo)
-      formData.append('passportname', result.data.passport)
-      formData.append('nidfrontname', result.data.nidfront)
-      formData.append('nidbackname', result.data.nidback)
-      formData.append('drivername', result.data.driver)
 
       const response = await axiosUploadsPrivate.put('/token/request_create_utility_token', formData);
       if (response) {
