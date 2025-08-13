@@ -22,7 +22,7 @@ import { uploadMetadata } from "../api/token";
 import { TokenCreationForm } from '../types';
 
 
-const createMint = async(mintAuthority: PublicKey, freezeAuthority: PublicKey | null, decimals: number) => {
+const createMint = async(mintAuthority: PublicKey | null, freezeAuthority: PublicKey | null, decimals: number) => {
     const keypair = Keypair.generate();
     const lamports = await getMinimumBalanceForRentExemptMint(connection);
 
@@ -86,6 +86,7 @@ const createMetadata = async (
         twitter: formData.tokenTwitter,
         telegram: formData.tokenTelegram,
         totalsupply: formData.totalSupply,
+        decimals: Number(formData.decimals)
     };
 
     const {imageUrl, metadataUri} = await uploadMetadata(formData.tokenImageFile, metadata);
@@ -147,6 +148,17 @@ const revokeMintAuthority = async(mint: PublicKey, mintAuthority: PublicKey) => 
     return ix;
 };
 
+const revokeUpdateAuthority = async(mint: PublicKey, updateAuthority: PublicKey) => {
+    // console.log(`Revoking updateAuthority of token ${mint}...`);
+
+    const ix = createSetAuthorityInstruction(mint, 
+        updateAuthority, 
+        AuthorityType.MetadataPointer, 
+        null
+    );
+
+    return ix;
+};
 
 export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreationForm) => {
     // console.log(`${walletCtx.publicKey.toBase58()} is creating a new token with name: '${name}', ticker: '${ticker}', description: '${description}'`);
@@ -160,7 +172,11 @@ export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreatio
 
         // console.log("Creating token...");
         /* Step 1 - Create mint (feeAuthority disabled) */
-        const { keypair: mintKeypair , ixs: createMintIxs } = await createMint(walletCtx.publicKey, null, TOKEN_DECIMALS);
+        const { keypair: mintKeypair , ixs: createMintIxs } = await createMint(
+            walletCtx.publicKey,
+            formData.revokeFreezeAuth ? null : walletCtx.publicKey,
+            Number(formData.decimals)
+        );
         createIxs = createMintIxs;
         // console.log('  mint:', mintKeypair.publicKey.toBase58());
 
@@ -173,18 +189,27 @@ export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreatio
             formData
         );
         
-            createIxs.push(metadataIx);
+        createIxs.push(metadataIx);
         // console.log('  metadata:', imageUrl, metadataIx);
         
         /* Step 3 - Mint tokens to owner */
-        const mintIxs = await mintToken(mintKeypair.publicKey, walletCtx.publicKey, BigInt(formData.totalSupply), TOKEN_DECIMALS);
+        const mintIxs = await mintToken(mintKeypair.publicKey, walletCtx.publicKey, BigInt(formData.totalSupply), Number(formData.decimals));
         createIxs = [...createIxs, ...mintIxs];
         // console.log('  minted tokens to owner');
 
-        /* Step 4 - Revoke mintAuthority */
-        const revokeIx = await revokeMintAuthority(mintKeypair.publicKey, walletCtx.publicKey);
-        createIxs.push(revokeIx);
-        // console.log('  revoked mintAuthority');
+        if (formData.revokeMintAuth) {
+            /* Step 4 - Revoke mintAuthority */
+            const revokeIx = await revokeMintAuthority(mintKeypair.publicKey, walletCtx.publicKey);
+            createIxs.push(revokeIx);
+            // console.log('  revoked mintAuthority');
+        }
+
+        if (formData.revokeUpdateAuth) {
+            /* Step 5 - Revoke updateAuthority */
+            const revokeIx = await revokeUpdateAuthority(mintKeypair.publicKey, walletCtx.publicKey);
+            createIxs.push(revokeIx);
+            // console.log('  revoked updateAuthority');
+        }
 
         return { mintKeypair, imageUrl, createIxs };
     } catch (err) {

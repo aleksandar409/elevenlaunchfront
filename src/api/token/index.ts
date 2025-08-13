@@ -3,11 +3,10 @@ import axiosPrivate from "../axiosPrivate"
 import { axiosPublic } from "../axiosPublic"
 import axiosUploadsPrivate from "../axiosUploadsPrivate"
 
-export async function uploadMetadata(logoFile: File/*, whitePaperFile: File*/, metadata: any/*, mintAddr: string*/) {
+export async function uploadMetadata(logoFile: File, metadata: any) {
   // console.log('uploadMetadata---', logoFile, whitePaperFile, metadata, mintAddr)
   const formData = new FormData()
   formData.append('logo', logoFile)
-  // formData.append('whitepaper', whitePaperFile)
   formData.append('metadata', metadata)
   // formData.append('mintaddr', mintAddr)
 

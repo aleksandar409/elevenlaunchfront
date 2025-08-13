@@ -45,30 +45,6 @@ export const Create = (): JSX.Element => {
   const uploadimgurl = import.meta.env.VITE_PUBLIC_IMG_UPLOAD_URL;
   // console.log("utilityid : ", utilityid)
 
-  const coinAmounts = [
-    { value: 1000000, label: "1,000,000 (1M)" },
-    { value: 10000000, label: "10,000,000 (10M)" },
-    { value: 100000000, label: "100,000,000 (100M)" },
-    { value: 1000000000, label: "1,000,000,000 (1B)" },
-  ];
-
-  const liveTimes = [
-    { value: 3600, label: "1 hour" },
-    { value: 7200, label: "2 hours" },
-    { value: 10800, label: "3 hours" },
-    { value: 21600, label: "6 hours" },
-    { value: 43200, label: "12 hours" },
-    { value:86400, label: "1 day" },
-    { value:172800, label: "2 days" },
-    { value:259200, label: "3 days" },
-    { value:604800, label: "7 days" },
-    { value:1209600, label: "14 days" },
-    { value:2592000, label: "30 days" },
-    { value:5184000, label: "60 days" },
-    { value:7776000, label: "90 days" },
-    { value:31536000, label: "365 days" },
-  ];
-
   const walletCtx = useAnchorWallet();
   const contractContext = useContract();
   const navigate = useNavigate();
@@ -91,40 +67,9 @@ export const Create = (): JSX.Element => {
   const [twitterLink, setTwitterLink] = useState("")
   const [telegramLink, setTelegramLink] = useState("")
   const [websiteLink, setWebsiteLink] = useState("")
-  const [whitepaperLink, setWhitepaperLink] = useState("")
 
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
-  const [coinImage, setCoinImage] = useState<string | null>(null)
-  const [imageName, setImageName] = useState('')
-  const [imageFile, setImageFile] = useState<File | null>(null)
   const [selectedLaunchType, setSelectedLaunchType] = useState<'shared' | 'single' | null>(null);
-  const [isIDSubmitDialogOpen, setIsIDSubmitDialogOpen] = useState(false);
-  const [selectedCoinAmount, setSelectedCoinAmount] = useState<string>("1,000,000,000 (1B)");
-  const [selectedCoinAmountValue, setSelectedCoinAmountValue] = useState(1000000000);
-  const [selectedLiveTime, setSelectedLiveTime] = useState<string>("12 hours");
-  const [selectedLiveTimeValue, setSelectedLiveTimeValue] = useState(43200);
-
-  const [uCoinName, setUCoinName] = useState<string | null>(null)
-  const [uCoinTicker, setUCoinTicker] = useState<string | null>(null)
-  const [uCcoinDescription, setUCoinDescription] = useState<string | null>(null)
-  const [uCoinTwitter, setUCoinTwitter] = useState<string | null>(null)
-  const [uCoinTelegram, setUCoinTelegram] = useState<string | null>(null)
-  const [uCoinWebsite, setUCoinWebsite] = useState<string | null>(null)
-  const [uCoinWhitepaper, setUCoinWhitepaper] = useState<string | null>(null)
-  const [isUtilityDialogOpen, setIsUtilityDialogOpen] = useState<boolean>(false)
-
-  const [ppFile, setPPFile] = useState<File | null>(null);
-  const [nifFile, setNIFFile] = useState<File | null>(null);
-  const [nibFile, setNIBFile] = useState<File | null>(null);
-  const [dlFile, setDLFile] = useState<File | null>(null);
-  const [userFullName, setUserFullName] = useState<string>('');
-  const [userEmail, setUserEmail] = useState<string>('');
-  const [userPhoneNumber, setUserPhoneNumber] = useState<string>('');
-  const [userCountry, setUserCountry] = useState<string>('');
-  const [utilityToken, setUtilityToken] = useState<any>(null);
-  const [contractOwnerAddress, setContractOwnerAddress] = useState<string | null>(null);
-
-  const [tokenResult, setTokenResult] = useState<JSX.Element | null>(null);
   const [userInfo, setUserInfo] = useState<any>(null);
 
   const [showForm, setShowForm] = useState(false);
@@ -277,7 +222,7 @@ export const Create = (): JSX.Element => {
 
       let allIxs: any[] = [];
 
-      if (selectedLaunchType === "shared") {
+      if (selectedLaunchType === "single") {
         const { mintKeypair, imageUrl, createIxs } = await createToken(walletCtx, formData);
         allIxs = [...allIxs, ...createIxs];
 
