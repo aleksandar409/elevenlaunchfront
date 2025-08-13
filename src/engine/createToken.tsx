@@ -86,7 +86,7 @@ const createMetadata = async (
         twitter: formData.tokenTwitter,
         telegram: formData.tokenTelegram,
         totalsupply: formData.totalSupply,
-        decimals: Number(formData.decimals)
+        decimal: Number(formData.decimals)
     };
 
     const {imageUrl, metadataUri} = await uploadMetadata(formData.tokenImageFile, metadata);
