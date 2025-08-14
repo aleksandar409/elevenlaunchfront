@@ -1,43 +1,25 @@
-import { UploadIcon, UtilityPole, X } from "lucide-react";
-import { useRef, useState, useEffect } from "react";
-import { useAnchorWallet, useWallet } from "@solana/wallet-adapter-react";
+import { useState, useEffect } from "react";
+import { useAnchorWallet } from "@solana/wallet-adapter-react";
 import { toast } from "react-toastify"
 import { useLocation } from "react-router-dom";
 import { VersionedTransaction, 
     TransactionMessage, 
-    PublicKey,
-    LAMPORTS_PER_SOL
 } from '@solana/web3.js'
-import { format, min, max } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { useContract } from "../../contexts/ContractContext";
 import { NATIVE_MINT } from "@solana/spl-token";
-import { Disclosure, DisclosureButton, DisclosurePanel, Dialog, DialogPanel, Transition, TransitionChild } from '@headlessui/react'
 import { connection, addLookupTableInfo } from "../../engine/config";
 import { createToken } from "../../engine/createToken";
 import { updateToken, createUtilityTokenRequest, getUtilityToken, updateUtilityTokenLaunch } from "../../api/token";
 import { getUserInfo } from "../../api/user";
-import { prioritizeIxs, send, sleep } from "../../engine/utils";
+import { send, sleep } from "../../engine/utils";
 import Button from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
-import { Label } from "../../components/ui/label";
-import { RadioGroup, RadioGroupItem } from "../../components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectTrigger,
-  SelectValue,
-  SelectItem,
-} from "../../components/ui/select";
-import { Textarea } from "../../components/ui/textarea";
 import { Header } from "../../components/Header";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/ui/tooltip";
-import { Footer } from "../../components/Footer";
 import FormInput from '../../components/Forms/FormInput';
 import FormTextarea from '../../components/Forms/FormTextarea';
 import FormSelect from '../../components/Forms/FormSelect';
 import FormCheckbox from '../../components/Forms/FormCheckbox';
-import { TokenCreationForm, PageType } from '../../types';
+import { TokenCreationForm } from '../../types';
 
 export const Create = (): JSX.Element => {
   const location = useLocation();
@@ -61,14 +43,6 @@ export const Create = (): JSX.Element => {
   // @ts-ignore
   const { getOwnerAddress } = useContract();
 
-  const [coinName, setCoinName] = useState("");
-  const [ticker, setTicker] = useState("");
-  const [description, setDescription] = useState("");
-  const [twitterLink, setTwitterLink] = useState("")
-  const [telegramLink, setTelegramLink] = useState("")
-  const [websiteLink, setWebsiteLink] = useState("")
-
-  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
   const [selectedLaunchType, setSelectedLaunchType] = useState<'shared' | 'single' | null>(null);
   const [userInfo, setUserInfo] = useState<any>(null);
 
@@ -144,50 +118,6 @@ export const Create = (): JSX.Element => {
       return;
     }
 
-    // Build configuration summary
-    let configSummary = `Creating ${selectedLaunchType} launch token:\n\n`;
-    configSummary += `📋 Token Details:\n`;
-    configSummary += `• Name: ${formData.tokenName}\n`;
-    configSummary += `• Ticker: $${formData.tokenTicker}\n`;
-    configSummary += `• Description: ${formData.tokenDescription.substring(0, 50)}${formData.tokenDescription.length > 50 ? '...' : ''}\n`;
-    configSummary += `• Total Supply: ${parseInt(formData.totalSupply).toLocaleString()} tokens\n`;
-    configSummary += `• Decimals: ${formData.decimals}\n\n`;
-    
-    if (formData.tokenWebsite || formData.tokenTwitter || formData.tokenTelegram) {
-      configSummary += `🔗 Social Links:\n`;
-      if (formData.tokenWebsite) configSummary += `• Website: ${formData.tokenWebsite}\n`;
-      if (formData.tokenTwitter) configSummary += `• Twitter: ${formData.tokenTwitter}\n`;
-      if (formData.tokenTelegram) configSummary += `• Telegram: ${formData.tokenTelegram}\n`;
-      configSummary += `\n`;
-    }
-
-    configSummary += `💰 Platform Fees:\n`;
-    if (selectedLaunchType === 'shared') {
-      configSummary += `• Creation Fee: FREE\n`;
-      configSummary += `• Success Fee: 0.5% of total raised (only if launch succeeds)\n\n`;
-    } else {
-      configSummary += `• Creation Fee: 0.005 SOL (~$1) - cheapest anywhere!\n`;
-      configSummary += `• No additional fees\n\n`;
-    }
-    
-    configSummary += `🔒 Security Configuration:\n`;
-    configSummary += `• Mint Authority: ${formData.revokeMintAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
-    configSummary += `• Freeze Authority: ${formData.revokeFreezeAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
-    configSummary += `• Update Authority: ${formData.revokeUpdateAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
-    configSummary += `• LP Tokens: ${formData.burnLpTokens ? '✅ Will be burned (Secure)' : '⚠️ Will NOT be burned (Risky)'}\n\n`;
-
-    alert(configSummary);
-    
-    // Reset form and go back to discover
-    setShowForm(false);
-    setSelectedLaunchType(null);
-    // onPageChange('discover');
-
-    if (!walletCtx) {
-      toast.error('No Wallet Connected!')
-      return
-    }
-
     if (!formData.tokenName) {
       toast.error('No name!')
       return
@@ -256,28 +186,21 @@ export const Create = (): JSX.Element => {
           formData.tokenTwitter,
           formData.tokenTelegram,
           formData.tokenWebsite,
-          '',
           mintKeypair.publicKey.toBase58(),
           Number(formData.totalSupply),
-          86400,
-          0,
-          0,
-          0,
-          0,
-          false
+          Number(formData.decimals),
+          selectedLaunchType,
         );
         
           if (!result) {
           toast.dismiss(id);
           toast.error("Failed to update token info!");
-          setIsDialogOpen(false);
           return;
         }
 
         toast.dismiss(id);
-        toast.success(`Created a new bonding curve with token '${coinName}'`);
+        toast.success(`Created liquidity with token '${formData.tokenName}'`);
 
-        setIsDialogOpen(false);
         navigate(`/token/${mintKeypair.publicKey.toBase58()}`);
       } else {
         const result = await createUtilityTokenRequest(
@@ -298,13 +221,50 @@ export const Create = (): JSX.Element => {
         } else {
           toast.success(`${result.message}`);
         }
-        setIsDialogOpen(false);
 
         if (result.id) {
           navigate(`/`);
         }
       }
 
+      // Build configuration summary
+      let configSummary = `Creating ${selectedLaunchType} launch token:\n\n`;
+      configSummary += `📋 Token Details:\n`;
+      configSummary += `• Name: ${formData.tokenName}\n`;
+      configSummary += `• Ticker: $${formData.tokenTicker}\n`;
+      configSummary += `• Description: ${formData.tokenDescription.substring(0, 50)}${formData.tokenDescription.length > 50 ? '...' : ''}\n`;
+      configSummary += `• Total Supply: ${parseInt(formData.totalSupply).toLocaleString()} tokens\n`;
+      configSummary += `• Decimals: ${formData.decimals}\n\n`;
+      
+      if (formData.tokenWebsite || formData.tokenTwitter || formData.tokenTelegram) {
+        configSummary += `🔗 Social Links:\n`;
+        if (formData.tokenWebsite) configSummary += `• Website: ${formData.tokenWebsite}\n`;
+        if (formData.tokenTwitter) configSummary += `• Twitter: ${formData.tokenTwitter}\n`;
+        if (formData.tokenTelegram) configSummary += `• Telegram: ${formData.tokenTelegram}\n`;
+        configSummary += `\n`;
+      }
+
+      configSummary += `💰 Platform Fees:\n`;
+      if (selectedLaunchType === 'shared') {
+        configSummary += `• Creation Fee: FREE\n`;
+        configSummary += `• Success Fee: 0.5% of total raised (only if launch succeeds)\n\n`;
+      } else {
+        configSummary += `• Creation Fee: 0.005 SOL (~$1) - cheapest anywhere!\n`;
+        configSummary += `• No additional fees\n\n`;
+      }
+      
+      configSummary += `🔒 Security Configuration:\n`;
+      configSummary += `• Mint Authority: ${formData.revokeMintAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
+      configSummary += `• Freeze Authority: ${formData.revokeFreezeAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
+      configSummary += `• Update Authority: ${formData.revokeUpdateAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
+      configSummary += `• LP Tokens: ${formData.burnLpTokens ? '✅ Will be burned (Secure)' : '⚠️ Will NOT be burned (Risky)'}\n\n`;
+
+      alert(configSummary);
+      
+      // Reset form and go back to discover
+      setShowForm(false);
+      setSelectedLaunchType(null);
+      // onPageChange('discover');
     } catch (err) {
       console.error('handleCreateCoin err:', err);
       toast.dismiss(id);
@@ -376,7 +336,7 @@ export const Create = (): JSX.Element => {
             <FormInput
               label="Token Name"
               placeholder="e.g. My Awesome Token"
-              value={coinName}
+              value={formData.tokenName}
               onChange={(value) => setFormData({ ...formData, tokenName: value })}
               required
             />
@@ -384,7 +344,7 @@ export const Create = (): JSX.Element => {
             <FormInput
               label="Token Ticker"
               placeholder="e.g. MAT"
-              value={ticker}
+              value={formData.tokenTicker}
               onChange={(value) => setFormData({ ...formData, tokenTicker: value })}
               maxLength={10}
               required
@@ -420,7 +380,7 @@ export const Create = (): JSX.Element => {
             <FormTextarea
               label="Description"
               placeholder="Describe your token and its purpose..."
-              value={description}
+              value={formData.tokenDescription}
               onChange={(value) => setFormData({ ...formData, tokenDescription: value })}
               required
             />
@@ -436,7 +396,7 @@ export const Create = (): JSX.Element => {
                 label="🌐 Website URL"
                 type="url"
                 placeholder="https://yourproject.com"
-                value={websiteLink || ''}
+                value={formData.tokenWebsite || ''}
                 onChange={(value) => setFormData({ ...formData, tokenWebsite: value })}
               />
 
@@ -444,7 +404,7 @@ export const Create = (): JSX.Element => {
                 label="🐦 Twitter/X URL"
                 type="url"
                 placeholder="https://twitter.com/yourproject"
-                value={twitterLink || ''}
+                value={formData.tokenTwitter || ''}
                 onChange={(value) => setFormData({ ...formData, tokenTwitter: value })}
               />
 
@@ -452,7 +412,7 @@ export const Create = (): JSX.Element => {
                 label="📱 Telegram URL"
                 type="url"
                 placeholder="https://t.me/yourproject"
-                value={telegramLink || ''}
+                value={formData.tokenTelegram || ''}
                 onChange={(value) => setFormData({ ...formData, tokenTelegram: value })}
               />
             </div>

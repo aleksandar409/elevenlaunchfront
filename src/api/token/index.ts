@@ -14,9 +14,31 @@ export async function uploadMetadata(logoFile: File, metadata: any) {
   return response.data;
 }
 
-export async function updateToken(name: string, ticker: string, desc: string, logo: string, twitter: string | undefined, telegram: string | undefined, website: string | undefined, whitepaper: string | undefined, mintAddr: string, totalSupply: number, liveTime: number, initsol: number, hardcap: number, tokenbondingpercent: number, tokenliqpercent: number, utility: boolean) {
+export async function updateToken(
+  name: string,
+  ticker: string,
+  desc: string,
+  logo: string,
+  twitter: string | undefined,
+  telegram: string | undefined,
+  website: string | undefined,
+  mintAddr: string,
+  totalsupply: number,
+  decimals: number,
+  type: string,
+) {
   const result = await axiosPrivate.put(`/token/update_token`, {
-    name, ticker, desc, logo, twitter, telegram, website, whitepaper, mintAddr, totalsupply: totalSupply, livetime: liveTime, initsol, hardcap, tokenbondingpercent, tokenliqpercent, utility
+    name,
+    ticker,
+    desc,
+    logo,
+    twitter,
+    telegram,
+    website,
+    mintAddr,
+    totalsupply,
+    decimals,
+    type
   });
   return result.data;
 }
