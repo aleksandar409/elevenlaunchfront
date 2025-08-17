@@ -8,6 +8,7 @@ import {
     contract_initMainState, 
     contract_isPoolCreated, 
     contract_createPoolTx, 
+    contract_createSingleLaunchTx,
     contract_buyTx, 
     contract_sellTx, 
     contract_updateMainStateInfo, 
@@ -25,6 +26,7 @@ interface ContractContextType {
     isContractInitialized: () => Promise<any>;
     initializeContract: () => Promise<void>;
     getCreatePoolTx: (baseToken: string, baseAmount: number, quoteMint: PublicKey, quoteAmount: number, liveTime: number, initSolVer: number, hardcap: number, tokenPer: number, tokenLiqPer: number, utility: boolean) => Promise<any>;
+    getCreateSingleLaunchTx: (solLiquidity: number, tokenHold: number, tokenLiquidity: number, baseToken: string, quoteMint: PublicKey, decimals: number, vault: string) => Promise<any>;
     isPoolCreated: (baseToken: string, quoteMint: PublicKey) => Promise<any>;
     getBuyTx: (token: string, amount: number, infAddr: string, infBenefit: number, userBenefit: number) => Promise<any>;
     getSellTx: (token: string, amount: number) => Promise<any>;
@@ -98,6 +100,27 @@ const ContractContextProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
         try {
             tx = await contract_createPoolTx(walletCtx, baseToken, baseAmount, quoteMint, quoteAmount, liveTime, initSolVer, hardcap, tokenPer, tokenLiqPer, utility);
+        } catch (err) {
+            console.error(err);
+            if (err instanceof Error) {
+                throw new Error(err.message);
+            } else {
+                throw new Error(String(err));
+            }
+        }
+
+        setTxLoading(false);
+
+        return tx;
+    };
+
+    const getCreateSingleLaunchTx = async (solLiquidity: number, tokenHold: number, tokenLiquidity: number, baseToken: string, quoteMint: PublicKey, decimals: number, vault: string) => {
+        let tx = null;
+
+        setTxLoading(true);
+
+        try {
+            tx = await contract_createSingleLaunchTx(walletCtx, solLiquidity, tokenHold, tokenLiquidity, baseToken, quoteMint, decimals, vault);
         } catch (err) {
             console.error(err);
             if (err instanceof Error) {
@@ -222,6 +245,7 @@ const ContractContextProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         isContractInitialized, 
         initializeContract, 
         getCreatePoolTx, 
+        getCreateSingleLaunchTx,
         isPoolCreated, 
         getBuyTx, 
         getSellTx, 

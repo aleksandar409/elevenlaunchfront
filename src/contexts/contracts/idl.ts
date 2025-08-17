@@ -1,7 +1,7 @@
 import * as anchor from "@project-serum/anchor";
 export const IDL: anchor.Idl = {
   "version": "0.1.0",
-  "name": "nodump",
+  "name": "launcheleven",
   "instructions": [
     {
       "name": "initMainState",
@@ -10,6 +10,16 @@ export const IDL: anchor.Idl = {
           "name": "owner",
           "isMut": true,
           "isSigner": true
+        },
+        {
+          "name": "feeRecipient",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "vault",
+          "isMut": true,
+          "isSigner": false
         },
         {
           "name": "mainState",
@@ -48,6 +58,11 @@ export const IDL: anchor.Idl = {
           "isSigner": false
         },
         {
+          "name": "vault",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
           "name": "systemProgram",
           "isMut": false,
           "isSigner": false
@@ -63,7 +78,7 @@ export const IDL: anchor.Idl = {
       ]
     },
     {
-      "name": "createPool",
+      "name": "createSingleLaunch",
       "accounts": [
         {
           "name": "creator",
@@ -72,11 +87,6 @@ export const IDL: anchor.Idl = {
         },
         {
           "name": "mainState",
-          "isMut": true,
-          "isSigner": false
-        },
-        {
-          "name": "poolState",
           "isMut": true,
           "isSigner": false
         },
@@ -120,7 +130,7 @@ export const IDL: anchor.Idl = {
         {
           "name": "input",
           "type": {
-            "defined": "CreatePoolInput"
+            "defined": "CreateSingleLaunchPoolInput"
           }
         }
       ]
@@ -330,8 +340,8 @@ export const IDL: anchor.Idl = {
             "type": "publicKey"
           },
           {
-            "name": "initVirtQuoteReserves",
-            "type": "u64"
+            "name": "vault",
+            "type": "publicKey"
           },
           {
             "name": "tradingFee",
@@ -459,40 +469,20 @@ export const IDL: anchor.Idl = {
       }
     },
     {
-      "name": "CreatePoolInput",
+      "name": "CreateSingleLaunchPoolInput",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "baseAmount",
+            "name": "solLiquidity",
             "type": "u64"
           },
           {
-            "name": "quoteAmount",
+            "name": "tokenHold",
             "type": "u64"
           },
           {
-            "name": "endTime",
-            "type": "i64"
-          },
-          {
-            "name": "utility",
-            "type": "bool"
-          },
-          {
-            "name": "virtSolInitReserve",
-            "type": "u64"
-          },
-          {
-            "name": "realSolThreshold",
-            "type": "u64"
-          },
-          {
-            "name": "tokenPercentSellThresold",
-            "type": "u64"
-          },
-          {
-            "name": "tokenPercentLiqThresold",
+            "name": "tokenLiquidity",
             "type": "u64"
           }
         ]
@@ -509,28 +499,23 @@ export const IDL: anchor.Idl = {
           "index": false
         },
         {
-          "name": "baseMint",
-          "type": "publicKey",
+          "name": "isShared",
+          "type": "bool",
           "index": false
         },
         {
-          "name": "baseReserves",
+          "name": "tokenReserves",
           "type": "u64",
           "index": false
         },
         {
-          "name": "quoteReserves",
+          "name": "solReserves",
           "type": "u64",
           "index": false
         },
         {
           "name": "timestamp",
           "type": "i64",
-          "index": false
-        },
-        {
-          "name": "totalTokenSupply",
-          "type": "u64",
           "index": false
         }
       ]

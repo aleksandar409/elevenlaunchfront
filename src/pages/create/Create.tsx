@@ -23,9 +23,7 @@ import { TokenCreationForm } from '../../types';
 
 export const Create = (): JSX.Element => {
   const location = useLocation();
-  const utilityid = location.pathname.split("utilityid:")[1];
   const uploadimgurl = import.meta.env.VITE_PUBLIC_IMG_UPLOAD_URL;
-  // console.log("utilityid : ", utilityid)
 
   const walletCtx = useAnchorWallet();
   const contractContext = useContract();
@@ -38,13 +36,16 @@ export const Create = (): JSX.Element => {
   const {
     isContractInitialized, 
     getCreatePoolTx, 
-    getBuyTx 
+    getBuyTx,
+    getCreateSingleLaunchTx,
+    initializeContract
   } = contractContext;
   // @ts-ignore
   const { getOwnerAddress } = useContract();
 
   const [selectedLaunchType, setSelectedLaunchType] = useState<'shared' | 'single' | null>(null);
   const [userInfo, setUserInfo] = useState<any>(null);
+  const [contractOwnerAddress, setContractOwnerAddress] = useState<string | null>(null);
 
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<TokenCreationForm>({
@@ -97,6 +98,36 @@ export const Create = (): JSX.Element => {
   };
 
   useEffect(() => {
+    const getContractOwner = async () => {
+      const contractOwner = await getOwnerAddress();
+      if (contractOwner) {
+        setContractOwnerAddress(contractOwner.toBase58());
+      }
+    }
+    getContractOwner();
+
+    const initialize = async () => {
+      // console.log("Initializing contract...", wallet?.publicKey?.toBase58());
+      if (!walletCtx) return;
+
+      let id;
+      try {
+        const isInitialized = await isContractInitialized();
+        if (!isInitialized) {
+          id = toast.loading("Initializing program...");
+          await initializeContract();
+          toast.dismiss(id);
+          toast.success("Initialized program");
+        }
+      } catch (err: any) {
+        // console.log("initializeProgram error:", err.message);
+        toast.dismiss(id);
+        toast.error("Failed to initialized program: " + err.message);
+      }
+    };
+
+    initialize();
+
     const fetchUserInfo = async () => {
       if (walletCtx?.publicKey?.toBase58()) {
         const userInfo = await getUserInfo(walletCtx?.publicKey?.toBase58());
@@ -110,7 +141,7 @@ export const Create = (): JSX.Element => {
       }
     }
     fetchUserInfo();
-  }, [utilityid, walletCtx]);
+  }, [walletCtx]);
 
   const handleCreateCoin = async () => {
     if (!walletCtx) {
@@ -156,8 +187,11 @@ export const Create = (): JSX.Element => {
         const { mintKeypair, imageUrl, createIxs } = await createToken(walletCtx, formData);
         allIxs = [...allIxs, ...createIxs];
 
-        const createPoolIx = await getCreatePoolTx(mintKeypair.publicKey.toBase58(), Number(formData.totalSupply), NATIVE_MINT, 0.0015, 86400, 0, 0, 0, 0, false);
-        allIxs.push(createPoolIx);
+        // const createPoolIx = await getCreatePoolTx(mintKeypair.publicKey.toBase58(), Number(formData.totalSupply), NATIVE_MINT, 0.0015, 86400, 0, 0, 0, 0, false);
+        // allIxs.push(createPoolIx);
+
+        const createSingleLaunchIx = await getCreateSingleLaunchTx(Number(formData.initialLiquidity), Number(formData.totalSupply), Number(formData.totalSupply), mintKeypair.publicKey.toBase58(), NATIVE_MINT, Number(formData.decimals), contractOwnerAddress);
+        allIxs.push(createSingleLaunchIx);
 
         // if (Number(amount) > 0) {
         //   const buyIx = await getBuyTx(mintKeypair.publicKey.toBase58(), Number(amount), null, 0, 0);
@@ -190,6 +224,16 @@ export const Create = (): JSX.Element => {
           Number(formData.totalSupply),
           Number(formData.decimals),
           selectedLaunchType,
+          Number(formData.slotPrice),
+          Number(formData.numberOfSlots),
+          Number(formData.initialLiquidity),
+          formData.vestingSchedule,
+          formData.enableTransferHook,
+          formData.requireStaking,
+          formData.revokeMintAuth,
+          formData.revokeFreezeAuth,
+          formData.revokeUpdateAuth,
+          formData.burnLpTokens,
         );
         
           if (!result) {

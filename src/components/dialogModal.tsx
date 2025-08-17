@@ -25,8 +25,8 @@ export default function DialogModal({ isDialogOpen, setIsDialogOpen }:{ isDialog
               <div className="flex flex-col items-center justify-center">
                 <h2 className="text-lg text-white font-bold">How it works</h2>
                 <h5 className="text-center text-white font-semibold pt-2 pb-7">
-                  BlaiCap prevents rugs by enforcing security features on all created tokens.
-                  Every coin launched on BlaiCap is subject to strict rules to protect users and
+                  LaunchEleven prevents rugs by enforcing security features on all created tokens.
+                  Every coin launched on LaunchEleven is subject to strict rules to protect users and
                   ensure transparency.
                 </h5>
               </div>
@@ -40,7 +40,7 @@ export default function DialogModal({ isDialogOpen, setIsDialogOpen }:{ isDialog
                 <p className="text-white text-center">step 7: you can claim deposited SOL if bonding curve not graduated in live time</p>
               </div>
               <div onClick={handleOutsideClick} className="w-full text-center pt-6">
-                <span className="text-white text-center cursor-pointer">{"[I'm ready to pump with BlaiCap]"}</span>
+                <span className="text-white text-center cursor-pointer">{"[I'm ready to pump with LaunchEleven]"}</span>
               </div>
             </div>
           </div>

@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       hmr: {
-        host: 'blaicap.shop', // Set to your domain name or public IP
+        host: 'launcheleven.com', // Set to your domain name or public IP
       },
     },
     build: {

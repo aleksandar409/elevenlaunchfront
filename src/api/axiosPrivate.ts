@@ -5,7 +5,7 @@ const STORAGE_KEY = "token";
 
 // console.log("axios.defaults.baseURL", axios.defaults.baseURL);
 const axiosPrivate = axios.create({
-  baseURL: import.meta.env.VITE_PUBLIC_BACKEND_URL, // should be like: https://backend.blaicap.shop/api
+  baseURL: import.meta.env.VITE_PUBLIC_BACKEND_URL, // should be like: https://backend.launcheleven.com/api
 });
 
 axiosPrivate.interceptors.request.use(

@@ -34,10 +34,10 @@ export const WalletProviders: FC<{ children: React.ReactNode }> = ({ children })
                     projectId: '785f34dec460ea10d77f92ab7df4883b', 
                     relayUrl: 'wss://relay.walletconnect.com', 
                     metadata: {
-                        name: 'BlaiCap',
-                        description: 'No dump',
-                        url: 'https://blaicap.shop',
-                        icons: ['https://blaicap.shop/icon.png']
+                        name: 'LaunchEleven',
+                        description: 'LaunchEleven',
+                        url: 'https://launcheleven.com',
+                        icons: ['https://launcheleven.com/icon.png']
                     }
                 } 
             }),

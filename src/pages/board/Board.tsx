@@ -452,7 +452,7 @@ export const Board = (): JSX.Element => {
                                 />
                               </TooltipTrigger>
                               <TooltipContent>
-                                <div>The top-performing coin by market cap created on BlaiCap in the last 30 days.</div>
+                                <div>The top-performing coin by market cap created on LaunchEleven in the last 30 days.</div>
                               </TooltipContent>
                             </Tooltip>
                           </TooltipProvider>
@@ -474,7 +474,7 @@ export const Board = (): JSX.Element => {
                         <div className="w-[80%] self-center text-center">
                           <p className={`text-base w-full break-words break-normal`} style={{ overflowWrap: 'anywhere'}}>
                             <span className="text-white">
-                              The top-performing coin by market cap created on BlaiCap in the last 30 days.
+                              The top-performing coin by market cap created on LaunchEleven in the last 30 days.
                             </span>
                           </p>
                         </div>

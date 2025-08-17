@@ -236,6 +236,75 @@ export const contract_createPoolTx = async (walletCtx: AnchorWallet | undefined,
     return ix;
 };
 
+export const contract_createSingleLaunchTx = async (
+    walletCtx: AnchorWallet | undefined,
+    solLiquidity: number,
+    tokenHold: number,
+    tokenLiquidity: number, 
+    baseToken: string, 
+    quoteMint: PublicKey, 
+    decimals: number,
+    vault: string
+) => {
+    if (!walletCtx) {
+        console.error("Invalid wallet");
+        return null
+        // throw new WalletNotConnectedError();
+    }
+
+    const creator = walletCtx.publicKey;
+    const program = getProgram(walletCtx);
+    const mainStateKey = await Keys.getMainStateKey();
+    
+    if (!(mainStateKey instanceof PublicKey) || !program) {
+        console.error("Invalid mainStateKey or Program: must be a PublicKey");
+        return null
+    }
+
+    const baseMint = new PublicKey(baseToken);
+    if (!baseMint || !quoteMint)
+        throw new Error("Invalid token");
+    
+    const creatorBaseAta = getAssociatedTokenAddressSync(baseMint, creator);
+    const poolStateKey = await Keys.getPoolStateKey(baseMint, quoteMint);
+    if (!(poolStateKey instanceof PublicKey)) {
+        console.error("Invalid poolStateKey: must be a PublicKey");
+        return null
+    }
+
+    const vaultKey = new PublicKey(vault);
+    // if (!(vaultKey instanceof PublicKey)) {
+    //     throw new Error("Invalid vaultKey: must be a PublicKey");
+    // }
+
+    const solLiquidityAmount = new BN(Math.floor(solLiquidity * (10 ** 9)));
+    const tokenHoldAmount = new BN(Math.floor(tokenHold * (10 ** decimals)));
+    const tokenLiquidityAmount = new BN(Math.floor(tokenLiquidity * (10 ** decimals)));
+
+    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
+    const ix = await program.methods
+        .createSingleLaunch({ solLiquidity: solLiquidityAmount, tokenHold: tokenHoldAmount, tokenLiquidity: tokenLiquidityAmount })
+        .accounts({
+            creator, 
+            mainState: mainStateKey, 
+            vault: vaultKey,
+            baseMint, 
+            creatorBaseAta,
+            reserverBaseAta,
+            systemProgram: SystemProgram.programId, 
+            tokenProgram: TOKEN_PROGRAM_ID, 
+            associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID
+        })
+        // .preInstructions([web3.ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 })]);
+        .instruction();
+
+    const newTx = new Transaction();
+    newTx.add(ix);
+    console.log ("simulation::: \n", connection.simulateTransaction(newTx));
+
+    return ix;
+};
+
 export const contract_buyTx = async (walletCtx: AnchorWallet | undefined, baseToken: string, solAmount: number, infAddr: string, infBenefit: number, userBenefit: number) => {
     if (!walletCtx) {
         console.error("Invalid wallet");

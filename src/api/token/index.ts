@@ -26,6 +26,16 @@ export async function updateToken(
   totalsupply: number,
   decimals: number,
   type: string,
+  slotPrice: number,
+  numberOfSlots: number,
+  initialLiquidity: number,
+  vestingSchedule: string,
+  enableTransferHook: boolean,
+  requireStaking: boolean,
+  revokeMintAuth: boolean,
+  revokeFreezeAuth: boolean,
+  revokeUpdateAuth: boolean,
+  burnLpTokens: boolean,
 ) {
   const result = await axiosPrivate.put(`/token/update_token`, {
     name,
@@ -38,7 +48,17 @@ export async function updateToken(
     mintAddr,
     totalsupply,
     decimals,
-    type
+    type,
+    slotPrice,
+    numberOfSlots,
+    initialLiquidity,
+    vestingSchedule,
+    enableTransferHook,
+    requireStaking,
+    revokeMintAuth,
+    revokeFreezeAuth,
+    revokeUpdateAuth,
+    burnLpTokens,
   });
   return result.data;
 }

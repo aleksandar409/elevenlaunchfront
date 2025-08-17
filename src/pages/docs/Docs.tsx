@@ -12,7 +12,7 @@ export const Docs = (): JSX.Element => {
     title: "Privacy Policy",
     lastUpdated: "Last Updated: 20 April 2025",
     introduction: [
-      'This Privacy Notice outlines how blaicap.shop ("BlaiCap", "we", "our", or "us") collects, uses, and protects your personal data when you use our services, including our website and platform (collectively, the "Platform").',
+      'This Privacy Notice outlines how launcheleven.com ("LaunchEleven", "we", "our", or "us") collects, uses, and protects your personal data when you use our services, including our website and platform (collectively, the "Platform").',
       "By using the Platform, you agree to the terms of this Privacy Notice. If you do not agree, please do not access or use our services.",
     ],
     sections: [
@@ -60,7 +60,7 @@ export const Docs = (): JSX.Element => {
       },
       {
         title:
-          "8. Children's Privacy BlaiCap is not directed to individuals under 18. We do not knowingly collect data from minors.",
+          "8. Children's Privacy LaunchEleven is not directed to individuals under 18. We do not knowingly collect data from minors.",
       },
       {
         title:
@@ -68,22 +68,22 @@ export const Docs = (): JSX.Element => {
       },
     ],
     contact:
-      "Contact Us: For any privacy-related inquiries, please contact: support@blaicap.shop",
+      "Contact Us: For any privacy-related inquiries, please contact: support@launcheleven.com",
   };
 
   const tosData = {
     title: "Terms of Service",
     lastUpdated: "Last Updated: 20 April 2025",
     introduction: [
-      'Welcome to blaicap.shop ("BlaiCap", "we", "our"). These Terms of Service ("Terms") govern your use of our website and platform (the "Platform").\nBy using our Platform, you agree to these Terms.',
+      'Welcome to launcheleven.com ("LaunchEleven", "we", "our"). These Terms of Service ("Terms") govern your use of our website and platform (the "Platform").\nBy using our Platform, you agree to these Terms.',
     ],
     sections: [
       {
-        title: "1. Eligibility You must be at least 18 years old to use BlaiCap. By using the Platform, you affirm you meet this requirement.",
+        title: "1. Eligibility You must be at least 18 years old to use LaunchEleven. By using the Platform, you affirm you meet this requirement.",
         points: [],
       },
       {
-        title: "2. Platform Purpose BlaiCap is a decentralized launchpad platform enabling users to create, discover, and trade tokens, including meme and utility tokens.",
+        title: "2. Platform Purpose LaunchEleven is a decentralized launchpad platform enabling users to create, discover, and trade tokens, including meme and utility tokens.",
         points: [],
       },
       {
@@ -104,7 +104,7 @@ export const Docs = (): JSX.Element => {
         ],
       },
       {
-        title: "6. Ownership and IP All content, branding, and trademarks on the Platform belong to BlaiCap or its licensors. You may not reproduce or use without permission.",
+        title: "6. Ownership and IP All content, branding, and trademarks on the Platform belong to LaunchEleven or its licensors. You may not reproduce or use without permission.",
         points: [],
       },
       {
@@ -112,7 +112,7 @@ export const Docs = (): JSX.Element => {
         points: [],
       },
       {
-        title: "8. Limitation of Liability To the maximum extent allowed by law, BlaiCap is not liable for indirect, incidental, or consequential damages, including lost profits or data.",
+        title: "8. Limitation of Liability To the maximum extent allowed by law, LaunchEleven is not liable for indirect, incidental, or consequential damages, including lost profits or data.",
         points: [],
       },
       {
@@ -124,22 +124,22 @@ export const Docs = (): JSX.Element => {
         points: [],
       },
     ],
-    contact: "Contact Us: Questions about these Terms? Email: support@blaicap.shop",
+    contact: "Contact Us: Questions about these Terms? Email: support@launcheleven.com",
   };
 
   const feesData = {
     title: "Fees Policy",
     lastUpdated: "Last Updated: 20 April 2025",
     introduction: [
-      "blaicap.shop provides a decentralized token launch and trading platform. In order to maintain platform operations and incentivize long-term sustainability, we apply the following fee structure.",
+      "launcheleven.com provides a decentralized token launch and trading platform. In order to maintain platform operations and incentivize long-term sustainability, we apply the following fee structure.",
     ],
     sections: [
       {
-        title: "1. Trade Fees A small percentage fee is applied to each token trade conducted via the BlaiCap Platform. This fee supports platform development, maintenance, and ecosystem growth.",
+        title: "1. Trade Fees A small percentage fee is applied to each token trade conducted via the LaunchEleven Platform. This fee supports platform development, maintenance, and ecosystem growth.",
         points: [],
       },
       {
-        title: "2. Token Creation Fee To create a token on BlaiCap, a fixed fee is charged in SOL (Solana). This fee helps cover network transaction costs and verification procedures.",
+        title: "2. Token Creation Fee To create a token on LaunchEleven, a fixed fee is charged in SOL (Solana). This fee helps cover network transaction costs and verification procedures.",
         points: [],
       },
       {
@@ -158,22 +158,22 @@ export const Docs = (): JSX.Element => {
         points: [],
       },
     ],
-    contact: "Questions? Email us at support@blaicap.shop for any clarification on our fees.",
+    contact: "Questions? Email us at support@launcheleven.com for any clarification on our fees.",
   };
 
   const riskData = {
     title: "Risk Disclosure Statement",
     lastUpdated: "Last Updated: 20 April 2025",
     introduction: [
-      "This document informs users about the inherent risks associated with using the BlaiCap platform and participating in token creation, purchase, and trading.",
+      "This document informs users about the inherent risks associated with using the LaunchEleven platform and participating in token creation, purchase, and trading.",
     ],
     sections: [
       {
-        title: "1. No Investment Advice BlaiCap does not provide investment, legal, tax, or financial advice. All content on the Platform is for informational purposes only and should not be considered professional advice.",
+        title: "1. No Investment Advice LaunchEleven does not provide investment, legal, tax, or financial advice. All content on the Platform is for informational purposes only and should not be considered professional advice.",
         points: [],
       },
       {
-        title: "2. Token Risk Tokens launched or traded on BlaiCap may have no intrinsic value, utility, or future potential. Users may experience partial or total loss of their funds. Conduct your own due diligence before participating",
+        title: "2. Token Risk Tokens launched or traded on LaunchEleven may have no intrinsic value, utility, or future potential. Users may experience partial or total loss of their funds. Conduct your own due diligence before participating",
         points: [],
       },
       {
@@ -181,24 +181,24 @@ export const Docs = (): JSX.Element => {
         points: [],
       },
       {
-        title: "4. Regulatory Uncertainty The legal and regulatory environment for digital assets is evolving. Tokens available on BlaiCap may be subject to future legal restrictions or enforcement actions in your jurisdiction.",
+        title: "4. Regulatory Uncertainty The legal and regulatory environment for digital assets is evolving. Tokens available on LaunchEleven may be subject to future legal restrictions or enforcement actions in your jurisdiction.",
         points: [],
       },
       {
-        title: "5. Platform Risk Although we strive for secure and uninterrupted service, bugs, outages, exploits, or vulnerabilities may occur. BlaiCap is not liable for loss resulting from technical issues.",
+        title: "5. Platform Risk Although we strive for secure and uninterrupted service, bugs, outages, exploits, or vulnerabilities may occur. LaunchEleven is not liable for loss resulting from technical issues.",
         points: [],
       },
       {
-        title: "6. User Responsibility Users are solely responsible for the security of their wallets, private keys, and credentials. BlaiCap cannot recover lost access or reverse transactions.",
+        title: "6. User Responsibility Users are solely responsible for the security of their wallets, private keys, and credentials. LaunchEleven cannot recover lost access or reverse transactions.",
         points: [],
       },
       {
-        title: "7. No Guarantees BlaiCap does not guarantee the success, profitability, or legitimacy of any project or token listed on the Platform.",
+        title: "7. No Guarantees LaunchEleven does not guarantee the success, profitability, or legitimacy of any project or token listed on the Platform.",
         points: [],
       },
     ],
     contact:
-      "Proceed With Caution By using BlaiCap, you acknowledge and accept these risks. If you do not understand or are unwilling to accept the risks, do not use the Platform.",
+      "Proceed With Caution By using LaunchEleven, you acknowledge and accept these risks. If you do not understand or are unwilling to accept the risks, do not use the Platform.",
   };
 
   const getContent = () => {
