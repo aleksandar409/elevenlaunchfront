@@ -26,7 +26,7 @@ interface ContractContextType {
     isContractInitialized: () => Promise<any>;
     initializeContract: () => Promise<void>;
     getCreatePoolTx: (baseToken: string, baseAmount: number, quoteMint: PublicKey, quoteAmount: number, liveTime: number, initSolVer: number, hardcap: number, tokenPer: number, tokenLiqPer: number, utility: boolean) => Promise<any>;
-    getCreateSingleLaunchTx: (solLiquidity: number, tokenHold: number, tokenLiquidity: number, baseToken: string, quoteMint: PublicKey, decimals: number, vault: string) => Promise<any>;
+    getCreateSingleLaunchTx: (solLiquidity: number, tokenLiquidity: number, baseToken: string, quoteMint: PublicKey, decimals: number, vault: string) => Promise<any>;
     isPoolCreated: (baseToken: string, quoteMint: PublicKey) => Promise<any>;
     getBuyTx: (token: string, amount: number, infAddr: string, infBenefit: number, userBenefit: number) => Promise<any>;
     getSellTx: (token: string, amount: number) => Promise<any>;
@@ -114,13 +114,13 @@ const ContractContextProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return tx;
     };
 
-    const getCreateSingleLaunchTx = async (solLiquidity: number, tokenHold: number, tokenLiquidity: number, baseToken: string, quoteMint: PublicKey, decimals: number, vault: string) => {
+    const getCreateSingleLaunchTx = async (solLiquidity: number, tokenLiquidity: number, baseToken: string, quoteMint: PublicKey, decimals: number, vault: string) => {
         let tx = null;
 
         setTxLoading(true);
 
         try {
-            tx = await contract_createSingleLaunchTx(walletCtx, solLiquidity, tokenHold, tokenLiquidity, baseToken, quoteMint, decimals, vault);
+            tx = await contract_createSingleLaunchTx(walletCtx, solLiquidity, tokenLiquidity, baseToken, quoteMint, decimals, vault);
         } catch (err) {
             console.error(err);
             if (err instanceof Error) {

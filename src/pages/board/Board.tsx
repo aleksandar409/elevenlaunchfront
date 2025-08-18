@@ -19,7 +19,7 @@ import { findTokens, getKing } from "../../api/token/index";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/ui/tooltip";
 import { getPassedTime } from "../../engine/utils";
 import { DATATYPE_LASTTOKEN, DATATYPE_LASTTRADE } from "../../engine/consts";
-import { Footer } from "../../components/Footer";
+// import { Footer } from "../../components/Footer";
 import { useWebSocket } from "../../contexts/WebSocketContext";
 import { awaitingTokens, launchedTokens } from '../../data/mockData';
 import AwaitingTokenCard from '../../components/Cards/AwaitingTokenCard';
@@ -39,6 +39,7 @@ const orderType = [
 ];
 
 export const Board = (): JSX.Element => {
+  console.log("Board--::::::::--")
   const {socket} = useWebSocket();
   const [tokenList, setTokenList] = useState<any[]>([]);
   const searchTokenName = useRef<HTMLInputElement | null>(null);
@@ -52,7 +53,7 @@ export const Board = (): JSX.Element => {
   const [currentPage, setCurrentPage] = useState(1);
   const [kingTokens, setKingTokens] = useState<any[]>([]);
   const [coinType, setCoinType] = useState<string>("all");
-  const [liveStatus, setLiveStatus] = useState<string>("live");
+  const [liveStatus, setLiveStatus] = useState<string>("all");
   const itemsPerPage = import.meta.env.VITE_ITEMS_PER_PAGE;
 
   interface KingToken {
@@ -109,6 +110,7 @@ export const Board = (): JSX.Element => {
   }, [socket]);
 
   useEffect(() => {
+    console.log("-------------------------------")
     getTokenList(
       // searchTokenName.current!.value,
       "",
@@ -130,6 +132,7 @@ export const Board = (): JSX.Element => {
       coinType,
       liveStatus
     );
+    console.log('getTokenList---', result)
     setTokenList(Array.isArray(result) ? result : []);
   };
 
@@ -306,8 +309,13 @@ export const Board = (): JSX.Element => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {launchedTokens.map((token) => (
-                <LaunchedTokenCard key={token.id} token={token} />
+              {tokenList.map((token, index) => (
+                <Link
+                  key={index}
+                  to={`/token/${token.mintAddr}`}
+                >
+                <LaunchedTokenCard key={index} token={token} />
+                </Link>
               ))}
             </div>
           </section>

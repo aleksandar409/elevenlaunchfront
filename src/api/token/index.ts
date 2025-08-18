@@ -64,7 +64,9 @@ export async function updateToken(
 }
 
 export async function findTokens(name: string, sort_condition: string, sort_order: string, nsfw: number, coin_type: string, live_time: string) {
+  console.log('findTokens--::::::::--', name, sort_condition, sort_order, nsfw, coin_type, live_time)
   const result = await axiosPublic.get(`/token/find_tokens?name=${name}&sort_condition=${sort_condition.replace('sort: ', '')}&sort_order=${sort_order.replace('Order: ', '')}&include_nsfw=${nsfw}&coin_type=${coin_type}&live_time=${live_time}`)
+  console.log('findTokens--::::::::--', result.data)
   return result.data
 }
 
@@ -76,6 +78,7 @@ export async function getKing() {
 export async function getToken(mintAddr: string, userId: any) {
   const userIdStr = encodeURIComponent(JSON.stringify(userId))
   const result = await axiosPublic.get(`/token/get_token_info?mintAddr=${mintAddr}&userId=${userIdStr}`)
+  // console.log('getToken---', result.data)
   return result.data
 }
 

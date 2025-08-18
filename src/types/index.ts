@@ -2,7 +2,7 @@ export interface Token {
   id: number;
   name: string;
   ticker: string;
-  icon: string;
+  logo: string;
   description: string;
   totalSupply: string;
   decimals: number;
@@ -46,6 +46,7 @@ export interface TokenCreationForm {
   revokeFreezeAuth: boolean;
   revokeUpdateAuth: boolean;
   burnLpTokens: boolean;
+  tokenHold: string;
 }
 
 export type PageType = 'discover' | 'create' | 'about';

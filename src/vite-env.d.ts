@@ -11,6 +11,8 @@ interface ImportMetaEnv {
     readonly VITE_PUBLIC_IMAGE_URL: string;
     readonly VITE_PUBLIC_IMAGE_UPLOAD_URL: string;
     readonly VITE_ADMIN_ADDRESS: string;
+    readonly VITE_FEE_ADDRESS: string;
+    readonly VITE_VAULT_ADDRESS: string;
     readonly VITE_ITEMS_PER_PAGE: number;
     readonly VITE_PUBLIC_IMG_UPLOAD_URL: string;
     readonly VITE_FEE_PRE_DIV: number;

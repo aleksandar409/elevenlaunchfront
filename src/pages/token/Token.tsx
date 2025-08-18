@@ -33,7 +33,7 @@ import { send, jitoSend, getPassedTime } from "../../engine/utils";
 import { connection } from "../../engine/config";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/ui/tooltip";
 import { getUserInfoKey } from "../../contexts/contracts/keys";
-import { Footer } from "../../components/Footer";
+// import { Footer } from "../../components/Footer";
 import { FEE_PRE_DIV } from "../../contexts/contracts/constants";
 import { token } from "@project-serum/anchor/dist/cjs/utils";
 import { DATATYPE_LASTTRADE } from "../../engine/consts";
@@ -69,6 +69,7 @@ export const TokenPage = (): JSX.Element => {
   const walletCtx = useAnchorWallet();
   const {socket} = useWebSocket();
   const { isPoolComplete: isPoolCompleted, getUserInfo, isPoolCreated, getTradingFee } = useContract() as ContractContextType;
+  const [setShow, setSetShow] = useState(false);
 
   const totalSupplyAmounts = [
     { value: 1000000, label: "1M" },
@@ -92,10 +93,9 @@ export const TokenPage = (): JSX.Element => {
     twitter: string;
     telegram: string;
     website: string;
-    whitepaper: string;
     cdate: Date;
-    marketCap: number;
-    virtLiq: number;
+    // marketCap: number;
+    // virtLiq: number;
     walletAddr: string;
     username: string;
     avatar: string;
@@ -103,7 +103,6 @@ export const TokenPage = (): JSX.Element => {
     solBalance: number;
     replies: number;
     bondingCurveProgress: number;
-    kingOfTheHillProgress: number;
     crownDate: Date;
     tokensAvailableForSale: number;
     realQuoteReserve: number;
@@ -111,11 +110,11 @@ export const TokenPage = (): JSX.Element => {
     hardcap: number;
     kingcap: number;
     totalsupply: number;
-    livetime: number;
     seedStep: number;
     raydiumpoolid: string;
     complete: boolean;
-    completeDate: Date;
+    completeDate: Date; 
+    type: string;
   }
 
   const [tokenInfo, setTokenInfo] = useState<TokenInfo | null>(null);
@@ -125,19 +124,20 @@ export const TokenPage = (): JSX.Element => {
   const [tradeHistory, setTradeHistory] = useState<any[] | null>(null);
   const [postType, setPostType] = useState('normal')
   const [mentionReplyId, setMentionReplyId] = useState('')
-  const [chartType, setChartType] = useState('pump chart')
+  const [chartType, setChartType] = useState('current chart')
   const [isMobile, setIsMobile] = useState(false)
   const [isBook, setIsBook] = useState(false)
   const below600 = useMedia('(max-width: 600px)')
   const below800 = useMedia('(max-width: 800px)')
   const [isPoolComplete, setIsPoolComplete] = useState(false)
+  const [isSingleLaunch, setIsSingleLaunch] = useState(false)
   const [created, setIsPoolCreated] = useState(null)
   const [tradingFee, setTradingFee] = useState<number | null>(null)
 
   const [visibleSection, setVisibleSection] = useState('buy-sell');
   const [activeButton, setActiveButton] = useState('buy-sell');
   const [totalSupply, setTotalSupply] = useState<string>("1B");
-  const [leftLiveTimeStr, setLeftLiveTimeStr] = useState<string>("");
+  // const [leftLiveTimeStr, setLeftLiveTimeStr] = useState<string>("");
 
   const [tokenResult, setTokenResult] = useState<JSX.Element | null>(null);
   const [couponResult, setCouponResult] = useState<JSX.Element | null>(null);
@@ -261,11 +261,12 @@ export const TokenPage = (): JSX.Element => {
       if (selectedAmount) {
         setTotalSupply(selectedAmount.label);
       }
-      let leftLivetimeStr = getPassedTime(result.livetime);
-      setLeftLiveTimeStr(leftLivetimeStr);
+      // let leftLivetimeStr = getPassedTime(result.livetime);
+      // setLeftLiveTimeStr(leftLivetimeStr);
 
       // console.log("result ==== ", result)
       setTokenInfo(result)
+      setIsSingleLaunch(result.type === "single")
     }
   }
 
@@ -464,8 +465,8 @@ export const TokenPage = (): JSX.Element => {
           <div className='flex flex-row w-full gap-4 max-sm:hidden px-0 sm:px-10'>
             <span className='text-sm text-[#808080]'>{tokenInfo?.name}</span>
             <span className='text-sm text-[#808080]'>{tokenInfo?.ticker}</span>
-            <span className='text-sm text-green-300'>Market cap: ${tokenInfo?.marketCap.toFixed(2)}</span>
-            <span className='text-sm text-green-300'>Virtual liquidity: ${tokenInfo?.virtLiq !== null ? tokenInfo?.virtLiq.toFixed(0) : '9,737'}</span>
+            {/* <span className='text-sm text-green-300'>Market cap: ${tokenInfo?.marketCap.toFixed(2)}</span> */}
+            {/* <span className='text-sm text-green-300'>Virtual liquidity: ${tokenInfo?.virtLiq !== null ? tokenInfo?.virtLiq.toFixed(0) : '9,737'}</span> */}
             <div className="flex items-center text-[#C0C0C0]">
               <label htmlFor="copy-ca">CA:</label>
               <input
@@ -504,8 +505,8 @@ export const TokenPage = (): JSX.Element => {
         <section className='z-10 flex flex-col sm:flex-row font-sans'>
           <div className={`section ${(visibleSection === 'buy-sell' || isLargeScreen) ? 'active' : 'hidden'} z-10 flex sm:hidden flex-col w-full border-2 border-[#71647d] bg-gradient-to-b from-[#583071] to-[#3f245e] rounded-xl`}>
             <div className="flex">
-              <p className='text-sm text-green-300 ml-4 mt-2'>Market cap: <span className='text-white'>{((tokenInfo?.marketCap || 0) / 1000).toFixed(2)}k</span></p>
-              <TooltipProvider>
+              {/* <p className='text-sm text-green-300 ml-4 mt-2'>Market cap: <span className='text-white'>{((tokenInfo?.marketCap || 0) / 1000).toFixed(2)}k</span></p> */}
+              {/* <TooltipProvider>
                 <div className='text-sm text-green-300 ml-2 mt-2'>Live status:
                 { tokenInfo?.complete ? (
                   <span className='inline-flex ml-1'>
@@ -554,7 +555,7 @@ export const TokenPage = (): JSX.Element => {
                   </>
                 )}
                 </div>
-              </TooltipProvider>
+              </TooltipProvider> */}
             </div>
             <div className="flex items-center p-2 mx-2 text-[#C0C0C0]">
               <label htmlFor="copy-ca">CA:</label>
@@ -577,7 +578,7 @@ export const TokenPage = (): JSX.Element => {
                 copy
               </button>
             </div>
-            { isPoolComplete ? (
+            { isPoolComplete || isSingleLaunch ? (
               <div className="flex flex-col p-4 border-[#71647d] border-1 bg-[#544464] rounded-xl m-3">
                 <div className='flex gap-2'>
                   <div className='relative w-full'>
@@ -650,7 +651,7 @@ export const TokenPage = (): JSX.Element => {
                     <button type="button" className={clsx('rounded-md text-base text-center py-3 uppercase w-full', currentMode === 'sell' ? 'bg-red-400 text-black font-bold' : 'bg-transparent text-[#808080]')} onClick={() => setCurrentMode('sell')}>sell</button>
                   </div>
                 </div>*/}
-                { tokenInfo?.livetime >= 0 ? (
+                {/* { tokenInfo?.livetime >= 0 ? ( */}
                   <div className='flex flex-col gap-3 pt-6'>
                     <div className='flex flex-row-reverse'>
                       {/* <button type='button' className={clsx('bg-[#262634] rounded-full px-4 py-[10px] text-sm text-white', currentMode === 'buy' ? 'visible' : 'invisible')} onClick={() => {
@@ -705,29 +706,29 @@ export const TokenPage = (): JSX.Element => {
                     )}
                     <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onTrade}>BUY</button>
                   </div>
-                ) : (
+                {/* ) : (
                   <div className='flex flex-col gap-3 pt-6'>
                     <div className="text-white text-sm">Claim {userTradeSol} SOL available</div>
                     <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onClaim}>CLAIM</button>
                   </div>
-                )}
+                )} */}
               </div>
             ) }
           </div>
 
           <div className='z-10 flex flex-col w-full'>
-            {isPoolComplete === true && (visibleSection === 'chart' || isLargeScreen) && (
+            {(isPoolComplete === true || isSingleLaunch) && (visibleSection === 'chart' || isLargeScreen) && (
               <div className='flex items-center gap-2 rounded-md w-fit mb-2 px-2 sm:px-10'>
                 <p className='text-green-300 text-xl'>raydium pool seeded! view the coin on raydium</p>
                 <a href={`https://dexscreener.com/solana/${addr}`} target='_blank' className='text-xl font-medium hover:underline text-green-500'>here</a>
               </div>
             )}
-            {isPoolComplete === true && (visibleSection === 'chart' || isLargeScreen) && (
+            {/* {(isPoolComplete === true || isSingleLaunch) && (visibleSection === 'chart' || isLargeScreen) && (
               <div className='flex gap-2 pb-2 px-2 sm:px-10'>
                 <div className={clsx('rounded-md text-base px-2 py-1 cursor-pointer text-black', chartType === 'pump chart' ? 'bg-[#32ee80] font-bold' : 'bg-green-300')} onClick={() => setChartType('pump chart')}>Pump chart</div>
                 <div className={clsx('rounded-md text-base px-2 py-1 cursor-pointer text-black', chartType === 'current chart' ? 'bg-[#32ee80] font-bold' : 'bg-green-300')} onClick={() => setChartType('current chart')}>Current chart</div>
               </div>
-            )}
+            )} */}
             {/* Luka: show on chart */}
             {addr !== undefined && tokenInfo !== null && chartType === 'pump chart' && (visibleSection === 'chart' || isLargeScreen) && (
               <div className="px-2 sm:px-10">
@@ -738,213 +739,218 @@ export const TokenPage = (): JSX.Element => {
               <iframe className={`w-full px-2 sm:px-10 h-[600px]`} src={`https://dexscreener.com/solana/${addr}?embed=1&theme=dark&trades=0&info=0`}></iframe>
             )}
             <div className='flex flex-col gap-[17px] px-0 sm:px-10 py-4 sm:py-6'>
-              <div className='sm:flex sm:gap-6 hidden'>
+              {/* <div className='sm:flex sm:gap-6 hidden'>
                 <button type='button' className={clsx('text-base w-[120px] h-[35px] rounded-md text-black', currentTab === 'Thread' ? 'bg-[#32ee80] font-bold' : 'bg-green-300')} onClick={() => setCurrentTab('Thread')}>Comments</button>
                 <button type='button' className={clsx('text-base w-[120px] h-[35px] rounded-md text-black', currentTab === 'Trades' ? 'bg-[#32ee80] font-bold' : 'bg-green-300')} onClick={() => setCurrentTab('Trades')}>Transactions</button>
-              </div>
-              {(currentTab === 'Thread' && isLargeScreen) || (visibleSection === 'buy-sell' && !isLargeScreen) ? (
-                <div className='flex flex-col gap-4'>
-                  <div className='flex flex-col gap-[10px] p-1 bg-[#241937] rounded-xl'>
-                    <div className='flex gap-1 items-center'>
-                      <img
-                        src={(tokenInfo?.avatar !== null && tokenInfo?.avatar !== undefined) ? `${import.meta.env.VITE_PUBLIC_AVATAR_UPLOAD_URL}/${tokenInfo?.avatar}` : '/favicon-16x16.png'}
-                        width={16}
-                        height={16}
-                        alt=""
-                      />
-                      <Link to={`/profile/${tokenInfo?.walletAddr}`} className='bg-green-300 rounded-[4px] text-sm px-1 hover:underline !text-black'>{tokenInfo?.username}</Link>
-                      {/* <p className='text-xs text-[#808080]'>{format(new Date(tokenInfo?.cdate), "MM/dd/yyyy, HH:mm:ss")}</p> */}
-                    </div>
-                    <div className='flex gap-[22px]'>
-                      {tokenInfo?.logo !== null && (
-                        <img
-                          className='h-fit rounded-md'
-                          src={tokenInfo?.logo}
-                          width={128}
-                          height={128}
-                          alt=""
-                        />
-                      )}
-                      <div className='flex flex-col'>
-                        <div className='flex flex-row gap-4'>
-                          <p className='text-sm text-white flex flex-col'>
-                            <span className='font-bold'>{`${tokenInfo?.name} (${tokenInfo?.ticker})`}</span>
-                            <span className='text-[#808080]' style={{ overflowWrap: 'anywhere' }}>{tokenInfo?.desc}</span>
-                          </p>
-                          
-                          <img
-                            src="/favicon-32x32.png"
-                            width={24}
-                            height={24}
-                            alt=""
-                            className='mb-auto'
-                          />
-                        </div>
-                        {/* <div className='flex flex-col'>
-                          <p className='text-sm text-white'>Created by: <span className='text-[#808080]'>{tokenInfo?.username}</span></p>
-                          <p className='text-sm text-white'>Market cap: <span className='text-[#808080]'>{(tokenInfo?.marketCap / 1000).toFixed(2)}k</span></p>
-                          <p className='text-sm text-white'>Replies: <span className='text-[#808080]'>{tokenInfo?.replies}</span></p>
-                        </div> */}
-                      </div>
-                    </div>
-                  </div>
-                  {threadData !== null && threadData.map((item, index) => {
-                    return (
-                      <div key={index} className='flex flex-col gap-2 p-1 bg-[#241937] rounded-xl'>
+              </div> */}
+              { setShow && 
+                <>
+                  {(currentTab === 'Thread' && isLargeScreen) || (visibleSection === 'buy-sell' && !isLargeScreen) ? (
+                    <div className='flex flex-col gap-4'>
+                      <div className='flex flex-col gap-[10px] p-1 bg-[#241937] rounded-xl'>
                         <div className='flex gap-1 items-center'>
                           <img
-                            src={(item.avatar !== null && item.avatar !== undefined) ? `${import.meta.env.VITE_PUBLIC_AVATAR_UPLOAD_URL}/${item.avatar}` : '/favicon-16x16.png'}
+                            src={(tokenInfo?.avatar !== null && tokenInfo?.avatar !== undefined) ? `${import.meta.env.VITE_PUBLIC_AVATAR_UPLOAD_URL}/${tokenInfo?.avatar}` : '/favicon-16x16.png'}
                             width={16}
                             height={16}
                             alt=""
                           />
-                          <Link to={`/profile/${item.walletAddr}`} className='bg-green-300 rounded-[4px] text-sm px-1 hover:underline !text-black'>{item.username}</Link>
-                          <p className='text-xs text-[#808080]'>{format(new Date(item.cdate), "MM/dd/yyyy, HH:mm:ss")}</p>
-                          {/* <div className='flex gap-2 items-center'>
-                          <div className='cursor-pointer' onClick={async () => {
-                            if (item.liked === true)
-                              await dislikeReply(item.replyMentionId)
-                            else
-                              await likeReply(item.replyMentionId)
-                            getThreadInfo()
-                          }}>
-                            <svg width="16" height="16" viewBox="0 0 15 15" fill="#ef4444" xmlns="http://www.w3.org/2000/svg"><path d="M1.35248 4.90532C1.35248 2.94498 2.936 1.35248 4.89346 1.35248C6.25769 1.35248 6.86058 1.92336 7.50002 2.93545C8.13946 1.92336 8.74235 1.35248 10.1066 1.35248C12.064 1.35248 13.6476 2.94498 13.6476 4.90532C13.6476 6.74041 12.6013 8.50508 11.4008 9.96927C10.2636 11.3562 8.92194 12.5508 8.00601 13.3664C7.94645 13.4194 7.88869 13.4709 7.83291 13.5206C7.64324 13.6899 7.3568 13.6899 7.16713 13.5206C7.11135 13.4709 7.05359 13.4194 6.99403 13.3664C6.0781 12.5508 4.73641 11.3562 3.59926 9.96927C2.39872 8.50508 1.35248 6.74041 1.35248 4.90532Z" fill={item.liked === true ? '#ef4444' : 'white'} fillRule="evenodd" clipRule="evenodd"></path></svg>
-                          </div>
-                          <p className='text-xs text-[#808080]'>{item.likes}</p>
-                          <p className='text-xs text-[#808080] cursor-pointer hover:underline' onClick={() => {
-                            setMentionReplyId(item.replyMentionId)
-                            setIsPostDialogOpen(true)
-                          }}>#{item.replyMentionId}</p>
-                        </div> */}
-                          {item.buySell === 1 && (
-                            <p className='flex gap-1 items-center text-green-300'>
-                              {`bought ${item.quoteAmount} SOL`}
-                            </p>
-                          )}
-                          {item.buySell === 2 && (
-                            <p className='flex gap-1 items-center text-red-600'>
-                              {`sold ${item.baseAmount}${tokenInfo?.ticker}`}
-                            </p>
-                          )}
+                          <Link to={`/profile/${tokenInfo?.walletAddr}`} className='bg-green-300 rounded-[4px] text-sm px-1 hover:underline !text-black'>{tokenInfo?.username}</Link>
+                          {/* <p className='text-xs text-[#808080]'>{format(new Date(tokenInfo?.cdate), "MM/dd/yyyy, HH:mm:ss")}</p> */}
                         </div>
                         <div className='flex gap-[22px]'>
-                          {item.image !== null && (
+                          {tokenInfo?.logo !== null && (
                             <img
                               className='h-fit rounded-md'
-                              src={`${import.meta.env.VITE_PUBLIC_IMAGE_UPLOAD_URL}/${item.image}`}
+                              src={tokenInfo?.logo}
                               width={128}
                               height={128}
                               alt=""
                             />
                           )}
-                          <p className='text-sm text-white'>{item.comment}</p>
+                          <div className='flex flex-col'>
+                            <div className='flex flex-row gap-4'>
+                              <p className='text-sm text-white flex flex-col'>
+                                <span className='font-bold'>{`${tokenInfo?.name} (${tokenInfo?.ticker})`}</span>
+                                <span className='text-[#808080]' style={{ overflowWrap: 'anywhere' }}>{tokenInfo?.desc}</span>
+                              </p>
+                              
+                              <img
+                                src="/favicon-32x32.png"
+                                width={24}
+                                height={24}
+                                alt=""
+                                className='mb-auto'
+                              />
+                            </div>
+                            {/* <div className='flex flex-col'>
+                              <p className='text-sm text-white'>Created by: <span className='text-[#808080]'>{tokenInfo?.username}</span></p>
+                              <p className='text-sm text-white'>Market cap: <span className='text-[#808080]'>{(tokenInfo?.marketCap / 1000).toFixed(2)}k</span></p>
+                              <p className='text-sm text-white'>Replies: <span className='text-[#808080]'>{tokenInfo?.replies}</span></p>
+                            </div> */}
+                          </div>
                         </div>
                       </div>
-                    )
-                  })}
-                  <p className='flex text-white text-xl mt-3 hover:underline cursor-pointer w-fit m-auto' onClick={() => {
-                    setMentionReplyId('')
-                    setIsPostDialogOpen(true)
-                  }}>
-                    [Post a reply]
-                  </p>
-                </div>
-              ) : (visibleSection === 'transactions' || isLargeScreen) && (
-                <div className="border-x-2 border-t-2 border-[#71647d] rounded-xl overflow-hidden">
-                  <table className="w-full text-[#808080] text-sm">
-                    <thead className="border-b-2 border-[#71647d]">
-                      <tr>
-                        <th className="py-2 text-center align-middle">account</th>
-                        <th className="py-2 text-center align-middle">type</th>
-                        <th className="py-2 text-center align-middle">SOL</th>
-                        <th className="py-2 text-center align-middle">{tokenInfo?.ticker || 'Token'}</th>
-                        {isLargeScreen && <th className="py-2 text-center align-middle">Time</th>}
-                        {isLargeScreen == true ?
-                          <th className="py-2 text-center align-middle">transaction</th> : <th className="py-2 text-center align-middle">txn</th>}
-
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {tradeHistory === null ? (
-                        <tr className="border-b-2 border-[#71647d]">
-                          <td colSpan={6} className="text-center text-white py-4 align-middle">
-                            No data
-                          </td>
-                        </tr>
-                      ) : tradeHistory.length === 0 ? (
-                        <tr className="border-b-2 border-[#71647d]">
-                          <td colSpan={6} className="text-center text-white py-4 align-middle">
-                            No data
-                          </td>
-                        </tr>
-                      ) : (
-                        tradeHistory.map((item, index) => (
-                          <tr key={index} className="!bg-[#241937] border-b-2 border-[#71647d]">
-                            <td className="flex items-center justify-center my-3 sm:px-3 text-center align-middle">
-                              <div className="image rounded-full overflow-hidden">
-                                <img
-                                  width={16}
-                                  height={16}
-                                  src={item.avatar ? `${import.meta.env.VITE_PUBLIC_AVATAR_UPLOAD_URL}/${item.avatar}` : "/favicon-16x16.png"}
-                                  alt="avatar"
-                                />
+                      {threadData !== null && threadData.map((item, index) => {
+                        return (
+                          <div key={index} className='flex flex-col gap-2 p-1 bg-[#241937] rounded-xl'>
+                            <div className='flex gap-1 items-center'>
+                              <img
+                                src={(item.avatar !== null && item.avatar !== undefined) ? `${import.meta.env.VITE_PUBLIC_AVATAR_UPLOAD_URL}/${item.avatar}` : '/favicon-16x16.png'}
+                                width={16}
+                                height={16}
+                                alt=""
+                              />
+                              <Link to={`/profile/${item.walletAddr}`} className='bg-green-300 rounded-[4px] text-sm px-1 hover:underline !text-black'>{item.username}</Link>
+                              <p className='text-xs text-[#808080]'>{format(new Date(item.cdate), "MM/dd/yyyy, HH:mm:ss")}</p>
+                              {/* <div className='flex gap-2 items-center'>
+                              <div className='cursor-pointer' onClick={async () => {
+                                if (item.liked === true)
+                                  await dislikeReply(item.replyMentionId)
+                                else
+                                  await likeReply(item.replyMentionId)
+                                getThreadInfo()
+                              }}>
+                                <svg width="16" height="16" viewBox="0 0 15 15" fill="#ef4444" xmlns="http://www.w3.org/2000/svg"><path d="M1.35248 4.90532C1.35248 2.94498 2.936 1.35248 4.89346 1.35248C6.25769 1.35248 6.86058 1.92336 7.50002 2.93545C8.13946 1.92336 8.74235 1.35248 10.1066 1.35248C12.064 1.35248 13.6476 2.94498 13.6476 4.90532C13.6476 6.74041 12.6013 8.50508 11.4008 9.96927C10.2636 11.3562 8.92194 12.5508 8.00601 13.3664C7.94645 13.4194 7.88869 13.4709 7.83291 13.5206C7.64324 13.6899 7.3568 13.6899 7.16713 13.5206C7.11135 13.4709 7.05359 13.4194 6.99403 13.3664C6.0781 12.5508 4.73641 11.3562 3.59926 9.96927C2.39872 8.50508 1.35248 6.74041 1.35248 4.90532Z" fill={item.liked === true ? '#ef4444' : 'white'} fillRule="evenodd" clipRule="evenodd"></path></svg>
                               </div>
-                              <Link
-                                to={`/profile/${item.walletAddr}`}
-                                className="px-1 ml-2 bg-white rounded-[4px] text-sm text-black"
-                              >
-                                {item.username}
-                              </Link>
-                            </td>
-                            <td className="px-3 text-center align-middle">
-                              <span className={item.isBuy ? "text-green-300" : "text-red-600"}>
-                                {item.isBuy ? "Buy" : "Sell"}
-                              </span>
-                            </td>
-                            <td className="text-center align-middle">{item.quoteAmount?.toFixed(4)}</td>
-                            <td className="text-center align-middle">
-                              {item.baseAmount >= 1000000
-                                ? `${(item.baseAmount / 1000000).toFixed(2)}m`
-                                : item.baseAmount >= 1000
-                                  ? `${(item.baseAmount / 1000).toFixed(2)}k`
-                                  : item.baseAmount.toFixed(2)}
-                            </td>
-                            {isLargeScreen &&
-                              <td className="text-center align-middle">
-                                {new Date(item.date).toLocaleString()}
-                              </td>}
-                            <td className="text-center align-middle flex justify-center">
-                              <a
-                                href={`https://solscan.io/tx/${item.txhash}`}
-                                target="_blank"
-                                className="text-sm hover:underline"
-                              >
-                                {isLargeScreen == true ?
-                                  item.txhash?.substr(0, 6) :
-                                  <svg
-                                    width="15"
-                                    height="15"
-                                    viewBox="0 0 15 15"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="text-gray-400"
-                                  >
-                                    <path
-                                      d="M3 2C2.44772 2 2 2.44772 2 3V12C2 12.5523 2.44772 13 3 13H12C12.5523 13 13 12.5523 13 12V8.5C13 8.22386 12.7761 8 12.5 8C12.2239 8 12 8.22386 12 8.5V12H3V3L6.5 3C6.77614 3 7 2.77614 7 2.5C7 2.22386 6.77614 2 6.5 2H3ZM12.8536 2.14645C12.9015 2.19439 12.9377 2.24964 12.9621 2.30861C12.9861 2.36669 12.9996 2.4303 13 2.497L13 2.5V2.50049V5.5C13 5.77614 12.7761 6 12.5 6C12.2239 6 12 5.77614 12 5.5V3.70711L6.85355 8.85355C6.65829 9.04882 6.34171 9.04882 6.14645 8.85355C5.95118 8.65829 5.95118 8.34171 6.14645 8.14645L11.2929 3H9.5C9.22386 3 9 2.77614 9 2.5C9 2.22386 9.22386 2 9.5 2H12.4999H12.5C12.5678 2 12.6324 2.01349 12.6914 2.03794C12.7504 2.06234 12.8056 2.09851 12.8536 2.14645Z"
-                                      fill="currentColor"
-                                      fillRule="evenodd"
-                                      clipRule="evenodd"
-                                    ></path>
-                                  </svg>}
-                              </a>
-                            </td>
+                              <p className='text-xs text-[#808080]'>{item.likes}</p>
+                              <p className='text-xs text-[#808080] cursor-pointer hover:underline' onClick={() => {
+                                setMentionReplyId(item.replyMentionId)
+                                setIsPostDialogOpen(true)
+                              }}>#{item.replyMentionId}</p>
+                            </div> */}
+                              {item.buySell === 1 && (
+                                <p className='flex gap-1 items-center text-green-300'>
+                                  {`bought ${item.quoteAmount} SOL`}
+                                </p>
+                              )}
+                              {item.buySell === 2 && (
+                                <p className='flex gap-1 items-center text-red-600'>
+                                  {`sold ${item.baseAmount}${tokenInfo?.ticker}`}
+                                </p>
+                              )}
+                            </div>
+                            <div className='flex gap-[22px]'>
+                              {item.image !== null && (
+                                <img
+                                  className='h-fit rounded-md'
+                                  src={`${import.meta.env.VITE_PUBLIC_IMAGE_UPLOAD_URL}/${item.image}`}
+                                  width={128}
+                                  height={128}
+                                  alt=""
+                                />
+                              )}
+                              <p className='text-sm text-white'>{item.comment}</p>
+                            </div>
+                          </div>
+                        )
+                      })}
+                      <p className='flex text-white text-xl mt-3 hover:underline cursor-pointer w-fit m-auto' onClick={() => {
+                        setMentionReplyId('')
+                        setIsPostDialogOpen(true)
+                      }}>
+                        [Post a reply]
+                      </p>
+                    </div>
+                  ) : (visibleSection === 'transactions' || isLargeScreen) && (
+                    <div className="border-x-2 border-t-2 border-[#71647d] rounded-xl overflow-hidden">
+                      <table className="w-full text-[#808080] text-sm">
+                        <thead className="border-b-2 border-[#71647d]">
+                          <tr>
+                            <th className="py-2 text-center align-middle">account</th>
+                            <th className="py-2 text-center align-middle">type</th>
+                            <th className="py-2 text-center align-middle">SOL</th>
+                            <th className="py-2 text-center align-middle">{tokenInfo?.ticker || 'Token'}</th>
+                            {isLargeScreen && <th className="py-2 text-center align-middle">Time</th>}
+                            {isLargeScreen == true ?
+                              <th className="py-2 text-center align-middle">transaction</th> : <th className="py-2 text-center align-middle">txn</th>}
+
                           </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                        </thead>
+                        <tbody>
+                          {tradeHistory === null ? (
+                            <tr className="border-b-2 border-[#71647d]">
+                              <td colSpan={6} className="text-center text-white py-4 align-middle">
+                                No data
+                              </td>
+                            </tr>
+                          ) : tradeHistory.length === 0 ? (
+                            <tr className="border-b-2 border-[#71647d]">
+                              <td colSpan={6} className="text-center text-white py-4 align-middle">
+                                No data
+                              </td>
+                            </tr>
+                          ) : (
+                            tradeHistory.map((item, index) => (
+                              <tr key={index} className="!bg-[#241937] border-b-2 border-[#71647d]">
+                                <td className="flex items-center justify-center my-3 sm:px-3 text-center align-middle">
+                                  <div className="image rounded-full overflow-hidden">
+                                    <img
+                                      width={16}
+                                      height={16}
+                                      src={item.avatar ? `${import.meta.env.VITE_PUBLIC_AVATAR_UPLOAD_URL}/${item.avatar}` : "/favicon-16x16.png"}
+                                      alt="avatar"
+                                    />
+                                  </div>
+                                  <Link
+                                    to={`/profile/${item.walletAddr}`}
+                                    className="px-1 ml-2 bg-white rounded-[4px] text-sm text-black"
+                                  >
+                                    {item.username}
+                                  </Link>
+                                </td>
+                                <td className="px-3 text-center align-middle">
+                                  <span className={item.isBuy ? "text-green-300" : "text-red-600"}>
+                                    {item.isBuy ? "Buy" : "Sell"}
+                                  </span>
+                                </td>
+                                <td className="text-center align-middle">{item.quoteAmount?.toFixed(4)}</td>
+                                <td className="text-center align-middle">
+                                  {item.baseAmount >= 1000000
+                                    ? `${(item.baseAmount / 1000000).toFixed(2)}m`
+                                    : item.baseAmount >= 1000
+                                      ? `${(item.baseAmount / 1000).toFixed(2)}k`
+                                      : item.baseAmount.toFixed(2)}
+                                </td>
+                                {isLargeScreen &&
+                                  <td className="text-center align-middle">
+                                    {new Date(item.date).toLocaleString()}
+                                  </td>}
+                                <td className="text-center align-middle flex justify-center">
+                                  <a
+                                    href={`https://solscan.io/tx/${item.txhash}`}
+                                    target="_blank"
+                                    className="text-sm hover:underline"
+                                  >
+                                    {isLargeScreen == true ?
+                                      item.txhash?.substr(0, 6) :
+                                      <svg
+                                        width="15"
+                                        height="15"
+                                        viewBox="0 0 15 15"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="text-gray-400"
+                                      >
+                                        <path
+                                          d="M3 2C2.44772 2 2 2.44772 2 3V12C2 12.5523 2.44772 13 3 13H12C12.5523 13 13 12.5523 13 12V8.5C13 8.22386 12.7761 8 12.5 8C12.2239 8 12 8.22386 12 8.5V12H3V3L6.5 3C6.77614 3 7 2.77614 7 2.5C7 2.22386 6.77614 2 6.5 2H3ZM12.8536 2.14645C12.9015 2.19439 12.9377 2.24964 12.9621 2.30861C12.9861 2.36669 12.9996 2.4303 13 2.497L13 2.5V2.50049V5.5C13 5.77614 12.7761 6 12.5 6C12.2239 6 12 5.77614 12 5.5V3.70711L6.85355 8.85355C6.65829 9.04882 6.34171 9.04882 6.14645 8.85355C5.95118 8.65829 5.95118 8.34171 6.14645 8.14645L11.2929 3H9.5C9.22386 3 9 2.77614 9 2.5C9 2.22386 9.22386 2 9.5 2H12.4999H12.5C12.5678 2 12.6324 2.01349 12.6914 2.03794C12.7504 2.06234 12.8056 2.09851 12.8536 2.14645Z"
+                                          fill="currentColor"
+                                          fillRule="evenodd"
+                                          clipRule="evenodd"
+                                        ></path>
+                                      </svg>}
+                                  </a>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              }
+              
             </div>
           </div>
           {(visibleSection === 'information' || isLargeScreen) && (
@@ -954,7 +960,7 @@ export const TokenPage = (): JSX.Element => {
                 alt="Astronaut"
                 src="/moonruler.png"
               /> */}
-              {isPoolComplete ? (
+              {isPoolComplete || isSingleLaunch ? (
                 <div className="hidden sm:flex flex-col p-4 border-b-2 border-[#71647d]">
                   <div className='flex gap-2'>
                     <div className='relative w-full'>
@@ -1035,7 +1041,7 @@ export const TokenPage = (): JSX.Element => {
                     </div>
                   </div> */}
                   
-                  { tokenInfo?.livetime >= 0 ? (
+                  {/* { tokenInfo?.livetime >= 0 ? ( */}
                     <div className='hidden sm:flex flex-col gap-3 pt-6'>
                       <div className='flex flex-row-reverse'>
                         {/* <button type='button' className={clsx('bg-[#262634] rounded-full px-4 py-[10px] text-sm text-white', currentMode === 'buy' ? 'visible' : 'invisible')} onClick={() => {
@@ -1090,12 +1096,12 @@ export const TokenPage = (): JSX.Element => {
                       )}
                       <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onTrade}>BUY</button>
                     </div>
-                  ) : (
+                  {/* ) : (
                     <div className='hidden sm:flex flex-col gap-3 pt-6'>
                       <div className="text-white text-sm">Claim {userTradeSol} SOL available</div>
                       <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onClaim}>CLAIM</button>
                     </div>
-                  )}
+                  )} */}
                 </div>
               )}
               
@@ -1126,12 +1132,11 @@ export const TokenPage = (): JSX.Element => {
                     </svg>
                   </a>
                 )}
-                {tokenInfo?.whitepaper && (
+                {/* {tokenInfo?.whitepaper && (
                   <a href={`${tokenInfo?.whitepaper}`} target='_blank' className='flex justify-center items-center gap-2'>
-                    {/* <p className='text-sm font-semibold text-white'>Whitepaper</p> */}
                     <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21.5 5.31967V18.3297C21.5 18.6597 21.1801 18.8898 20.8501 18.7998C18.4661 18.1208 16.073 18.1177 13.687 19.3077C13.486 19.4077 13.249 19.2717 13.249 19.0467V5.85276C13.249 5.78576 13.2701 5.71877 13.3091 5.66477C13.9321 4.80977 14.896 4.21471 16.019 4.07871C17.831 3.85871 19.5731 4.07879 21.2141 4.86179C21.3891 4.94479 21.5 5.12667 21.5 5.31967ZM8.97998 4.07968C7.16798 3.85968 5.42591 4.07976 3.78491 4.86276C3.61091 4.94576 3.5 5.12777 3.5 5.32077V18.3308C3.5 18.6608 3.8199 18.8908 4.1499 18.8008C6.5339 18.1218 8.92699 18.1187 11.313 19.3087C11.514 19.4087 11.751 19.2727 11.751 19.0477V5.85373C11.751 5.78673 11.7299 5.71974 11.6909 5.66574C11.0669 4.81074 10.104 4.21568 8.97998 4.07968Z" fill="white"></path></svg>
                   </a>
-                )}
+                )} */}
               </div>
               <div className={`section ${(visibleSection === 'information' || isLargeScreen) ? 'active' : 'hidden'} flex flex-col gap-4 p-6`}>
                 <div className='flex gap-[22px] items-center'>
@@ -1155,7 +1160,7 @@ export const TokenPage = (): JSX.Element => {
                     </div>
                     <div className='flex flex-col'>
                       <p className='text-sm text-white'>Created by: <span className='text-[#808080]'>{tokenInfo?.username}</span></p>
-                      <TooltipProvider>
+                      {/* <TooltipProvider>
                         <div className='text-sm text-white'>Live status:
                           { tokenInfo?.complete ? (
                             <span className='inline-flex ml-1'>
@@ -1203,12 +1208,12 @@ export const TokenPage = (): JSX.Element => {
                             </>
                           )}
                         </div>
-                      </TooltipProvider>
+                      </TooltipProvider> */}
                       
                       <p className="text-sm text-white">Total supply: <span className='text-[#808080]'>{totalSupply}</span></p>
-                      <p className='text-sm text-white'>Market cap: <span className='text-[#808080]'>{((tokenInfo?.marketCap || 0) / 1000).toFixed(2)}k</span></p>
+                      {/* <p className='text-sm text-white'>Market cap: <span className='text-[#808080]'>{((tokenInfo?.marketCap || 0) / 1000).toFixed(2)}k</span></p> */}
                       {/* <p className='text-sm text-white'>Market cap: <span className='text-[#808080]'>${tokenInfo?.marketCap.toFixed(2)}</span></p> */}
-                      <p className='text-sm text-white'>Replies: <span className='text-[#808080]'>{tokenInfo?.replies}</span></p>
+                      {/* <p className='text-sm text-white'>Replies: <span className='text-[#808080]'>{tokenInfo?.replies}</span></p> */}
                     </div>
                   </div>
                 </div>
@@ -1219,20 +1224,19 @@ export const TokenPage = (): JSX.Element => {
                   </div>
                 ) : (
                   <>
-                    { tokenInfo?.livetime >= 0 && (
+                    {/* { tokenInfo?.livetime >= 0 && ( */}
                       <>
-                        <div className='flex flex-col gap-2'>
+                        {/* <div className='flex flex-col gap-2'>
                           <p className='text-sm text-white font-medium'>bonding curve progress: {tokenInfo?.bondingCurveProgress.toFixed(1)}%</p>
-                          {/* <Progress progress={tokenInfo!.bondingCurveProgress} size="sm" color="white" theme={ProgressTheme} /> */}
                           <ProgressBar value={tokenInfo?.bondingCurveProgress} className="h-2" />
-                        </div>
-                        <p className='text-xs font-medium text-[#808080]'>
+                        </div> */}
+                        {/* <p className='text-xs font-medium text-[#808080]'>
                           when the market cap reaches ${tokenInfo?.hardcap?.toFixed(0)} all the liquidity from the bonding curve will be deposited into Raydium and burned. progression increases as the price goes up.
                           <br />
                           <br />
-                          there are {isPoolComplete ? 0 : (tokenInfo?.tokensAvailableForSale !== null ? tokenInfo?.tokensAvailableForSale.toFixed(0) : '751,404,142')} tokens still available for sale in the bonding curve and there is {isPoolComplete ? 0 : (tokenInfo?.realQuoteReserve !== null ? tokenInfo?.realQuoteReserve.toFixed(4) : '1,213')} SOL in the bonding curve.
-                        </p>
-                        <div className='flex flex-col gap-2'>
+                          there are {(isPoolComplete || isSingleLaunch) ? 0 : (tokenInfo?.tokensAvailableForSale !== null ? tokenInfo?.tokensAvailableForSale.toFixed(0) : '751,404,142')} tokens still available for sale in the bonding curve and there is {(isPoolComplete || isSingleLaunch) ? 0 : (tokenInfo?.realQuoteReserve !== null ? tokenInfo?.realQuoteReserve.toFixed(4) : '1,213')} SOL in the bonding curve.
+                        </p> */}
+                        {/* <div className='flex flex-col gap-2'>
                           {tokenInfo?.crownDate ? (
                             <>
                               <p className='text-base text-[#ffff00] font-medium'>Crowned Moon Ruler on</p>
@@ -1241,14 +1245,13 @@ export const TokenPage = (): JSX.Element => {
                           ) : (
                             <>
                               <p className='text-sm text-white font-medium'>Moon Ruler Progress: {tokenInfo?.kingOfTheHillProgress.toFixed(1)}%</p>
-                              {/* <Progress progress={tokenInfo!.kingOfTheHillProgress} size="sm" color="white" theme={ProgressTheme} /> */}
                               <ProgressBar value={tokenInfo?.kingOfTheHillProgress} className="h-2" />
                               <p className='text-xs font-medium text-[#808080]'>
                                 dethrone the current moon ruler at a ${tokenInfo?.kingcap?.toFixed(0)} mcap
                               </p>
                             </>
                           )}
-                        </div>
+                        </div> */}
                         {/* <div className='text-base font-bold text-white border-b border-dotted border-[#71647d] w-fit'>Crowned king of the hill on 17:19:57 15/05/2024</div> */}
                         <div className='flex flex-col gap-3'>
                           <p className='text-base font-semibold text-white'>Holder distribution</p>
@@ -1264,7 +1267,7 @@ export const TokenPage = (): JSX.Element => {
                           </div>
                         </div>
                       </>
-                    )}
+                    {/* )} */}
                   </>
                 )}
               </div>
@@ -1293,14 +1296,14 @@ export const TokenPage = (): JSX.Element => {
             </button>
           </div> */}
           <PostDialog isPostDialogOpen={isPostDialogOpen} setIsPostDialogOpen={setIsPostDialogOpen} handleReply={handleReply} mentionReplyId={mentionReplyId} handleMentionReply={handleMentionReply} />
-          <TradeDialog isTradeDialogOpen={isTradeDialogOpen} setIsTradeDialogOpen={setIsTradeDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} amount={amount} isBuy={currentMode === 'buy'} created={created} tradingFee={tradingFee} tokenResult={tokenResult} calculateOutputAmount={calculateOutputAmount} couponResult={couponResult} setCouponResult={setCouponResult} userInfo={userInfo} />
+          <TradeDialog isTradeDialogOpen={isTradeDialogOpen} setIsTradeDialogOpen={setIsTradeDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} amount={amount} isBuy={currentMode === 'buy'} created={created} tradingFee={tradingFee} tokenResult={tokenResult} calculateOutputAmount={calculateOutputAmount} couponResult={couponResult} setCouponResult={setCouponResult} userInfo={userInfo} isSingleLaunch={isSingleLaunch} />
           <SlippageDialog isSlippageDialogOpen={isSlippageDialogOpen} setIsSlippageDialogOpen={setIsSlippageDialogOpen} slippage={slippage} setSlippageValue={setSlippageValue} />
           <ClaimDialog isClaimDialogOpen={isClaimDialogOpen} setIsClaimDialogOpen={setIsClaimDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} claimable={userTradeSol} created={created} />
         </section>
 
-        <div className="pb-20 sm:pb-0">
+        {/* <div className="pb-20 sm:pb-0">
           <Footer />
-        </div>
+        </div> */}
       </div>
       <div className="sm:hidden md:relative fixed bottom-0 z-10 w-full flex justify-around border-t-2 border-gray-200 py-4 bg-[#5c5f66]">
         <button className={`text-sm px-4 py-2 font-sans ${activeButton === 'information' ? 'text-white font-semibold' : 'text-black'
@@ -1412,7 +1415,7 @@ function PostDialog({
   )
 }
 
-function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticker, amount, isBuy, created, tradingFee, tokenResult, calculateOutputAmount, couponResult, setCouponResult, userInfo }: { 
+function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticker, amount, isBuy, created, tradingFee, tokenResult, calculateOutputAmount, couponResult, setCouponResult, userInfo, isSingleLaunch }: { 
   isTradeDialogOpen: boolean; 
   setIsTradeDialogOpen: (value: boolean) => void; 
   tokenMint: string; 
@@ -1426,6 +1429,7 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
   couponResult: any;
   setCouponResult: (result: any) => void;
   userInfo: any;
+  isSingleLaunch: boolean;
 }) {
   const [comment, setComment] = useState('')
   const [couponcode, setCouponCode] = useState('')
@@ -1478,7 +1482,7 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
     }
 
     const isPoolCompleted = await isPoolComplete(tokenMint, NATIVE_MINT);
-    if (isPoolCompleted) {
+    if (isPoolCompleted || isSingleLaunch) {
       // swap on Raydium
       const id = toast.loading(`Trading '${ticker}'...`);
 

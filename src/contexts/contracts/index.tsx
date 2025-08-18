@@ -111,11 +111,11 @@ export const contract_initMainState = async (walletCtx: AnchorWallet | undefined
         throw new Error("Invalid mainStateKey or Program: must be a PublicKey");
     }
 
-    const quoteMint = new PublicKey(NATIVE_MINT);
-    const feeRecipient = new PublicKey('D6vcy9sgxHovwoowqgwEZYe6YWuScQHe8Dr6DYHfxtFX');
+    // const quoteMint = new PublicKey(NATIVE_MINT);
+    // const feeRecipient = new PublicKey(import.meta.env.VITE_FEE_ADDRESS);
 
     
-    const feeQuoteAta = getAssociatedTokenAddressSync(quoteMint, feeRecipient);
+    // const feeQuoteAta = getAssociatedTokenAddressSync(quoteMint, feeRecipient);
 
     // console.log("  mainStateKey = ", mainStateKey.toBase58(), ", quoteMint = ", quoteMint.toBase58(), ", owner = ", walletCtx.publicKey.toBase58());
     // console.log("  feeQuoteAta = ", feeQuoteAta.toBase58(),  ", mainStateInfo.feeRecipient = ", feeRecipient.toBase58());
@@ -124,13 +124,11 @@ export const contract_initMainState = async (walletCtx: AnchorWallet | undefined
         await program.methods
             .initMainState()
             .accounts({
-                mainState: mainStateKey,/* quoteMint,*/
+                mainState: mainStateKey,
                 owner: walletCtx.publicKey,
-                /*feeRecipient: feeRecipient, feeQuoteAta,*/
+                feeRecipient: new PublicKey(import.meta.env.VITE_FEE_ADDRESS),
+                vault: new PublicKey(import.meta.env.VITE_VAULT_ADDRESS),
                 systemProgram: SystemProgram.programId,
-                /*tokenProgram: TOKEN_PROGRAM_ID, 
-                associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID*/
-    
             })
             .instruction()
     );
@@ -239,7 +237,6 @@ export const contract_createPoolTx = async (walletCtx: AnchorWallet | undefined,
 export const contract_createSingleLaunchTx = async (
     walletCtx: AnchorWallet | undefined,
     solLiquidity: number,
-    tokenHold: number,
     tokenLiquidity: number, 
     baseToken: string, 
     quoteMint: PublicKey, 
@@ -272,18 +269,35 @@ export const contract_createSingleLaunchTx = async (
         return null
     }
 
-    const vaultKey = new PublicKey(vault);
+    // const vaultKey = new PublicKey(vault);
     // if (!(vaultKey instanceof PublicKey)) {
     //     throw new Error("Invalid vaultKey: must be a PublicKey");
     // }
+    const vaultKey = new PublicKey(import.meta.env.VITE_VAULT_ADDRESS);
+    if (!(vaultKey instanceof PublicKey)) {
+        throw new Error("Invalid vaultKey: must be a PublicKey");
+    }
 
     const solLiquidityAmount = new BN(Math.floor(solLiquidity * (10 ** 9)));
-    const tokenHoldAmount = new BN(Math.floor(tokenHold * (10 ** decimals)));
     const tokenLiquidityAmount = new BN(Math.floor(tokenLiquidity * (10 ** decimals)));
 
-    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
+    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, vaultKey, true);
+    console.log("creator = ", creator.toBase58());
+    console.log("mainStateKey = ", mainStateKey.toBase58());
+    console.log("vault = ", new PublicKey(import.meta.env.VITE_VAULT_ADDRESS).toBase58());
+    console.log("baseMint = ", baseMint.toBase58());
+    console.log("creatorBaseAta = ", creatorBaseAta.toBase58());
+    console.log("reserverBaseAta = ", reserverBaseAta.toBase58());
+    console.log("poolStateKey = ", poolStateKey.toBase58());
+    console.log("quoteMint = ", quoteMint.toBase58());
+    console.log("decimals = ", decimals);
+    console.log("solLiquidity = ", solLiquidity);
+    console.log("tokenLiquidity = ", tokenLiquidity);
+    console.log("solLiquidityAmount = ", solLiquidityAmount.toNumber());
+    console.log("tokenLiquidityAmount = ", tokenLiquidityAmount.toNumber());
+
     const ix = await program.methods
-        .createSingleLaunch({ solLiquidity: solLiquidityAmount, tokenHold: tokenHoldAmount, tokenLiquidity: tokenLiquidityAmount })
+        .createSingleLaunch({ solLiquidity: solLiquidityAmount, tokenLiquidity: tokenLiquidityAmount })
         .accounts({
             creator, 
             mainState: mainStateKey, 

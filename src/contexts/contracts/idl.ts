@@ -478,10 +478,6 @@ export const IDL: anchor.Idl = {
             "type": "u64"
           },
           {
-            "name": "tokenHold",
-            "type": "u64"
-          },
-          {
             "name": "tokenLiquidity",
             "type": "u64"
           }
@@ -495,6 +491,11 @@ export const IDL: anchor.Idl = {
       "fields": [
         {
           "name": "creator",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "baseMint",
           "type": "publicKey",
           "index": false
         },

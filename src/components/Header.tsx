@@ -28,7 +28,7 @@ export const Header = () => {
 
   useEffect(() => {
     const checkLogin = async () => {
-      // console.log("login ::::: ")
+      console.log("checkLogin ::::: ")
       try {
         if (wallet?.publicKey?.toBase58()) {
           const ipaddress = await getClientIp();

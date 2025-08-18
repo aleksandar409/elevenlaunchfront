@@ -10,6 +10,7 @@ import { About } from "./pages/about/About";
 import { TokenPage } from "./pages/token";
 import { Docs } from "./pages/docs";
 import { WebSocketProvider } from './contexts/WebSocketContext';
+import { TokenCreationPage } from "./pages/tokena";
 
 createRoot(document.getElementById("app") as HTMLElement).render(
     <>
@@ -27,6 +28,7 @@ createRoot(document.getElementById("app") as HTMLElement).render(
                             <Route path="/about" element={<About />} />
                             <Route path="/token/:id" element={<TokenPage />} />
                             <Route path="/docs/:id" element={<Docs />} />
+                            <Route path="/tokena" element={<TokenCreationPage />} />
                         </Routes>
                         </BrowserRouter>
                     </StrictMode>

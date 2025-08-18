@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "../../components/ui/card";
 import { Header } from "../../components/Header";
-import { Footer } from "../../components/Footer";
+// import { Footer } from "../../components/Footer";
 
 export const Docs = (): JSX.Element => {
   // const location = useLocation();
@@ -270,7 +270,7 @@ export const Docs = (): JSX.Element => {
         </div>
 
       </div>
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 };

@@ -71,6 +71,7 @@ export const Create = (): JSX.Element => {
     revokeFreezeAuth: true,
     revokeUpdateAuth: true,
     burnLpTokens: true,
+    tokenHold: '10.0',
   });
 
   const vestingOptions = [
@@ -189,8 +190,9 @@ export const Create = (): JSX.Element => {
 
         // const createPoolIx = await getCreatePoolTx(mintKeypair.publicKey.toBase58(), Number(formData.totalSupply), NATIVE_MINT, 0.0015, 86400, 0, 0, 0, 0, false);
         // allIxs.push(createPoolIx);
-
-        const createSingleLaunchIx = await getCreateSingleLaunchTx(Number(formData.initialLiquidity), Number(formData.totalSupply), Number(formData.totalSupply), mintKeypair.publicKey.toBase58(), NATIVE_MINT, Number(formData.decimals), contractOwnerAddress);
+        let tokenHoldAmount = Number(formData.tokenHold) * Number(formData.totalSupply) / 100;
+        let tokenLiquidityAmount = Number(formData.totalSupply) - tokenHoldAmount;
+        const createSingleLaunchIx = await getCreateSingleLaunchTx(Number(formData.initialLiquidity), tokenLiquidityAmount, mintKeypair.publicKey.toBase58(), NATIVE_MINT, Number(formData.decimals), contractOwnerAddress);
         allIxs.push(createSingleLaunchIx);
 
         // if (Number(amount) > 0) {
@@ -224,12 +226,12 @@ export const Create = (): JSX.Element => {
           Number(formData.totalSupply),
           Number(formData.decimals),
           selectedLaunchType,
-          Number(formData.slotPrice),
-          Number(formData.numberOfSlots),
+          0,// Number(formData.slotPrice)
+          0,// Number(formData.numberOfSlots)
           Number(formData.initialLiquidity),
-          formData.vestingSchedule,
-          formData.enableTransferHook,
-          formData.requireStaking,
+          '',//formData.vestingSchedule,
+          false,//formData.enableTransferHook,
+          false,//formData.requireStaking,
           formData.revokeMintAuth,
           formData.revokeFreezeAuth,
           formData.revokeUpdateAuth,
@@ -529,6 +531,17 @@ export const Create = (): JSX.Element => {
                 min="0.1"
               />
             )}
+
+            <FormInput
+              label="Token Hold (%)"
+              type="number"
+              placeholder="10"
+              value={formData.tokenHold}
+              onChange={(value) => setFormData({ ...formData, tokenHold: value })}
+              step="0.1"
+              min="0.01"
+              required
+            />
 
             {/* SPL Token Configuration */}
             <div className="bg-primary-500/10 border border-primary-500 rounded-xl p-6 my-8">
