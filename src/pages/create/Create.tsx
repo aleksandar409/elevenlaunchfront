@@ -38,7 +38,8 @@ export const Create = (): JSX.Element => {
     getCreatePoolTx, 
     getBuyTx,
     getCreateSingleLaunchTx,
-    initializeContract
+    initializeContract,
+    getCreateSharedLaunchTx
   } = contractContext;
   // @ts-ignore
   const { getOwnerAddress } = useContract();
@@ -72,6 +73,8 @@ export const Create = (): JSX.Element => {
     revokeUpdateAuth: true,
     burnLpTokens: true,
     tokenHold: '10.0',
+    tokenShare: '10.0',
+    tokenPerSlot: '100000',
   });
 
   const vestingOptions = [
@@ -184,16 +187,46 @@ export const Create = (): JSX.Element => {
 
       let allIxs: any[] = [];
 
-      if (selectedLaunchType === "single") {
+      // if (selectedLaunchType === "single") {
         const { mintKeypair, imageUrl, createIxs } = await createToken(walletCtx, formData);
         allIxs = [...allIxs, ...createIxs];
 
         // const createPoolIx = await getCreatePoolTx(mintKeypair.publicKey.toBase58(), Number(formData.totalSupply), NATIVE_MINT, 0.0015, 86400, 0, 0, 0, 0, false);
         // allIxs.push(createPoolIx);
-        let tokenHoldAmount = Number(formData.tokenHold) * Number(formData.totalSupply) / 100;
-        let tokenLiquidityAmount = Number(formData.totalSupply) - tokenHoldAmount;
-        const createSingleLaunchIx = await getCreateSingleLaunchTx(Number(formData.initialLiquidity), tokenLiquidityAmount, mintKeypair.publicKey.toBase58(), NATIVE_MINT, Number(formData.decimals), contractOwnerAddress);
-        allIxs.push(createSingleLaunchIx);
+        let tokenHold = Number(formData.tokenHold) * Number(formData.totalSupply) / 100;
+        let tokenShare = Number(formData.tokenShare) * Number(formData.totalSupply) / 100;
+        let tokenLiquidity;
+        if (selectedLaunchType === "single") {
+          tokenLiquidity = Number(formData.totalSupply) - tokenHold;
+        } else {
+          tokenLiquidity = Number(formData.totalSupply) - tokenHold - tokenShare;
+        }
+        let createLaunchIx;
+
+        if (selectedLaunchType === "single") {
+          createLaunchIx = await getCreateSingleLaunchTx (
+            Number(formData.initialLiquidity),
+            tokenLiquidity,
+            mintKeypair.publicKey.toBase58(),
+            NATIVE_MINT,
+            Number(formData.decimals),
+            contractOwnerAddress
+          );
+        } else {
+          let solLiquidity = Number(formData.slotPrice) * Number(formData.numberOfSlots);
+          createLaunchIx = await getCreateSharedLaunchTx (
+            mintKeypair.publicKey.toBase58(),
+            NATIVE_MINT,
+            Number(formData.decimals),
+            contractOwnerAddress,
+            Number(formData.slotPrice),
+            Number(formData.tokenPerSlot),
+            solLiquidity,
+            tokenLiquidity,
+            tokenShare
+          );
+        }
+        allIxs.push(createLaunchIx);
 
         // if (Number(amount) > 0) {
         //   const buyIx = await getBuyTx(mintKeypair.publicKey.toBase58(), Number(amount), null, 0, 0);
@@ -226,12 +259,12 @@ export const Create = (): JSX.Element => {
           Number(formData.totalSupply),
           Number(formData.decimals),
           selectedLaunchType,
-          0,// Number(formData.slotPrice)
-          0,// Number(formData.numberOfSlots)
+          selectedLaunchType === "single" ? 0 : Number(formData.slotPrice),
+          selectedLaunchType === "single" ? 0 : Number(formData.numberOfSlots),
           Number(formData.initialLiquidity),
-          '',//formData.vestingSchedule,
-          false,//formData.enableTransferHook,
-          false,//formData.requireStaking,
+          selectedLaunchType === "single" ? '' : formData.vestingSchedule,
+          selectedLaunchType === "single" ? false : formData.enableTransferHook,
+          selectedLaunchType === "single" ? false : formData.requireStaking,
           formData.revokeMintAuth,
           formData.revokeFreezeAuth,
           formData.revokeUpdateAuth,
@@ -247,65 +280,69 @@ export const Create = (): JSX.Element => {
         toast.dismiss(id);
         toast.success(`Created liquidity with token '${formData.tokenName}'`);
 
-        navigate(`/token/${mintKeypair.publicKey.toBase58()}`);
-      } else {
-        const result = await createUtilityTokenRequest(
-          formData.tokenName,
-          formData.tokenTicker,
-          formData.tokenDescription,
-          formData.tokenImageFile,
-          formData.tokenTwitter,
-          formData.tokenTelegram,
-          formData.tokenWebsite,
-          '',
-          Number(formData.totalSupply)
-        );
-
-        toast.dismiss(id);
-        if (result.id === 0) {
-          toast.error(`${result.message}`);
-        } else {
-          toast.success(`${result.message}`);
-        }
-
-        if (result.id) {
+        if (selectedLaunchType === "single") {
           navigate(`/`);
+        } else {
+          navigate(`/token/${mintKeypair.publicKey.toBase58()}`);
         }
-      }
+      // } else {
+      //   const result = await createUtilityTokenRequest(
+      //     formData.tokenName,
+      //     formData.tokenTicker,
+      //     formData.tokenDescription,
+      //     formData.tokenImageFile,
+      //     formData.tokenTwitter,
+      //     formData.tokenTelegram,
+      //     formData.tokenWebsite,
+      //     '',
+      //     Number(formData.totalSupply)
+      //   );
+
+      //   toast.dismiss(id);
+      //   if (result.id === 0) {
+      //     toast.error(`${result.message}`);
+      //   } else {
+      //     toast.success(`${result.message}`);
+      //   }
+
+      //   if (result.id) {
+      //     navigate(`/`);
+      //   }
+      // }
 
       // Build configuration summary
-      let configSummary = `Creating ${selectedLaunchType} launch token:\n\n`;
-      configSummary += `📋 Token Details:\n`;
-      configSummary += `• Name: ${formData.tokenName}\n`;
-      configSummary += `• Ticker: $${formData.tokenTicker}\n`;
-      configSummary += `• Description: ${formData.tokenDescription.substring(0, 50)}${formData.tokenDescription.length > 50 ? '...' : ''}\n`;
-      configSummary += `• Total Supply: ${parseInt(formData.totalSupply).toLocaleString()} tokens\n`;
-      configSummary += `• Decimals: ${formData.decimals}\n\n`;
+      // let configSummary = `Creating ${selectedLaunchType} launch token:\n\n`;
+      // configSummary += `📋 Token Details:\n`;
+      // configSummary += `• Name: ${formData.tokenName}\n`;
+      // configSummary += `• Ticker: $${formData.tokenTicker}\n`;
+      // configSummary += `• Description: ${formData.tokenDescription.substring(0, 50)}${formData.tokenDescription.length > 50 ? '...' : ''}\n`;
+      // configSummary += `• Total Supply: ${parseInt(formData.totalSupply).toLocaleString()} tokens\n`;
+      // configSummary += `• Decimals: ${formData.decimals}\n\n`;
       
-      if (formData.tokenWebsite || formData.tokenTwitter || formData.tokenTelegram) {
-        configSummary += `🔗 Social Links:\n`;
-        if (formData.tokenWebsite) configSummary += `• Website: ${formData.tokenWebsite}\n`;
-        if (formData.tokenTwitter) configSummary += `• Twitter: ${formData.tokenTwitter}\n`;
-        if (formData.tokenTelegram) configSummary += `• Telegram: ${formData.tokenTelegram}\n`;
-        configSummary += `\n`;
-      }
+      // if (formData.tokenWebsite || formData.tokenTwitter || formData.tokenTelegram) {
+      //   configSummary += `🔗 Social Links:\n`;
+      //   if (formData.tokenWebsite) configSummary += `• Website: ${formData.tokenWebsite}\n`;
+      //   if (formData.tokenTwitter) configSummary += `• Twitter: ${formData.tokenTwitter}\n`;
+      //   if (formData.tokenTelegram) configSummary += `• Telegram: ${formData.tokenTelegram}\n`;
+      //   configSummary += `\n`;
+      // }
 
-      configSummary += `💰 Platform Fees:\n`;
-      if (selectedLaunchType === 'shared') {
-        configSummary += `• Creation Fee: FREE\n`;
-        configSummary += `• Success Fee: 0.5% of total raised (only if launch succeeds)\n\n`;
-      } else {
-        configSummary += `• Creation Fee: 0.005 SOL (~$1) - cheapest anywhere!\n`;
-        configSummary += `• No additional fees\n\n`;
-      }
+      // configSummary += `💰 Platform Fees:\n`;
+      // if (selectedLaunchType === 'shared') {
+      //   configSummary += `• Creation Fee: FREE\n`;
+      //   configSummary += `• Success Fee: 0.5% of total raised (only if launch succeeds)\n\n`;
+      // } else {
+      //   configSummary += `• Creation Fee: 0.005 SOL (~$1) - cheapest anywhere!\n`;
+      //   configSummary += `• No additional fees\n\n`;
+      // }
       
-      configSummary += `🔒 Security Configuration:\n`;
-      configSummary += `• Mint Authority: ${formData.revokeMintAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
-      configSummary += `• Freeze Authority: ${formData.revokeFreezeAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
-      configSummary += `• Update Authority: ${formData.revokeUpdateAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
-      configSummary += `• LP Tokens: ${formData.burnLpTokens ? '✅ Will be burned (Secure)' : '⚠️ Will NOT be burned (Risky)'}\n\n`;
+      // configSummary += `🔒 Security Configuration:\n`;
+      // configSummary += `• Mint Authority: ${formData.revokeMintAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
+      // configSummary += `• Freeze Authority: ${formData.revokeFreezeAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
+      // configSummary += `• Update Authority: ${formData.revokeUpdateAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
+      // configSummary += `• LP Tokens: ${formData.burnLpTokens ? '✅ Will be burned (Secure)' : '⚠️ Will NOT be burned (Risky)'}\n\n`;
 
-      alert(configSummary);
+      // alert(configSummary);
       
       // Reset form and go back to discover
       setShowForm(false);
@@ -477,6 +514,16 @@ export const Create = (): JSX.Element => {
                 />
 
                 <FormInput
+                  label="Tokens per Slot"
+                  type="number"
+                  placeholder="100000"
+                  value={formData.tokenPerSlot || ''}
+                  onChange={(value) => setFormData({ ...formData, tokenPerSlot: value })}
+                  step="1"
+                  min="1"
+                />
+
+                <FormInput
                   label="Number of Slots (2-100)"
                   type="number"
                   placeholder="10"
@@ -542,6 +589,19 @@ export const Create = (): JSX.Element => {
               min="0.01"
               required
             />
+
+            {selectedLaunchType === 'shared' && (
+              <FormInput
+                label="Token Share (%)"
+                type="number"
+                placeholder="10"
+                value={formData.tokenShare}
+                onChange={(value) => setFormData({ ...formData, tokenShare: value })}
+                step="0.1"
+                min="0.01"
+                required
+              />
+            )}
 
             {/* SPL Token Configuration */}
             <div className="bg-primary-500/10 border border-primary-500 rounded-xl p-6 my-8">

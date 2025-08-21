@@ -47,6 +47,8 @@ export interface TokenCreationForm {
   revokeUpdateAuth: boolean;
   burnLpTokens: boolean;
   tokenHold: string;
+  tokenShare: string;
+  tokenPerSlot: string;
 }
 
 export type PageType = 'discover' | 'create' | 'about';

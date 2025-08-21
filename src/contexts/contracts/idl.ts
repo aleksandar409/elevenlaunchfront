@@ -136,6 +136,64 @@ export const IDL: anchor.Idl = {
       ]
     },
     {
+      "name": "createSharedLaunch",
+      "accounts": [
+        {
+          "name": "creator",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "mainState",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "poolState",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "baseMint",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "creatorBaseAta",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "reserverBaseAta",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "associatedTokenProgram",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "tokenProgram",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "input",
+          "type": {
+            "defined": "CreateSharedLaunchPoolInput"
+          }
+        }
+      ]
+    },
+    {
       "name": "buy",
       "accounts": [
         {
@@ -144,17 +202,7 @@ export const IDL: anchor.Idl = {
           "isSigner": true
         },
         {
-          "name": "inf",
-          "isMut": true,
-          "isSigner": false
-        },
-        {
           "name": "mainState",
-          "isMut": true,
-          "isSigner": false
-        },
-        {
-          "name": "feeRecipient",
           "isMut": true,
           "isSigner": false
         },
@@ -174,28 +222,8 @@ export const IDL: anchor.Idl = {
           "isSigner": false
         },
         {
-          "name": "buyerBaseAta",
-          "isMut": true,
-          "isSigner": false
-        },
-        {
-          "name": "reserverBaseAta",
-          "isMut": true,
-          "isSigner": false
-        },
-        {
           "name": "userInfo",
           "isMut": true,
-          "isSigner": false
-        },
-        {
-          "name": "associatedTokenProgram",
-          "isMut": false,
-          "isSigner": false
-        },
-        {
-          "name": "tokenProgram",
-          "isMut": false,
           "isSigner": false
         },
         {
@@ -232,13 +260,18 @@ export const IDL: anchor.Idl = {
           "isSigner": false
         },
         {
-          "name": "vault",
+          "name": "baseMint",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "reserverBaseAta",
           "isMut": true,
           "isSigner": false
         },
         {
-          "name": "baseMint",
-          "isMut": false,
+          "name": "buyerBaseAta",
+          "isMut": true,
           "isSigner": false
         },
         {
@@ -360,52 +393,40 @@ export const IDL: anchor.Idl = {
             "type": "publicKey"
           },
           {
-            "name": "konst",
-            "type": "u128"
-          },
-          {
             "name": "baseMint",
             "type": "publicKey"
           },
           {
-            "name": "virtBaseReserves",
+            "name": "pricePerSlot",
             "type": "u64"
           },
           {
-            "name": "realBaseReserves",
+            "name": "tokensPerSlot",
             "type": "u64"
           },
           {
-            "name": "virtQuoteReserves",
+            "name": "hardcap",
             "type": "u64"
           },
           {
-            "name": "realQuoteReserves",
+            "name": "tokenLiq",
             "type": "u64"
           },
           {
-            "name": "totalTokenSupply",
+            "name": "tokenShare",
             "type": "u64"
-          },
-          {
-            "name": "complete",
-            "type": "bool"
           },
           {
             "name": "endTime",
             "type": "i64"
           },
           {
-            "name": "utility",
+            "name": "liquidity",
+            "type": "u64"
+          },
+          {
+            "name": "complete",
             "type": "bool"
-          },
-          {
-            "name": "realSolThreshold",
-            "type": "u64"
-          },
-          {
-            "name": "realUtilityTeamBaseReserves",
-            "type": "u64"
           }
         ]
       }
@@ -416,15 +437,7 @@ export const IDL: anchor.Idl = {
         "kind": "struct",
         "fields": [
           {
-            "name": "buyQuoteAmount",
-            "type": "u64"
-          },
-          {
-            "name": "buyQuoteFeeAmount",
-            "type": "u64"
-          },
-          {
-            "name": "buyTokenAmount",
+            "name": "slot",
             "type": "u64"
           }
         ]
@@ -452,18 +465,38 @@ export const IDL: anchor.Idl = {
           {
             "name": "amount",
             "type": "u64"
-          },
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreateSharedLaunchPoolInput",
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            "name": "cpn",
-            "type": "bool"
-          },
-          {
-            "name": "infbene",
+            "name": "pricePerSlot",
             "type": "u64"
           },
           {
-            "name": "userbene",
+            "name": "tokensPerSlot",
             "type": "u64"
+          },
+          {
+            "name": "hardcap",
+            "type": "u64"
+          },
+          {
+            "name": "tokenLiq",
+            "type": "u64"
+          },
+          {
+            "name": "tokenShare",
+            "type": "u64"
+          },
+          {
+            "name": "endTime",
+            "type": "i64"
           }
         ]
       }
@@ -535,48 +568,18 @@ export const IDL: anchor.Idl = {
           "index": false
         },
         {
-          "name": "solAmount",
+          "name": "slotAmount",
           "type": "u64",
           "index": false
         },
         {
-          "name": "tokenAmount",
+          "name": "solReserves",
           "type": "u64",
-          "index": false
-        },
-        {
-          "name": "baseReserves",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "quoteReserves",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "isBuy",
-          "type": "bool",
           "index": false
         },
         {
           "name": "timestamp",
           "type": "i64",
-          "index": false
-        },
-        {
-          "name": "infbene",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "pfee",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "inf",
-          "type": "publicKey",
           "index": false
         }
       ]
