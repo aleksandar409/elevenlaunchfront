@@ -14,7 +14,7 @@ export class AuthService {
   }
 
   login = async (walletAddr: any, ip: string) => {
-    console.log('login - walletAddr:', walletAddr);
+    // console.log('login - walletAddr:', walletAddr);
     return this.instance
       .post("/login", {
         walletAddr,

@@ -260,8 +260,9 @@ export const Create = (): JSX.Element => {
           Number(formData.decimals),
           selectedLaunchType,
           selectedLaunchType === "single" ? 0 : Number(formData.slotPrice),
+          selectedLaunchType === "single" ? 0 : Number(formData.tokenPerSlot),
           selectedLaunchType === "single" ? 0 : Number(formData.numberOfSlots),
-          Number(formData.initialLiquidity),
+          selectedLaunchType === "single" ? Number(formData.initialLiquidity) : Number(formData.slotPrice) * Number(formData.numberOfSlots),
           selectedLaunchType === "single" ? '' : formData.vestingSchedule,
           selectedLaunchType === "single" ? false : formData.enableTransferHook,
           selectedLaunchType === "single" ? false : formData.requireStaking,
@@ -269,6 +270,8 @@ export const Create = (): JSX.Element => {
           formData.revokeFreezeAuth,
           formData.revokeUpdateAuth,
           formData.burnLpTokens,
+          Number(formData.tokenHold),
+          selectedLaunchType === "single" ? 0 : Number(formData.tokenShare),
         );
         
           if (!result) {

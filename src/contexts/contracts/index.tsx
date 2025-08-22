@@ -378,22 +378,31 @@ export const contract_createSharedLaunchTx = async (
     console.log("poolStateKey = ", poolStateKey.toBase58());
     console.log("quoteMint = ", quoteMint.toBase58());
     console.log("decimals = ", decimals);
+    console.log("pricePerSlot = ", pricePerSlot);
+    console.log("tokenPerSlot = ", tokenPerSlot);
+    console.log("hardcap = ", hardcap);
+    console.log("tokenLiq = ", tokenLiq);
+    console.log("tokenShare = ", tokenShare);
     // console.log("solLiquidity = ", solLiquidity);
     // console.log("tokenLiquidity = ", tokenLiquidity);
     // console.log("solLiquidityAmount = ", solLiquidityAmount.toNumber());
     // console.log("tokenLiquidityAmount = ", tokenLiquidityAmount.toNumber());
     // console.log("tokenPerSlot = ", tokenPerSlot);
     // console.log("tokenHold = ", tokenHold);
-    const endTimeStart = new BN(Math.floor(Date.now()) + 86400 * 30 * 1000);
+    const tokenPerSlotAmount = new BN(Math.floor(tokenPerSlot * (10 ** decimals)));
+    const hardcapAmount = new BN(Math.floor(hardcap * LAMPORTS_PER_SOL));
+    const tokenLiqAmount = new BN(Math.floor(tokenLiq * (10 ** decimals)));
+    const tokenShareAmount = new BN(Math.floor(tokenShare * (10 ** decimals)));
+    const endTime = new BN(Math.floor(Date.now()) + 86400 * 30 * 1000);
 
     const ix = await program.methods
         .createSharedLaunch({ 
-            pricePerSlot: new BN(pricePerSlot),
-            tokenPerSlot: new BN(tokenPerSlot),
-            hardcap: new BN(hardcap),
-            tokenLiq: new BN(tokenLiq),
-            tokenShare: new BN(tokenShare),
-            endTime: endTimeStart
+            pricePerSlot: tokenPerSlotAmount,
+            tokenPerSlot: tokenPerSlotAmount,
+            hardcap: hardcapAmount,
+            tokenLiq: tokenLiqAmount,
+            tokenShare: tokenShareAmount,
+            endTime
         })
         .accounts({
             creator, 
@@ -466,7 +475,7 @@ export const contract_buyTx = async (walletCtx: AnchorWallet | undefined, baseTo
     // if (infAddr) influencer = new PublicKey(infAddr);
     
     const quoteMintDecimals = 9;
-    const balance = new BN(Math.floor(solAmount * (10 ** quoteMintDecimals)));
+    const balance = new BN(Math.floor(solAmount * LAMPORTS_PER_SOL));
     const buyerBaseAta = getAssociatedTokenAddressSync(baseMint, buyer);
     const buyerQuoteAta = getAssociatedTokenAddressSync(quoteMint, buyer);
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);

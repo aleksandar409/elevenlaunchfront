@@ -27,6 +27,7 @@ export async function updateToken(
   decimals: number,
   type: string,
   slotPrice: number,
+  tokenPerSlot: number,
   numberOfSlots: number,
   initialLiquidity: number,
   vestingSchedule: string,
@@ -36,6 +37,8 @@ export async function updateToken(
   revokeFreezeAuth: boolean,
   revokeUpdateAuth: boolean,
   burnLpTokens: boolean,
+  tokenHold: number,
+  tokenShare: number,
 ) {
   const result = await axiosPrivate.put(`/token/update_token`, {
     name,
@@ -50,6 +53,7 @@ export async function updateToken(
     decimals,
     type,
     slotPrice,
+    tokenPerSlot,
     numberOfSlots,
     initialLiquidity,
     vestingSchedule,
@@ -59,14 +63,15 @@ export async function updateToken(
     revokeFreezeAuth,
     revokeUpdateAuth,
     burnLpTokens,
+    tokenHold,
+    tokenShare,
   });
   return result.data;
 }
 
 export async function findTokens(name: string, sort_condition: string, sort_order: string, nsfw: number, coin_type: string, live_time: string) {
-  console.log('findTokens--::::::::--', name, sort_condition, sort_order, nsfw, coin_type, live_time)
   const result = await axiosPublic.get(`/token/find_tokens?name=${name}&sort_condition=${sort_condition.replace('sort: ', '')}&sort_order=${sort_order.replace('Order: ', '')}&include_nsfw=${nsfw}&coin_type=${coin_type}&live_time=${live_time}`)
-  console.log('findTokens--::::::::--', result.data)
+  // console.log('findTokens--::::::::--', result.data)
   return result.data
 }
 

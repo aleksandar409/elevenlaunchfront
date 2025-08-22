@@ -1,34 +1,14 @@
-import { SearchIcon } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Label } from "../../components/ui/label";
-import { RadioGroup, RadioGroupItemSm } from "../../components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectTrigger,
-  SelectValue,
-  SelectItem,
-} from "../../components/ui/select";
 import Button from "../../components/ui/button";
-import { Card, CardContent } from "../../components/ui/card";
-import { Input } from "../../components/ui/input";
-import { ScrollArea } from "../../components/ui/scroll-area";
 import { Header } from "../../components/Header";
-import { findTokens, getKing } from "../../api/token/index";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/ui/tooltip";
-import { getPassedTime } from "../../engine/utils";
+import { findTokens } from "../../api/token/index";
 import { DATATYPE_LASTTOKEN, DATATYPE_LASTTRADE } from "../../engine/consts";
-// import { Footer } from "../../components/Footer";
 import { useWebSocket } from "../../contexts/WebSocketContext";
-import { awaitingTokens, launchedTokens } from '../../data/mockData';
 import AwaitingTokenCard from '../../components/Cards/AwaitingTokenCard';
 import LaunchedTokenCard from '../../components/Cards/LaunchedTokenCard';
 
 const sortType = [
-  // { id: 1, name: "Sort: bump order" },
-  // { id: 2, name: "Sort: last reply" },
-  // { id: 3, name: "Sort: reply count" },
   { id: 1, name: "MARKET CAP" },
   { id: 2, name: "CREATED" },
 ];
@@ -39,42 +19,18 @@ const orderType = [
 ];
 
 export const Board = (): JSX.Element => {
-  console.log("Board--::::::::--")
   const {socket} = useWebSocket();
-  const [tokenList, setTokenList] = useState<any[]>([]);
+  const [launchedTokenList, setLaunchedTokenList] = useState<any[]>([]);
+  const [awaitingTokenList, setAwaitingTokenList] = useState<any[]>([]);
   const searchTokenName = useRef<HTMLInputElement | null>(null);
   const [sortSelected, setSortSelected] = useState(sortType[1]);
   const [orderSelected, setOrderSelected] = useState(orderType[0]);
   const [includeNSFW, setIncludeNSFW] = useState(true);
-  // const tokenDiv = useRef<HTMLAnchorElement | null>(null);
-  const [showAnimations, setShowAnimations] = useState(true);
-  const showAnimationsRef = useRef(showAnimations);
   const [creatorWallet, setCreatorWallet] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [kingTokens, setKingTokens] = useState<any[]>([]);
   const [coinType, setCoinType] = useState<string>("all");
   const [liveStatus, setLiveStatus] = useState<string>("all");
   const itemsPerPage = import.meta.env.VITE_ITEMS_PER_PAGE;
-
-  interface KingToken {
-    label: string;
-    mintAddr: string;
-    name: string;
-    ticker: string;
-    desc: string;
-    logo: string;
-    walletAddr: string;
-    username: string;
-    marketCap: number;
-    replies: number;
-    totalsupply: number;
-    imguri: string;
-    sortindex: number;
-  }
-  
-  const [moonRuler, setMoonRuler] = useState<KingToken | null>(null);
-  const [moonRocket, setMoonRocket] = useState<KingToken | null>(null);
-  const [moonStar, setMoonStar] = useState<KingToken | null>(null);
 
   useEffect(() => {
     if (!socket) return;
@@ -87,19 +43,17 @@ export const Board = (): JSX.Element => {
 
       if (data.type === DATATYPE_LASTTOKEN) {
         // console.log("DATATYPE_LASTTOKEN")
-        getTokenList(
+        getAwaitingTokenList(
           // searchTokenName.current!.value,
           "",
           sortSelected.name,
           orderSelected.name,
           includeNSFW,
-          coinType,
-          liveStatus
+          coinType
         );
 
       } else if (data.type === DATATYPE_LASTTRADE) {
         // console.log("DATATYPE_DATATYPE_LASTTRADE")
-        getKingTokens();
       }
     };
 
@@ -110,122 +64,50 @@ export const Board = (): JSX.Element => {
   }, [socket]);
 
   useEffect(() => {
-    console.log("-------------------------------")
-    getTokenList(
+    getLaunchedTokenList(
       // searchTokenName.current!.value,
       "",
       sortSelected.name,
       orderSelected.name,
       includeNSFW,
-      coinType,
-      liveStatus
+      coinType
     );
-    getKingTokens();
+    getAwaitingTokenList(
+      // searchTokenName.current!.value,
+      "",
+      sortSelected.name,
+      orderSelected.name,
+      includeNSFW,
+      coinType
+    );
   }, []);
 
-  const getTokenList = async (tokenName: string, sort: string, order: string, nsfw: boolean, coinType: string, liveStatus: string) => {
+  const getLaunchedTokenList = async (tokenName: string, sort: string, order: string, nsfw: boolean, coinType: string) => {
     const result = await findTokens(
       tokenName,
       sort,
       order,
       nsfw === true ? 1 : 0,
       coinType,
-      liveStatus
+      "completed",
     );
-    console.log('getTokenList---', result)
-    setTokenList(Array.isArray(result) ? result : []);
+    // console.log('getLaunchedTokenList---', result)
+    setLaunchedTokenList(Array.isArray(result) ? result : []);
   };
 
-  const getKingTokens = async () => {
-    const result = await getKing();
-    // setKingTokens(Array.isArray(result) ? result : []);
-    if (!Array.isArray(result)) return;
-
-    for (const token of result) {
-      switch (token.label) {
-        case 'MOON RULER':
-          setMoonRuler(token);
-          break;
-        case 'MOON ROCKET':
-          setMoonRocket(token);
-          break;
-        case 'MOON STAR':
-          setMoonStar(token);
-          break;
-        default:
-          break;
-      }
-    }
-  };
-
-  const handleCreatorClick = (e: any, walletAddr: string) => {
-    e.stopPropagation();
-    setCreatorWallet(walletAddr);
-    setTimeout(() => {
-      window.location.href = `/profile/${walletAddr}`;
-    }, 0);
-  };
-
-  const handleSortSelectChange = (value: string) => {
-    const selected = sortType.find(type => type.name.toString() === value);
-    if (selected) {
-      setSortSelected(selected);
-    }
-    getTokenList(
-      searchTokenName.current!.value,
-      value,
-      orderSelected.name,
-      includeNSFW,
+  const getAwaitingTokenList = async (tokenName: string, sort: string, order: string, nsfw: boolean, coinType: string) => {
+    const result = await findTokens(
+      tokenName,
+      sort,
+      order,
+      nsfw === true ? 1 : 0,
       coinType,
-      liveStatus
+      "live",
     );
+    // console.log('getAwaitingTokenList---', result)
+    setAwaitingTokenList(Array.isArray(result) ? result : []);
   };
 
-  const handleOrderSelectChange = (value: string) => {
-    const selected = orderType.find(type => type.name.toString() === value);
-    if (selected) {
-      setOrderSelected(selected);
-    }
-    getTokenList(
-      searchTokenName.current!.value,
-      sortSelected.name,
-      value,
-      includeNSFW,
-      coinType,
-      liveStatus
-    );
-  };
-
-  const handleTypeChange = (value: string) => {
-    setCoinType(value);
-    getTokenList(
-      searchTokenName.current!.value,
-      sortSelected.name,
-      orderSelected.name,
-      includeNSFW,
-      value,
-      liveStatus
-    );
-  };
-
-  const handleStatusChange = (value: string) => {
-    setLiveStatus(value);
-    getTokenList(
-      searchTokenName.current!.value,
-      sortSelected.name,
-      orderSelected.name,
-      includeNSFW,
-      coinType,
-      value
-    );
-  };
-
-  // Calculate pagination
-  const totalPages = Math.ceil(tokenList.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentCoins = tokenList.slice(startIndex, endIndex);
-  
   return (
     <div className="min-h-screen bg-main-gradient text-white font-inter">
       <Header />
@@ -293,8 +175,13 @@ export const Board = (): JSX.Element => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {awaitingTokens.map((token) => (
-                <AwaitingTokenCard key={token.id} token={token} />
+              {awaitingTokenList.map((token, index) => (
+                <Link
+                  key={index}
+                  to={`/token/${token.mintAddr}`}
+                >
+                  <AwaitingTokenCard key={token.id} token={token} />
+                </Link>
               ))}
             </div>
           </section>
@@ -309,12 +196,12 @@ export const Board = (): JSX.Element => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {tokenList.map((token, index) => (
+              {launchedTokenList.map((token, index) => (
                 <Link
                   key={index}
                   to={`/token/${token.mintAddr}`}
                 >
-                <LaunchedTokenCard key={index} token={token} />
+                  <LaunchedTokenCard key={index} token={token} />
                 </Link>
               ))}
             </div>

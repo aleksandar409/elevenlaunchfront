@@ -13,8 +13,8 @@ export interface Token {
 }
 
 export interface AwaitingToken extends Token {
-  slotsF: number;
-  totalSlots: number;
+  slotHold: number;
+  numberOfSlots: number;
   slotPrice: number;
 }
 
