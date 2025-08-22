@@ -1563,8 +1563,6 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
       else
         tx = new Transaction().add(await getSellTx(tokenMint, Number(amount)));
       
-      // console.log("Trade tx on BUY ::: ", await connection.simulateTransaction(tx));
-      // const txHash = import.meta.env.VITE_PUBLIC_IS_MAINNET === "true" ? await jitoSend(connection, tx, walletCtx, parseFloat(Config.JITO_FEE)) : await send(connection, walletCtx, tx);
       const txHash = await send(connection, walletCtx, tx);
       toast.dismiss(id);
       if (txHash === "") {

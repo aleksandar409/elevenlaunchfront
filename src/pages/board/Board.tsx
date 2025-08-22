@@ -198,7 +198,7 @@ export const Board = (): JSX.Element => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {launchedTokenList.map((token, index) => (
                 <Link
-                  key={index}
+                  key={token.mintAddr}
                   to={`/token/${token.mintAddr}`}
                 >
                   <LaunchedTokenCard key={index} token={token} />

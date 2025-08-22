@@ -109,15 +109,6 @@ export const contract_initMainState = async (walletCtx: AnchorWallet | undefined
         throw new Error("Invalid mainStateKey or Program: must be a PublicKey");
     }
 
-    // const quoteMint = new PublicKey(NATIVE_MINT);
-    // const feeRecipient = new PublicKey(import.meta.env.VITE_FEE_ADDRESS);
-
-    
-    // const feeQuoteAta = getAssociatedTokenAddressSync(quoteMint, feeRecipient);
-
-    // console.log("  mainStateKey = ", mainStateKey.toBase58(), ", quoteMint = ", quoteMint.toBase58(), ", owner = ", walletCtx.publicKey.toBase58());
-    // console.log("  feeQuoteAta = ", feeQuoteAta.toBase58(),  ", mainStateInfo.feeRecipient = ", feeRecipient.toBase58());
-
     const tx = new Transaction().add(
         await program.methods
             .initMainState()
@@ -267,10 +258,6 @@ export const contract_createSingleLaunchTx = async (
         return null
     }
 
-    // const vaultKey = new PublicKey(vault);
-    // if (!(vaultKey instanceof PublicKey)) {
-    //     throw new Error("Invalid vaultKey: must be a PublicKey");
-    // }
     const vaultKey = new PublicKey(import.meta.env.VITE_VAULT_ADDRESS);
     if (!(vaultKey instanceof PublicKey)) {
         throw new Error("Invalid vaultKey: must be a PublicKey");
@@ -280,19 +267,6 @@ export const contract_createSingleLaunchTx = async (
     const tokenLiquidityAmount = new BN(Math.floor(tokenLiquidity * (10 ** decimals)));
 
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, vaultKey, true);
-    // console.log("creator = ", creator.toBase58());
-    // console.log("mainStateKey = ", mainStateKey.toBase58());
-    // console.log("vault = ", new PublicKey(import.meta.env.VITE_VAULT_ADDRESS).toBase58());
-    // console.log("baseMint = ", baseMint.toBase58());
-    // console.log("creatorBaseAta = ", creatorBaseAta.toBase58());
-    // console.log("reserverBaseAta = ", reserverBaseAta.toBase58());
-    // console.log("poolStateKey = ", poolStateKey.toBase58());
-    // console.log("quoteMint = ", quoteMint.toBase58());
-    // console.log("decimals = ", decimals);
-    // console.log("solLiquidity = ", solLiquidity);
-    // console.log("tokenLiquidity = ", tokenLiquidity);
-    // console.log("solLiquidityAmount = ", solLiquidityAmount.toNumber());
-    // console.log("tokenLiquidityAmount = ", tokenLiquidityAmount.toNumber());
 
     const ix = await program.methods
         .createSingleLaunch({ solLiquidity: solLiquidityAmount, tokenLiquidity: tokenLiquidityAmount })
@@ -355,45 +329,37 @@ export const contract_createSharedLaunchTx = async (
         return null
     }
 
-    // const vaultKey = new PublicKey(vault);
-    // if (!(vaultKey instanceof PublicKey)) {
-    //     throw new Error("Invalid vaultKey: must be a PublicKey");
-    // }
-    // const vaultKey = new PublicKey(import.meta.env.VITE_VAULT_ADDRESS);
-    // if (!(vaultKey instanceof PublicKey)) {
-    //     throw new Error("Invalid vaultKey: must be a PublicKey");
-    // }
-    // const pricePerSlot = new BN(Math.floor(tokenPerSlot * (10 ** decimals)));
-    // const tokenPerSlotAmount = new BN(Math.floor(tokenPerSlot * (10 ** decimals)));
-    // const solLiquidityAmount = new BN(Math.floor(solLiquidity * (10 ** 9)));
-    // const tokenLiquidityAmount = new BN(Math.floor(tokenLiquidity * (10 ** decimals)));
-
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
-    console.log("creator = ", creator.toBase58());
-    console.log("mainStateKey = ", mainStateKey.toBase58());
-    console.log("vault = ", new PublicKey(import.meta.env.VITE_VAULT_ADDRESS).toBase58());
-    console.log("baseMint = ", baseMint.toBase58());
-    console.log("creatorBaseAta = ", creatorBaseAta.toBase58());
-    console.log("reserverBaseAta = ", reserverBaseAta.toBase58());
-    console.log("poolStateKey = ", poolStateKey.toBase58());
-    console.log("quoteMint = ", quoteMint.toBase58());
-    console.log("decimals = ", decimals);
-    console.log("pricePerSlot = ", pricePerSlot);
-    console.log("tokenPerSlot = ", tokenPerSlot);
-    console.log("hardcap = ", hardcap);
+    // console.log("creator = ", creator.toBase58());
+    // console.log("mainStateKey = ", mainStateKey.toBase58());
+    // console.log("vault = ", new PublicKey(import.meta.env.VITE_VAULT_ADDRESS).toBase58());
+    // console.log("baseMint = ", baseMint.toBase58());
+    // console.log("creatorBaseAta = ", creatorBaseAta.toBase58());
+    // console.log("reserverBaseAta = ", reserverBaseAta.toBase58());
+    // console.log("poolStateKey = ", poolStateKey.toBase58());
+    // console.log("quoteMint = ", quoteMint.toBase58());
+    // console.log("decimals = ", decimals);
+    // console.log("pricePerSlot = ", pricePerSlot);
+    // console.log("tokenPerSlot = ", tokenPerSlot);
+    // console.log("hardcap = ", hardcap);
     console.log("tokenLiq = ", tokenLiq);
-    console.log("tokenShare = ", tokenShare);
+    // console.log("tokenShare = ", tokenShare);
     // console.log("solLiquidity = ", solLiquidity);
     // console.log("tokenLiquidity = ", tokenLiquidity);
     // console.log("solLiquidityAmount = ", solLiquidityAmount.toNumber());
     // console.log("tokenLiquidityAmount = ", tokenLiquidityAmount.toNumber());
     // console.log("tokenPerSlot = ", tokenPerSlot);
     // console.log("tokenHold = ", tokenHold);
-    const tokenPerSlotAmount = new BN(Math.floor(tokenPerSlot * (10 ** decimals)));
-    const hardcapAmount = new BN(Math.floor(hardcap * LAMPORTS_PER_SOL));
-    const tokenLiqAmount = new BN(Math.floor(tokenLiq * (10 ** decimals)));
-    const tokenShareAmount = new BN(Math.floor(tokenShare * (10 ** decimals)));
-    const endTime = new BN(Math.floor(Date.now()) + 86400 * 30 * 1000);
+    // const tokenPerSlotAmount = new BN(Math.floor(tokenPerSlot * (10 ** decimals)));
+    const tokenPerSlotAmount = new BN(Number(tokenPerSlot.toFixed(decimals)) * (10 ** decimals));
+    const hardcapAmount = new BN(Number(hardcap.toFixed(decimals)) * (10 ** decimals));
+    const tokenLiqAmount = new BN(Number(tokenLiq.toFixed(decimals)) * (10 ** decimals));
+    const tokenShareAmount = new BN(Number(tokenShare.toFixed(decimals)) * (10 ** decimals));
+    // console.log("tokenPerSlotAmount = ", tokenPerSlotAmount.toNumber());
+    // console.log("hardcapAmount = ", hardcapAmount.toNumber());
+    // console.log("tokenLiqAmount = ", tokenLiqAmount.toNumber());
+    // console.log("tokenShareAmount = ", tokenShareAmount.toNumber());
+    const endTime = new BN(Math.floor(Date.now() + 86400 * 30 * 1000));
 
     const ix = await program.methods
         .createSharedLaunch({ 
@@ -471,21 +437,7 @@ export const contract_buyTx = async (walletCtx: AnchorWallet | undefined, baseTo
     }
     // console.log("contract_buyTx ::: ", "userInfoKey = ", userInfoKey.toBase58());
 
-    // let influencer = null;
-    // if (infAddr) influencer = new PublicKey(infAddr);
-    
-    const quoteMintDecimals = 9;
     const balance = new BN(Math.floor(solAmount * LAMPORTS_PER_SOL));
-    const buyerBaseAta = getAssociatedTokenAddressSync(baseMint, buyer);
-    const buyerQuoteAta = getAssociatedTokenAddressSync(quoteMint, buyer);
-    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
-    const reserverQuoteAta = getAssociatedTokenAddressSync(quoteMint, poolStateKey, true);
-    // @ts-ignore
-    const feeQuoteAta = getAssociatedTokenAddressSync(quoteMint, mainStateInfo.feeRecipient);
-    // console.log("---------------- feequoteAta = ", feeQuoteAta.toBase58(), ", quoteMint = ", quoteMint.toBase58(), ", mainStateInfo.feeRecipient = ", mainStateInfo.feeRecipient.toBase58());
-
-    // console.log("contract_buyTx ::: ", "balance = ", balance.toString(), "buyerBaseAta = ", buyerBaseAta.toBase58(), "buyerQuoteAta = ", buyerQuoteAta.toBase58(), "reserverBaseAta = ", reserverBaseAta.toBase58(), "reserverQuoteAta = ", reserverQuoteAta.toBase58(), "feeQuoteAta = ", feeQuoteAta.toBase58());
-    // console.log("contract_buyTx ::: ", "quoteMint = ", quoteMint.toBase58(), ", baseMint = ", baseMint.toBase58(), ", feeRecipient = ", mainStateInfo.feeRecipient.toBase58());
     
     const ix = await program.methods
         .buy({amount: balance})

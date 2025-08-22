@@ -13,6 +13,7 @@ interface FormInputProps {
   maxLength?: number;
   accept?: string;
   className?: string;
+  disabled?: boolean;
 }
 
 const FormInput: React.FC<FormInputProps> = ({
@@ -27,7 +28,8 @@ const FormInput: React.FC<FormInputProps> = ({
   step,
   maxLength,
   accept,
-  className = ''
+  className = '',
+  disabled = false
 }) => {
   return (
     <div className={`mb-6 ${className}`}>
@@ -45,7 +47,8 @@ const FormInput: React.FC<FormInputProps> = ({
         step={step}
         maxLength={maxLength}
         accept={accept}
-        className="w-full p-3 border border-white/20 rounded-lg bg-white/5 text-white text-base focus:outline-none focus:border-primary-500 focus:bg-white/8 transition-colors"
+        className={`w-full p-3 border border-white/20 rounded-lg bg-white/5 text-white text-base focus:outline-none focus:border-primary-500 focus:bg-white/8 transition-colors ${disabled ? 'bg-white/10' : ''}`}
+        disabled={disabled}
       />
     </div>
   );

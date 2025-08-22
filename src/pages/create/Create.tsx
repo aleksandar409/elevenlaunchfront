@@ -60,7 +60,7 @@ export const Create = (): JSX.Element => {
     tokenTwitter: '',
     tokenTelegram: '',
     totalSupply: '1000000000',
-    decimals: '9',
+    decimals: '6',
     launchType: 'shared',
     slotPrice: '0.1',
     numberOfSlots: '10',
@@ -100,6 +100,26 @@ export const Create = (): JSX.Element => {
     setFormData({ ...formData, launchType: type });
     setShowForm(true);
   };
+
+  // Calculate Token Share percentage automatically based on Tokens Per Slot and Number of Slots
+  useEffect(() => {
+    if (selectedLaunchType === 'shared' && formData.tokenPerSlot && formData.numberOfSlots && formData.totalSupply) {
+      const tokensPerSlot = Number(formData.tokenPerSlot);
+      const numberOfSlots = Number(formData.numberOfSlots);
+      const totalSupply = Number(formData.totalSupply);
+      
+      if (tokensPerSlot > 0 && numberOfSlots > 0 && totalSupply > 0) {
+        const totalTokensForSlots = tokensPerSlot * numberOfSlots;
+        const tokenSharePercentage = (totalTokensForSlots / totalSupply) * 100;
+        
+        // Update the tokenShare value automatically
+        setFormData(prev => ({
+          ...prev,
+          tokenShare: tokenSharePercentage.toFixed(2)
+        }));
+      }
+    }
+  }, [formData.tokenPerSlot, formData.numberOfSlots, formData.totalSupply, selectedLaunchType]);
 
   useEffect(() => {
     const getContractOwner = async () => {
@@ -194,7 +214,16 @@ export const Create = (): JSX.Element => {
         // const createPoolIx = await getCreatePoolTx(mintKeypair.publicKey.toBase58(), Number(formData.totalSupply), NATIVE_MINT, 0.0015, 86400, 0, 0, 0, 0, false);
         // allIxs.push(createPoolIx);
         let tokenHold = Number(formData.tokenHold) * Number(formData.totalSupply) / 100;
-        let tokenShare = Number(formData.tokenShare) * Number(formData.totalSupply) / 100;
+        
+        // For shared launches, calculate tokenShare directly from the values
+        let tokenShare;
+        if (selectedLaunchType === "shared") {
+          // Calculate tokenShare directly: tokens per slot * number of slots
+          tokenShare = Number(formData.tokenPerSlot) * Number(formData.numberOfSlots);
+        } else {
+          // For single launches, use the percentage-based calculation
+          tokenShare = Number(formData.tokenShare) * Number(formData.totalSupply) / 100;
+        }
         let tokenLiquidity;
         if (selectedLaunchType === "single") {
           tokenLiquidity = Number(formData.totalSupply) - tokenHold;
@@ -214,6 +243,18 @@ export const Create = (): JSX.Element => {
           );
         } else {
           let solLiquidity = Number(formData.slotPrice) * Number(formData.numberOfSlots);
+          
+          // // Debug logging to check values
+          // console.log("Debug values for shared launch:");
+          // console.log("slotPrice:", formData.slotPrice);
+          // console.log("numberOfSlots:", formData.numberOfSlots);
+          // console.log("tokenPerSlot:", formData.tokenPerSlot);
+          // console.log("tokenShare (percentage):", formData.tokenShare);
+          // console.log("tokenShare (absolute tokens):", tokenShare);
+          // console.log("solLiquidity:", solLiquidity);
+          // console.log("tokenLiquidity:", tokenLiquidity);
+          // console.log("totalSupply:", formData.totalSupply);
+          
           createLaunchIx = await getCreateSharedLaunchTx (
             mintKeypair.publicKey.toBase58(),
             NATIVE_MINT,
@@ -594,16 +635,27 @@ export const Create = (): JSX.Element => {
             />
 
             {selectedLaunchType === 'shared' && (
-              <FormInput
-                label="Token Share (%)"
-                type="number"
-                placeholder="10"
-                value={formData.tokenShare}
-                onChange={(value) => setFormData({ ...formData, tokenShare: value })}
-                step="0.1"
-                min="0.01"
-                required
-              />
+              <>
+                <div className="bg-info-500/10 border border-info-500 rounded-lg p-3 mb-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span>💡</span>
+                    <strong className="text-info-500">Auto-Calculated Token Share</strong>
+                  </div>
+                  <p className="text-gray-300 text-sm">
+                    Token Share = (Tokens Per Slot × Number of Slots) ÷ Total Supply × 100
+                  </p>
+                </div>
+                <FormInput
+                  label="Token Share (%)"
+                  type="number"
+                  placeholder="10"
+                  value={formData.tokenShare}
+                  onChange={(value) => setFormData({ ...formData, tokenShare: value })}
+                  step="0.1"
+                  min="0.01"
+                  disabled
+                />
+              </>
             )}
 
             {/* SPL Token Configuration */}

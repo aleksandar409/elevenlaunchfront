@@ -204,12 +204,12 @@ export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreatio
             // console.log('  revoked mintAuthority');
         }
 
-        if (formData.revokeUpdateAuth) {
-            /* Step 5 - Revoke updateAuthority */
-            const revokeIx = await revokeUpdateAuthority(mintKeypair.publicKey, walletCtx.publicKey);
-            createIxs.push(revokeIx);
-            // console.log('  revoked updateAuthority');
-        }
+        // if (formData.revokeUpdateAuth) {
+        //     /* Step 5 - Revoke updateAuthority */
+        //     const revokeIx = await revokeUpdateAuthority(mintKeypair.publicKey, walletCtx.publicKey);
+        //     createIxs.push(revokeIx);
+        //     // console.log('  revoked updateAuthority');
+        // }
 
         return { mintKeypair, imageUrl, createIxs };
     } catch (err) {
