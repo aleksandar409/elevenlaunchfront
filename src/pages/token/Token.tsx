@@ -52,7 +52,7 @@ const ProgressTheme = {
 interface ContractContextType {
   isPoolCreated: (baseToken: string, quoteMint: PublicKey) => Promise<any>;
   getUserInfo: (baseToken: string) => Promise<any>;
-  getBuyTx: (token: string, amount: number, infAddr: string, infBenefit: number, userBenefit: number) => Promise<any>;
+  getBuyTx: (token: string, amount: number) => Promise<any>;
   getSellTx: (token: string, amount: number) => Promise<any>;
   isPoolComplete: (baseToken: string, quoteMint: PublicKey) => Promise<boolean>;
   getClaimTx: (baseToken: string) => Promise<any>;
@@ -184,12 +184,12 @@ export const TokenPage = (): JSX.Element => {
       const data = JSON.parse(atob(event.data)).message;
       // console.log("data :: ", data)
 
-      if (data.type === DATATYPE_LASTTRADE) {
-        // console.log("LASTTRADE")
-        getTokenInfo()
-        getThreadInfo()
-        getTradeHistoryInfo()
-      }
+      // if (data.type === DATATYPE_LASTTRADE) {
+      //   // console.log("LASTTRADE")
+      //   getTokenInfo()
+      //   getThreadInfo()
+      //   getTradeHistoryInfo()
+      // }
     };
 
     // optional cleanup
@@ -203,16 +203,16 @@ export const TokenPage = (): JSX.Element => {
     const fetchUserInfo = async () => {
       if (walletCtx?.publicKey !== null) {
         checkCompleted()
-        getUserTradeInfo()
+        // getUserTradeInfo()
 
-        const userInfo = await getUserInfoApi(walletCtx?.publicKey?.toBase58());
+        // const userInfo = await getUserInfoApi(walletCtx?.publicKey?.toBase58());
         // console.log("user::::", userInfo);
 
-        if (!userInfo) {
-          setUserInfo(null); // or handle accordingly
-        } else {
-          setUserInfo(userInfo); // update your state
-        }
+        // if (!userInfo) {
+        //   setUserInfo(null); // or handle accordingly
+        // } else {
+        //   setUserInfo(userInfo); // update your state
+        // }
       }
     }
     fetchUserInfo();
@@ -228,11 +228,11 @@ export const TokenPage = (): JSX.Element => {
 
   useEffect(() => {
     if (addr !== undefined) {
-      getTokenInfo()
-      if (currentTab === 'Thread')
-        getThreadInfo()
-      else
-        getTradeHistoryInfo()
+      // getTokenInfo()
+      // if (currentTab === 'Thread')
+      //   getThreadInfo()
+      // else
+      //   getTradeHistoryInfo()
       checkCompleted()
     }
   }, [addr, currentTab, walletCtx?.publicKey])
@@ -1559,7 +1559,7 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
       let tx = null;
 
       if (isBuy)
-        tx = new Transaction().add(await getBuyTx(tokenMint, Number(amount), infAddr, infBenefit, userBenefit));
+        tx = new Transaction().add(await getBuyTx(tokenMint, Number(amount)));
       else
         tx = new Transaction().add(await getSellTx(tokenMint, Number(amount)));
       

@@ -1,13 +1,61 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useAnchorWallet } from "@solana/wallet-adapter-react";
+import { toast } from "react-toastify";
+import { Transaction } from '@solana/web3.js';
+import { send } from '../../engine/utils';
+import { connection } from '../../engine/config';
+import { useContract } from '../../contexts/ContractContext';
 import { AwaitingToken } from '../../types';
 import { ExternalLink } from 'lucide-react';
 import ProgressBar from '../ui/progressbar';
+import FormInput from '../Forms/FormInput';
 
 interface AwaitingTokenCardProps {
   token: AwaitingToken;
 }
 
+interface ContractContextType {
+  getBuyTx: (token: string, amount: number) => Promise<any>;
+}
+
 const AwaitingTokenCard: React.FC<AwaitingTokenCardProps> = ({ token }) => {
+  const [amount, setAmount] = useState(0);
+  const walletCtx = useAnchorWallet();
+  const {
+    getBuyTx,
+  } = useContract() as ContractContextType;
+
+  const onTrade = async () => {
+    if (!walletCtx) {
+      toast.error('No Wallet Connected!');
+      return;
+    }
+    
+    const id = toast.loading(`Trading ${token.ticker}...`);
+
+    try {
+      let tx = null;
+      tx = new Transaction().add(await getBuyTx(token.mintAddr, Number(amount) * token.slotPrice));
+      
+      const txHash = await send(connection, walletCtx, tx);
+      toast.dismiss(id);
+      if (txHash === "") {
+        toast.error('Trade failed!');
+        return;
+      }
+
+      toast.success('Trade complete!');
+    } catch (err) {
+      console.error(err);
+      toast.dismiss(id);
+      if (err instanceof Error) {
+        toast.error(err.message);
+      } else {
+        toast.error('An unknown error occurred.');
+      }
+    }
+  };
+
   const progress = (token.slotHold / token.numberOfSlots) * 100;
 
   return (
@@ -66,6 +114,26 @@ const AwaitingTokenCard: React.FC<AwaitingTokenCardProps> = ({ token }) => {
       <div className="flex justify-between items-center mt-4">
         <div className="text-lg font-semibold text-white">{token.slotPrice} SOL per slot</div>
         <div className="text-sm text-gray-300">Shared Launch</div>
+      </div>
+
+      <div className="flex justify-between items-center mt-4 gap-4">
+        <FormInput
+          label="Amount"
+          type="number"
+          placeholder="Amount"
+          value={amount.toString()}
+          onChange={(value) => setAmount(Number(value))}
+          step="1"
+          min="1"
+        />
+        <button
+          className="bg-primary-500 text-white px-4 py-2 rounded-md hover:bg-primary-600"
+          onClick={() => {
+            onTrade();
+          }}
+        >
+          Buy Slot
+        </button>
       </div>
     </div>
   );

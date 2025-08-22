@@ -16,6 +16,7 @@ export interface AwaitingToken extends Token {
   slotHold: number;
   numberOfSlots: number;
   slotPrice: number;
+  mintAddr: string;
 }
 
 export interface LaunchedToken extends Token {

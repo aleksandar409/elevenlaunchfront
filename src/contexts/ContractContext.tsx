@@ -40,7 +40,7 @@ interface ContractContextType {
         tokenShare: number,
     ) => Promise<any>;
     isPoolCreated: (baseToken: string, quoteMint: PublicKey) => Promise<any>;
-    getBuyTx: (token: string, amount: number, infAddr: string, infBenefit: number, userBenefit: number) => Promise<any>;
+    getBuyTx: (token: string, amount: number) => Promise<any>;
     getSellTx: (token: string, amount: number) => Promise<any>;
     updateMainStateInfo: (owner: string, feeRecipient: string, tradingFee: number) => Promise<void>;
     isPoolComplete: (baseToken: string, quoteMint: PublicKey) => Promise<boolean>;
@@ -178,13 +178,13 @@ const ContractContextProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return tx;
     };
 
-    const getBuyTx = async (token: string, amount: number, infAddr: string, infBenefit: number, userBenefit: number) => {
+    const getBuyTx = async (token: string, amount: number) => {
         let tx = null;
 
         setTxLoading(true);
 
         try {
-            tx = await contract_buyTx(walletCtx, token, amount, infAddr, infBenefit, userBenefit);
+            tx = await contract_buyTx(walletCtx, token, amount);
         } catch (err) {
             console.error(err);
             if (err instanceof Error) {

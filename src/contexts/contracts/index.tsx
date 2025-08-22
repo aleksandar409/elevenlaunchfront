@@ -397,7 +397,7 @@ export const contract_createSharedLaunchTx = async (
 
     const ix = await program.methods
         .createSharedLaunch({ 
-            pricePerSlot: tokenPerSlotAmount,
+            pricePerSlot: new BN(pricePerSlot * LAMPORTS_PER_SOL),
             tokenPerSlot: tokenPerSlotAmount,
             hardcap: hardcapAmount,
             tokenLiq: tokenLiqAmount,
