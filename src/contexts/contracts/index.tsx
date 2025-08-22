@@ -263,8 +263,8 @@ export const contract_createSingleLaunchTx = async (
         throw new Error("Invalid vaultKey: must be a PublicKey");
     }
 
-    const solLiquidityAmount = new BN(Math.floor(solLiquidity * (10 ** 9)));
-    const tokenLiquidityAmount = new BN(Math.floor(tokenLiquidity * (10 ** decimals)));
+    const solLiquidityAmount = new BN(Number(solLiquidity.toFixed(9)) * (10 ** 9));
+    const tokenLiquidityAmount = new BN(Number(tokenLiquidity.toFixed(decimals)) * (10 ** decimals));
 
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, vaultKey, true);
 
@@ -330,35 +330,10 @@ export const contract_createSharedLaunchTx = async (
     }
 
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
-    // console.log("creator = ", creator.toBase58());
-    // console.log("mainStateKey = ", mainStateKey.toBase58());
-    // console.log("vault = ", new PublicKey(import.meta.env.VITE_VAULT_ADDRESS).toBase58());
-    // console.log("baseMint = ", baseMint.toBase58());
-    // console.log("creatorBaseAta = ", creatorBaseAta.toBase58());
-    // console.log("reserverBaseAta = ", reserverBaseAta.toBase58());
-    // console.log("poolStateKey = ", poolStateKey.toBase58());
-    // console.log("quoteMint = ", quoteMint.toBase58());
-    // console.log("decimals = ", decimals);
-    // console.log("pricePerSlot = ", pricePerSlot);
-    // console.log("tokenPerSlot = ", tokenPerSlot);
-    // console.log("hardcap = ", hardcap);
-    console.log("tokenLiq = ", tokenLiq);
-    // console.log("tokenShare = ", tokenShare);
-    // console.log("solLiquidity = ", solLiquidity);
-    // console.log("tokenLiquidity = ", tokenLiquidity);
-    // console.log("solLiquidityAmount = ", solLiquidityAmount.toNumber());
-    // console.log("tokenLiquidityAmount = ", tokenLiquidityAmount.toNumber());
-    // console.log("tokenPerSlot = ", tokenPerSlot);
-    // console.log("tokenHold = ", tokenHold);
-    // const tokenPerSlotAmount = new BN(Math.floor(tokenPerSlot * (10 ** decimals)));
     const tokenPerSlotAmount = new BN(Number(tokenPerSlot.toFixed(decimals)) * (10 ** decimals));
     const hardcapAmount = new BN(Number(hardcap.toFixed(decimals)) * (10 ** decimals));
     const tokenLiqAmount = new BN(Number(tokenLiq.toFixed(decimals)) * (10 ** decimals));
     const tokenShareAmount = new BN(Number(tokenShare.toFixed(decimals)) * (10 ** decimals));
-    // console.log("tokenPerSlotAmount = ", tokenPerSlotAmount.toNumber());
-    // console.log("hardcapAmount = ", hardcapAmount.toNumber());
-    // console.log("tokenLiqAmount = ", tokenLiqAmount.toNumber());
-    // console.log("tokenShareAmount = ", tokenShareAmount.toNumber());
     const endTime = new BN(Math.floor(Date.now() + 86400 * 30 * 1000));
 
     const ix = await program.methods
