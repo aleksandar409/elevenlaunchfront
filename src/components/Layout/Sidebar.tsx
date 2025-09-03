@@ -64,7 +64,7 @@ const Sidebar: React.FC = () => {
     { icon: '🔍', label: 'Discover', path: '/' },
     { icon: 'ℹ️', label: 'About', path: '/about' },
     { icon: '🚀', label: 'Create Token', path: '/create' },
-    { icon: '📚', label: 'Documentation', path: '#' },
+    { icon: '📚', label: 'Documentation', path: '/docs' },
   ];
 
 //   const toggleWallet = () => {
@@ -232,7 +232,7 @@ const Sidebar: React.FC = () => {
                   : 'text-gray-400 hover:text-white hover:bg-white/5 hover:pl-6'
               } ${sidebarCollapsed ? 'justify-center px-4' : ''}`}
             >
-              <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-[#00ffcc] to-[#7b3ff2] transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
+              {/* <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-[#00ffcc] to-[#7b3ff2] transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300" /> */}
               <span className="text-xl flex-shrink-0">{item.icon}</span>
               <span className={`ml-4 font-medium whitespace-nowrap transition-all duration-300 ${
                 sidebarCollapsed ? 'opacity-0 w-0 ml-0' : 'opacity-100'

@@ -15,6 +15,7 @@ import { AwaitingTokenDetail } from "./pages/awaitingtokendetail";
 import { AllTokens } from "./pages/alltokens";
 import { AppProvider } from "./contexts/AppContext";
 import Layout from "./components/Layout/Layout";
+import { Document } from "./pages/document";
 
 createRoot(document.getElementById("app") as HTMLElement).render(
     <AppProvider>
@@ -36,6 +37,7 @@ createRoot(document.getElementById("app") as HTMLElement).render(
                                     <Route path="/tokena" element={<TokenCreationPage />} />
                                     <Route path="/awaitingtokendetail/:id" element={<AwaitingTokenDetail />} />
                                     <Route path="/alltokens" element={<AllTokens />} />
+                                    <Route path="/docs" element={<Document />} />
                                 </Routes>
                             </Layout>
                         </BrowserRouter>
