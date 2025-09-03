@@ -109,60 +109,46 @@ export const Board = (): JSX.Element => {
   };
 
   return (
-    <div className="min-h-screen bg-main-gradient text-white font-inter">
-      <Header />
+    <div className="max-w-6xl mx-auto px-2 sm:px-4">
       <div className="py-8 mx-auto px-2 sm:px-5">
         {/* Hero Section */}
-        <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold mb-4 bg-primary-gradient bg-clip-text text-transparent">
-            Fair Launch Protocol
+        <section className="text-center py-8 md:py-16 relative mb-12 md:mb-16">
+          <div 
+            className="absolute top-1/2 left-1/2 w-64 md:w-96 h-64 md:h-96 bg-gradient-radial from-cyan-400/10 to-transparent transform -translate-x-1/2 -translate-y-1/2 blur-3xl"
+            style={{ animation: 'pulse-glow 4s ease-in-out infinite' }}
+          />
+          
+          <h1 
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-4 md:mb-5 bg-gradient-to-r from-[#00ffcc] via-[#7b3ff2] to-[#ff3366] bg-clip-text text-transparent relative z-10 px-4"
+            style={{ 
+              backgroundSize: '200% auto',
+              animation: 'gradient-shift 3s ease infinite',
+              filter: 'drop-shadow(0 0 40px rgba(0, 255, 204, 0.5))'
+            }}
+          >
+            LAUNCH ELEVEN
           </h1>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
-            The most transparent, community-driven, and creator-friendly launchpad on Solana. 
-            Create tokens for as low as 0.005 SOL (~$1) - the cheapest rate anywhere.
+          
+          <p className="text-lg md:text-xl lg:text-2xl text-gray-400 mb-8 md:mb-12 relative z-10 px-4">
+            The Future of Token Launches on Solana
           </p>
           
-          {/* Benefits */}
-          <div className="flex flex-col gap-4 max-w-4xl mx-auto mb-8">
-            {[
-              {
-                emoji: "💰",
-                title: "Ultra-Low Fees",
-                description: "Only 0.005 SOL (~$1) for single launch, shared launches fee-free until success"
-              },
-              {
-                emoji: "🚀",
-                title: "Community-Boosted Liquidity",
-                description: "Shared launches with escrow-based protection"
-              },
-              {
-                emoji: "📊",
-                title: "Instant Major Listings",
-                description: "Automatic listings on DexScreener, Birdeye, CoinGecko & more"
-              }
-            ].map((benefit, index) => (
-              <div key={index} className="flex items-center gap-4 p-6 bg-white/5 border border-primary-500/20 rounded-xl text-white transition-all duration-300 hover:bg-primary-500/10 hover:border-primary-500 hover:translate-x-2">
-                <span className="text-2xl flex-shrink-0">{benefit.emoji}</span>
-                <div className="text-left">
-                  <strong>{benefit.title}</strong> - {benefit.description}
-                </div>
-              </div>
-            ))}
-          </div>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <a href="/create">
-              <Button>
-                Create a Token
-              </Button>
-            </a>
-            <a href="/about">
-              <Button variant="secondary">
+          <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center relative z-10 px-4">
+            <Link to="/create" className="w-full sm:w-auto">
+              <button className="w-full sm:w-auto px-6 md:px-10 py-3 md:py-4 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2] rounded-2xl text-[#0a0a0f] text-base md:text-lg font-bold transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-cyan-400/40 relative overflow-hidden group">
+                <div className="absolute top-1/2 left-1/2 w-0 h-0 bg-white/30 rounded-full transform -translate-x-1/2 -translate-y-1/2 transition-all duration-500 group-hover:w-96 group-hover:h-96" />
+                <span className="relative z-10">🚀 Create Token</span>
+              </button>
+            </Link>
+            <Link to="/about" className="w-full sm:w-auto">
+              <button className="w-full sm:w-auto px-6 md:px-10 py-3 md:py-4 bg-transparent border-2 border-[#00ffcc] rounded-2xl text-[#00ffcc] text-base md:text-lg font-bold transition-all duration-300 hover:-translate-y-1 hover:bg-cyan-400/10 hover:shadow-lg hover:shadow-cyan-400/30">
                 Learn More
-              </Button>
-            </a>
+              </button>
+            </Link>
           </div>
-        </div>
+        </section>
+        
+
 
         <div className="max-w-7xl justify-self-center">
           {/* Awaiting Launch Section */}
