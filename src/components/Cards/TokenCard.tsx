@@ -1,7 +1,7 @@
 import React from 'react';
 import { AwaitingToken, LaunchedToken } from '../../types';
 import { calculateTrustMeter } from '../../utils/trustMeter';
-
+import { useNavigate } from 'react-router-dom';
 interface TokenCardProps {
   token: AwaitingToken | LaunchedToken;
   type: 'awaiting' | 'launched';
@@ -12,7 +12,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
   const isAwaiting = type === 'awaiting';
   const awaitingToken = token as AwaitingToken;
   const launchedToken = token as LaunchedToken;
-
+  const navigate = useNavigate();
   // Calculate trust meter for awaiting tokens
   const trustMeter = isAwaiting ? calculateTrustMeter(awaitingToken) : null;
 
@@ -34,7 +34,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
   return (
     <div 
       className="card-glow bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-4 md:p-6 relative overflow-hidden transition-all duration-300 cursor-pointer hover:transform hover:scale-105 hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-400/30 flex flex-col"
-      onClick={onClick}
+      onClick={type === 'awaiting' ? () => navigate(`/awaitingtokendetail/${token.mintAddr}`) : onClick}
     >
       {/* Header */}
       <div className="flex justify-between items-start mb-4 md:mb-5">

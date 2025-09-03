@@ -20,6 +20,7 @@ import FormTextarea from '../../components/Forms/FormTextarea';
 import FormSelect from '../../components/Forms/FormSelect';
 import FormCheckbox from '../../components/Forms/FormCheckbox';
 import { TokenCreationForm } from '../../types';
+import BackButton from "../../components/ui/backButton";
 
 export const Create = (): JSX.Element => {
   const location = useLocation();
@@ -59,6 +60,7 @@ export const Create = (): JSX.Element => {
     tokenWebsite: '',
     tokenTwitter: '',
     tokenTelegram: '',
+    tokenDiscord: '',
     totalSupply: '1000000000',
     decimals: '6',
     launchType: 'shared',
@@ -75,6 +77,32 @@ export const Create = (): JSX.Element => {
     tokenHold: '10.0',
     tokenShare: '10.0',
     tokenPerSlot: '100000',
+    lpLockDuration: '30',
+    liquidityPercentage: '50',
+    launchMode: 'auto',
+    creatorBuyinShared: '10.0',
+    maxBuyin: '10.0',
+    minBuyin: '10.0',
+    tradingPoolPercent: '10.0',
+    targetAmount: '10.0',
+    participantsShare: '10.0',
+    startDate: '',
+    endDate: '',
+    tradingFee: '0.0',
+    enableTradingFees: true,
+    specifiedWallets: '',
+    refundDestination: '',
+    refundLaunchFees: true,
+    afterSniperFee: '0.0',
+    feeDestination: '',
+    enableSniperProtection: true,
+    releaseInterval: '0.0',
+    releasePercentage: '0.0',
+    releaseAfterHours: '0.0',
+    releaseSchedule: '',
+    enableAntiDump: true,
+    sniperDuration: '0.0',
+    launchFee: '0.0',
   });
 
   const vestingOptions = [
@@ -405,346 +433,832 @@ export const Create = (): JSX.Element => {
 
 
   return (
-    <div className="min-h-screen bg-main-gradient text-white font-inter">
-      <Header />
-      
-      <div className="py-8 mx-auto px-2 sm:px-5 max-w-7xl justify-self-center">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold mb-4 bg-primary-gradient bg-clip-text text-transparent">
-            Create a Token
-          </h1>
-          <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-            Choose your launch type and bring your token to life on Solana
+    <div className="px-[30px] sm:px-4 pb-[50px]">
+      <BackButton />
+
+      {/* Header */}
+      <div className="text-center mb-8 md:mb-10 py-6 md:py-10">
+        <h1 
+          className="text-3xl md:text-5xl font-black mb-4 bg-gradient-to-r from-[#00ffcc] via-[#7b3ff2] to-[#ff3366] bg-clip-text text-transparent"
+          style={{ 
+            backgroundSize: '200% auto',
+            animation: 'gradient-shift 3s ease infinite'
+          }}
+        >
+          Create Your Token
+        </h1>
+        <p className="text-base md:text-lg text-gray-400 px-4">
+          Launch your token on Solana with advanced features, community funding, and professional-grade security.
+        </p>
+      </div>
+
+      {/* Launch Type Selection - Always Visible */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 mb-8 md:mb-10">
+        <div 
+          className={`bg-white/3 backdrop-blur-xl border-2 rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${
+            selectedLaunchType === 'single' 
+              ? 'border-[#00ffcc] shadow-2xl shadow-cyan-400/30' 
+              : 'border-white/8 hover:border-[#00ffcc]/50 hover:-translate-y-2 hover:shadow-xl hover:shadow-cyan-400/20'
+          }`}
+          onClick={() => selectLaunchType('single')}
+        >
+          <div className={`absolute -inset-0.5 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl transition-opacity duration-300 -z-10 ${
+            selectedLaunchType === 'single' ? 'opacity-100' : 'opacity-0'
+          }`} />
+          
+          <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-5">
+            <div className="w-12 h-12 md:w-15 md:h-15 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl flex items-center justify-center text-2xl md:text-3xl">
+              ⚡
+            </div>
+            <h3 className="text-xl md:text-2xl font-bold text-white">Single Launch</h3>
+          </div>
+          
+          <p className="text-sm md:text-base text-gray-300 mb-4 md:mb-5">
+            Launch immediately with your own liquidity. Full control, instant deployment.
           </p>
-        </div>
-
-        {/* Launch Type Selector */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div
-            className={`p-6 border-2 rounded-xl cursor-pointer text-center transition-all duration-300 ${
-              selectedLaunchType === 'shared'
-                ? 'border-primary-500 bg-primary-500/10'
-                : 'border-white/20 hover:border-primary-500/50'
-            }`}
-            onClick={() => selectLaunchType('shared')}
-          >
-            <div className="text-lg font-bold mb-2 text-white">🤝 Shared Launch</div>
-            <div className="text-sm text-gray-300 mb-3">
-              Community-funded launch with boosted liquidity and escrow-based protection. 
-              FREE to create - only 0.5% fee on successful funding.
-            </div>
-            <div className="mt-3 p-2 bg-primary-500/10 border border-primary-500/20 rounded-md text-xs text-primary-500">
-              ✨ Best for: Projects seeking community support & proven anti-dump protection
-            </div>
+          
+          <div className="space-y-2 md:space-y-3 mb-4 md:mb-6">
+            {[
+              'Instant launch with your liquidity',
+              'Complete control over token distribution',
+              'Immediate trading on all DEXs',
+              'Optional sniper protection'
+            ].map((feature) => (
+              <div key={feature} className="flex items-center gap-2 md:gap-3 text-xs md:text-sm">
+                <span className="text-green-400">✅</span>
+                <span className="text-gray-300">{feature}</span>
+              </div>
+            ))}
           </div>
-
-          <div
-            className={`p-6 border-2 rounded-xl cursor-pointer text-center transition-all duration-300 ${
-              selectedLaunchType === 'single'
-                ? 'border-primary-500 bg-primary-500/10'
-                : 'border-white/20 hover:border-primary-500/50'
-            }`}
-            onClick={() => selectLaunchType('single')}
-          >
-            <div className="text-lg font-bold mb-2 text-white">⚡ Single Launch</div>
-            <div className="text-sm text-gray-300 mb-3">
-              Individual creator launch for just 0.005 SOL (~$1) - cheapest anywhere! 
-              Instant DexScreener listing with full control.
-            </div>
-            <div className="mt-3 p-2 bg-primary-500/10 border border-primary-500/20 rounded-md text-xs text-primary-500">
-              🎯 Best for: Solo creators & budget-conscious launches
-            </div>
+          
+          <div className="bg-cyan-400/10 border border-cyan-400/30 rounded-xl p-3 md:p-4 text-center font-bold text-[#00ffcc] text-sm md:text-base">
+            Platform Fee: 0.005 SOL (~$1)
           </div>
         </div>
 
-        {/* Token Creation Form */}
-        {showForm && (
-          <div className="max-w-4xl mx-auto">
-            <FormInput
-              label="Token Name"
-              placeholder="e.g. My Awesome Token"
-              value={formData.tokenName}
-              onChange={(value) => setFormData({ ...formData, tokenName: value })}
-              required
-            />
+        <div 
+          className={`bg-white/3 backdrop-blur-xl border-2 rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${
+            selectedLaunchType === 'shared' 
+              ? 'border-[#00ffcc] shadow-2xl shadow-cyan-400/30' 
+              : 'border-white/8 hover:border-[#00ffcc]/50 hover:-translate-y-2 hover:shadow-xl hover:shadow-cyan-400/20'
+          }`}
+          onClick={() => selectLaunchType('shared')}
+        >
+          <div className={`absolute -inset-0.5 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl transition-opacity duration-300 -z-10 ${
+            selectedLaunchType === 'shared' ? 'opacity-100' : 'opacity-0'
+          }`} />
+          
+          <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-5">
+            <div className="w-12 h-12 md:w-15 md:h-15 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl flex items-center justify-center text-2xl md:text-3xl">
+              🤝
+            </div>
+            <h3 className="text-xl md:text-2xl font-bold text-white">Shared Launch</h3>
+          </div>
+          
+          <p className="text-sm md:text-base text-gray-300 mb-4 md:mb-5">
+            Community-funded launch with early backers. Built-in anti-dump protection.
+          </p>
+          
+          <div className="space-y-2 md:space-y-3 mb-4 md:mb-6">
+            {[
+              'Community-funded liquidity pool',
+              'Built-in anti-dump protection',
+              'Flexible buy-in ranges',
+              'Automated or manual launch'
+            ].map((feature) => (
+              <div key={feature} className="flex items-center gap-2 md:gap-3 text-xs md:text-sm">
+                <span className="text-green-400">✅</span>
+                <span className="text-gray-300">{feature}</span>
+              </div>
+            ))}
+          </div>
+          
+          <div className="bg-cyan-400/10 border border-cyan-400/30 rounded-xl p-3 md:p-4 text-center font-bold text-[#00ffcc] text-sm md:text-base">
+            Platform Fee: 1% of total raised (only on success)
+          </div>
+        </div>
+      </div>
 
-            <FormInput
-              label="Token Ticker"
-              placeholder="e.g. MAT"
-              value={formData.tokenTicker}
-              onChange={(value) => setFormData({ ...formData, tokenTicker: value })}
-              maxLength={10}
-              required
-            />
+      {/* Token Form - Show when launch type is selected */}
+      {showForm && (
+        <div className="space-y-6 md:space-y-8">
+          {/* Basic Token Information */}
+          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-4 md:p-8 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
+            
+            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 flex items-center gap-3">
+              🏷️ Basic Token Information
+            </h2>
+            <p className="text-sm md:text-base text-gray-400 mb-4 md:mb-6">Define your token's core identity and branding</p>
 
-            <div className="mb-6">
-              <label className="block mb-2 font-medium text-gray-300">
-                Token Image
-              </label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+              <div>
+                <label className="block text-white font-semibold mb-2">
+                  Token Name <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="tokenName"
+                  value={formData.tokenName}
+                  onChange={(e) => setFormData({ ...formData, tokenName: e.target.value })}
+                  placeholder="e.g., LaunchEleven Token"
+                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  maxLength={32}
+                  required
+                />
+                <p className="text-xs text-gray-500 mt-1">Maximum 32 characters</p>
+              </div>
+              
+              <div>
+                <label className="block text-white font-semibold mb-2">
+                  Token Symbol <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="tokenSymbol"
+                  value={formData.tokenTicker}
+                  onChange={(e) => setFormData({ ...formData, tokenTicker: e.target.value })}
+                  placeholder="e.g., L11"
+                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 uppercase"
+                  maxLength={10}
+                  required
+                />
+                <p className="text-xs text-gray-500 mt-1">Maximum 10 characters, will be uppercase</p>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <label className="block text-white font-semibold mb-2">Token Image</label>
               <input
-                id="token-image"
                 type="file"
+                name="tokenImage"
+                accept="image/*"
                 onChange={(e) => {
                   if (e.target.files && e.target.files.length > 0) {
                     const src = URL.createObjectURL(e.target.files[0])
                     setFormData({ ...formData, tokenImage: src, tokenImageName: e.target.files[0].name, tokenImageFile: e.target.files[0] })
-                    // setCoinImage(src)
-                    // setImageName(e.target.files[0].name)
-                    // setImageFile(e.target.files[0])
                   }
                   else {
                     setFormData({ ...formData, tokenImage: '', tokenImageName: '', tokenImageFile: null })
-                    // setImageName('')
-                    // setImageFile(null)
                   }
                 }}
-                accept="image/*"
-                className="w-full p-3 border border-white/20 rounded-lg bg-white/5 text-white text-base focus:outline-none focus:border-primary-500 focus:bg-white/8 transition-colors"
-                required
+                className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
               />
+              <p className="text-xs text-gray-500 mt-1">Optional. Recommended: 512x512px, PNG/JPG format</p>
             </div>
 
-            <FormTextarea
-              label="Description"
-              placeholder="Describe your token and its purpose..."
-              value={formData.tokenDescription}
-              onChange={(value) => setFormData({ ...formData, tokenDescription: value })}
-              required
-            />
-
-            {/* Social Media & Links */}
-            <div className="bg-primary-500/5 border border-primary-500/20 rounded-xl p-6 my-6">
-              <h3 className="text-primary-500 text-lg font-bold mb-4">🔗 Social Links & Metadata</h3>
-              <p className="text-gray-300 mb-6 text-sm">
-                Add your project's social media and website links. These will be displayed on your token page and help build trust with investors.
-              </p>
-              
-              <FormInput
-                label="🌐 Website URL"
-                type="url"
-                placeholder="https://yourproject.com"
-                value={formData.tokenWebsite || ''}
-                onChange={(value) => setFormData({ ...formData, tokenWebsite: value })}
+            <div className="mt-6">
+              <label className="block text-white font-semibold mb-2">Description</label>
+              <textarea
+                name="tokenDescription"
+                value={formData.tokenDescription}
+                onChange={(e) => setFormData({ ...formData, tokenDescription: e.target.value })}
+                placeholder="Describe your token's purpose, utility, and vision..."
+                className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 min-h-[100px] resize-y"
               />
-
-              <FormInput
-                label="🐦 Twitter/X URL"
-                type="url"
-                placeholder="https://twitter.com/yourproject"
-                value={formData.tokenTwitter || ''}
-                onChange={(value) => setFormData({ ...formData, tokenTwitter: value })}
-              />
-
-              <FormInput
-                label="📱 Telegram URL"
-                type="url"
-                placeholder="https://t.me/yourproject"
-                value={formData.tokenTelegram || ''}
-                onChange={(value) => setFormData({ ...formData, tokenTelegram: value })}
-              />
+              <p className="text-xs text-gray-500 mt-1">Optional. This will appear on your token page and DEX listings</p>
             </div>
 
-            {/* Shared Launch Fields */}
-            {selectedLaunchType === 'shared' && (
-              <>
-                <FormInput
-                  label="Price per Slot (SOL)"
+            {/* Social Links */}
+            <div className="mt-8">
+              <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-3">🔗 Social Links & Metadata</h3>
+              <p className="text-gray-400 mb-6">Add your project's social presence (all optional)</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-white font-semibold mb-2">Website</label>
+                  <input
+                    type="url"
+                    name="website"
+                    value={formData.tokenWebsite || ''}
+                    onChange={(e) => setFormData({ ...formData, tokenWebsite: e.target.value })}
+                    placeholder="https://yourproject.com"
+                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-white font-semibold mb-2">Twitter/X</label>
+                  <input
+                    type="url"
+                    name="twitter"
+                    value={formData.tokenTwitter || ''}
+                    onChange={(e) => setFormData({ ...formData, tokenTwitter: e.target.value })}
+                    placeholder="https://twitter.com/yourproject"
+                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                  <label className="block text-white font-semibold mb-2">Telegram</label>
+                  <input
+                    type="url"
+                    name="telegram"
+                    value={formData.tokenTelegram || ''}
+                    onChange={(e) => setFormData({ ...formData, tokenTelegram: e.target.value })}
+                    placeholder="https://t.me/yourproject"
+                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-white font-semibold mb-2">Discord</label>
+                  <input
+                    type="url"
+                    name="discord"
+                    value={formData.tokenDiscord || ''}
+                    onChange={(e) => setFormData({ ...formData, tokenDiscord: e.target.value })}
+                    placeholder="https://discord.gg/yourproject"
+                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* SPL Token Configuration */}
+          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
+            
+            <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+              ⚙️ SPL Token Configuration
+            </h2>
+            <p className="text-gray-400 mb-6">Configure your token's technical parameters</p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-white font-semibold mb-2">
+                  Total Supply <span className="text-red-400">*</span>
+                </label>
+                <input
                   type="number"
-                  placeholder="0.1"
-                  value={formData.slotPrice || ''}
-                  onChange={(value) => setFormData({ ...formData, slotPrice: value })}
-                  step="0.01"
-                  min="0.01"
+                  name="totalSupply"
+                  value={formData.totalSupply}
+                  onChange={(e) => setFormData({ ...formData, totalSupply: e.target.value })}
+                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  min="1"
+                  required
                 />
+                <p className="text-xs text-gray-500 mt-1">Total number of tokens to create</p>
+              </div>
+              
+              <div>
+                <label className="block text-white font-semibold mb-2">
+                  Decimals <span className="text-red-400">*</span>
+                </label>
+                <select
+                  name="decimals"
+                  value={formData.decimals}
+                  onChange={(e) => setFormData({ ...formData, decimals: e.target.value })}
+                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 cursor-pointer"
+                  required
+                >
+                  <option value={0}>0 (Whole numbers only)</option>
+                  <option value={3}>3 decimals</option>
+                  <option value={6}>6 decimals (Standard)</option>
+                  <option value={9}>9 decimals (Recommended)</option>
+                  <option value={18}>18 decimals (Ethereum style)</option>
+                </select>
+              </div>
+            </div>
 
-                <FormInput
-                  label="Tokens per Slot"
+            {/* Token Authorities */}
+            <div className="mt-8">
+              <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-3">🔐 Token Authorities</h3>
+              <p className="text-gray-400 mb-6">Security settings for your token (all optional but recommended)</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  { key: 'revokeMintAuth', label: 'Revoke Mint Authority', help: '✅ Recommended: Prevents creating more tokens later' },
+                  { key: 'revokeFreezeAuth', label: 'Revoke Freeze Authority', help: '✅ Recommended: Prevents freezing user accounts' },
+                  { key: 'revokeUpdateAuth', label: 'Revoke Update Authority', help: '✅ Recommended: Makes token metadata immutable' },
+                  { key: 'burnLpTokens', label: 'Burn LP Tokens', help: '✅ Recommended: Locks liquidity permanently' }
+                ].map((setting) => (
+                  <div key={setting.key} className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+                    <input
+                      type="checkbox"
+                      name={setting.key}
+                      checked={formData[setting.key as keyof typeof formData] as boolean}
+                      onChange={(e) => setFormData({ ...formData, [setting.key]: e.target.checked })}
+                      className="w-5 h-5 accent-[#00ffcc] cursor-pointer"
+                    />
+                    <label className="cursor-pointer flex-1">
+                      <div className="font-medium text-white">{setting.label}</div>
+                      <div className="text-xs text-gray-400 mt-1">{setting.help}</div>
+                    </label>
+                  </div>
+                ))}
+              </div>
+
+              {/* LP Lock Option */}
+              <div className="mt-6">
+                <label className="block text-white font-semibold mb-2">Lock LP Tokens Duration (days)</label>
+                <input
                   type="number"
-                  placeholder="100000"
-                  value={formData.tokenPerSlot || ''}
-                  onChange={(value) => setFormData({ ...formData, tokenPerSlot: value })}
-                  step="1"
+                  name="lpLockDuration"
+                  value={formData.lpLockDuration}
+                  onChange={(e) => setFormData({ ...formData, lpLockDuration: e.target.value })}
+                  placeholder="365"
+                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
                   min="1"
                 />
-
-                <FormInput
-                  label="Number of Slots (2-100)"
-                  type="number"
-                  placeholder="10"
-                  value={formData.numberOfSlots || ''}
-                  onChange={(value) => setFormData({ ...formData, numberOfSlots: value })}
-                  min="2"
-                  max="100"
-                />
-
-                {/* Time-Based Protection */}
-                <div className="bg-warning-500/10 border border-warning-500 rounded-xl p-6 my-6">
-                  <h3 className="text-warning-500 text-lg font-bold mb-4">🔒 Time-Based Protection</h3>
-                  <p className="text-gray-300 mb-6 text-sm">
-                    <strong>Technically proven approach:</strong> Tokens held securely in smart contract escrow and released gradually using established Solana patterns.
-                  </p>
-                  
-                  <FormSelect
-                    label="Token Release Schedule"
-                    value={formData.vestingSchedule || '24h'}
-                    onChange={(value) => setFormData({ ...formData, vestingSchedule: value })}
-                    options={vestingOptions}
-                  />
-
-                  <div className="space-y-4">
-                    <FormCheckbox
-                      label="Enable Transfer Penalties (Token-2022)"
-                      description="2% penalty on early transfers using Token-2022 transfer hooks (real Solana feature)"
-                      checked={formData.enableTransferHook}
-                      onChange={(checked) => setFormData({ ...formData, enableTransferHook: checked })}
-                    />
-
-                    <FormCheckbox
-                      label="Require Pre-Transfer Staking"
-                      description="Participants must stake tokens in smart contract before they can be transferred"
-                      checked={formData.requireStaking}
-                      onChange={(checked) => setFormData({ ...formData, requireStaking: checked })}
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* Single Launch Fields */}
-            {selectedLaunchType === 'single' && (
-              <FormInput
-                label="Initial Liquidity (SOL)"
-                type="number"
-                placeholder="5.0"
-                value={formData.initialLiquidity || ''}
-                onChange={(value) => setFormData({ ...formData, initialLiquidity: value })}
-                step="0.1"
-                min="0.1"
-              />
-            )}
-
-            <FormInput
-              label="Token Hold (%)"
-              type="number"
-              placeholder="10"
-              value={formData.tokenHold}
-              onChange={(value) => setFormData({ ...formData, tokenHold: value })}
-              step="0.1"
-              min="0.01"
-              required
-            />
-
-            {selectedLaunchType === 'shared' && (
-              <>
-                <div className="bg-info-500/10 border border-info-500 rounded-lg p-3 mb-4">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span>💡</span>
-                    <strong className="text-info-500">Auto-Calculated Token Share</strong>
-                  </div>
-                  <p className="text-gray-300 text-sm">
-                    Token Share = (Tokens Per Slot × Number of Slots) ÷ Total Supply × 100
-                  </p>
-                </div>
-                <FormInput
-                  label="Token Share (%)"
-                  type="number"
-                  placeholder="10"
-                  value={formData.tokenShare}
-                  onChange={(value) => setFormData({ ...formData, tokenShare: value })}
-                  step="0.1"
-                  min="0.01"
-                  disabled
-                />
-              </>
-            )}
-
-            {/* SPL Token Configuration */}
-            <div className="bg-primary-500/10 border border-primary-500 rounded-xl p-6 my-8">
-              <h3 className="text-primary-500 text-lg font-bold mb-4">🔧 SPL Token Configuration</h3>
-              <p className="text-gray-300 mb-6 text-sm">
-                <strong>Full Control:</strong> Configure every aspect of your token. All parameters are customizable - no restrictions!
-              </p>
-              
-              <FormInput
-                label="Total Supply"
-                type="number"
-                placeholder="1000000000"
-                value={formData.totalSupply}
-                onChange={(value) => setFormData({ ...formData, totalSupply: value })}
-                min="1"
-                required
-              />
-
-              <FormSelect
-                label="Decimals"
-                value={formData.decimals}
-                onChange={(value) => setFormData({ ...formData, decimals: value })}
-                options={decimalsOptions}
-                required
-              />
-
-              <div className="bg-white/5 rounded-lg p-6 my-6">
-                <h4 className="text-primary-500 text-base font-bold mb-4">🛡️ Security Settings (All Optional)</h4>
-                <p className="text-gray-300 text-sm mb-4">
-                  Choose your security level. You have complete control over these features.
-                </p>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormCheckbox
-                    label="Revoke Mint Authority"
-                    description="✅ Recommended: Prevents creating more tokens later"
-                    checked={formData.revokeMintAuth}
-                    onChange={(checked) => setFormData({ ...formData, revokeMintAuth: checked })}
-                  />
-
-                  <FormCheckbox
-                    label="Revoke Freeze Authority"
-                    description="✅ Recommended: Prevents freezing user accounts"
-                    checked={formData.revokeFreezeAuth}
-                    onChange={(checked) => setFormData({ ...formData, revokeFreezeAuth: checked })}
-                  />
-
-                  <FormCheckbox
-                    label="Revoke Update Authority"
-                    description="✅ Recommended: Makes token metadata immutable"
-                    checked={formData.revokeUpdateAuth}
-                    onChange={(checked) => setFormData({ ...formData, revokeUpdateAuth: checked })}
-                  />
-
-                  <FormCheckbox
-                    label="Burn LP Tokens"
-                    description="✅ Recommended: Locks liquidity permanently"
-                    checked={formData.burnLpTokens}
-                    onChange={(checked) => setFormData({ ...formData, burnLpTokens: checked })}
-                  />
-                </div>
+                <p className="text-xs text-gray-500 mt-1">Number of days to lock liquidity tokens</p>
               </div>
 
-              <div className="bg-warning-500/10 border border-warning-500 rounded-lg p-4 mt-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <span>💡</span>
-                  <strong className="text-warning-500">Your Choice, Your Token</strong>
-                </div>
-                <p className="text-gray-300 text-sm">
-                  Unlike other platforms with fixed settings, LaunchEleven gives you complete freedom. 
-                  Configure your token exactly how you want it - from ultra-secure to experimental setups.
-                </p>
+              <div className="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl">
+                <div className="text-yellow-400 text-sm">⚠️ You can either burn OR lock LP tokens, not both.</div>
               </div>
             </div>
+          </div>
 
-            <Button onClick={handleCreateCoin} className="w-full mt-8">
-              <div>
-                <div className="text-base">
-                  {selectedLaunchType === 'shared' ? 'Create Shared Launch (FREE)' : 'Create Single Launch (0.005 SOL)'}
+          {/* Launch Configuration */}
+          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
+            
+            <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+              🚀 Launch Configuration
+            </h2>
+            <p className="text-gray-400 mb-6">Configure how your token will be launched</p>
+
+            {/* Single Launch Configuration */}
+            {selectedLaunchType === 'single' && (
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-white font-semibold mb-2">Initial Liquidity Allocation</label>
+                  <input
+                    type="range"
+                    name="liquidityPercentage"
+                    value={formData.liquidityPercentage}
+                    onChange={(e) => setFormData({ ...formData, liquidityPercentage: e.target.value })}
+                    min="30"
+                    max="100"
+                    className="w-full"
+                  />
+                  <div className="flex justify-between text-sm text-gray-400 mt-2">
+                    <span>30%</span>
+                    <span className="text-[#00ffcc] font-bold">{formData.liquidityPercentage}%</span>
+                    <span>100%</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">Percentage of tokens going to liquidity pool (30-100%). Remaining tokens go to your wallet.</p>
                 </div>
-                <div className="text-sm opacity-90">
-                  {selectedLaunchType === 'shared' ? 'Only pay 0.5% if launch succeeds' : 'Cheapest token creation anywhere (~$1)'}
+
+                <div>
+                  <label className="block text-white font-semibold mb-2">Creator (your) Buy-in (SOL)</label>
+                  <input
+                    type="number"
+                    name="creatorBuyinSingle"
+                    value={formData.initialLiquidity}
+                    onChange={(e) => setFormData({ ...formData, initialLiquidity: e.target.value })}
+                    min="0"
+                    step="0.1"
+                    placeholder="0.0"
+                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Optional. Amount of SOL you want to invest in your own token</p>
                 </div>
               </div>
-            </Button>
+            )}
+
+            {/* Shared Launch Configuration */}
+            {selectedLaunchType === 'shared' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-white font-semibold mb-2">
+                      Target Amount (SOL) <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      name="targetAmount"
+                      value={formData.targetAmount}
+                      onChange={(e) => setFormData({ ...formData, targetAmount: e.target.value })}
+                      min="0.1"
+                      step="0.1"
+                      placeholder="0.0"
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Leave empty for unlimited funding</p>
+                  </div>
+                  <div>
+                    <label className="block text-white font-semibold mb-2">Trading Pool %</label>
+                    <input
+                      type="number"
+                      name="tradingPoolPercent"
+                      value={formData.tradingPoolPercent}
+                      onChange={(e) => setFormData({ ...formData, tradingPoolPercent: e.target.value })}
+                      min="30"
+                      max="100"
+                      step="1"
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Minimum 30%. Percentage of funds for liquidity pool</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <label className="block text-white font-semibold mb-2">
+                      Min Buy-in (SOL) <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      name="minBuyin"
+                      value={formData.minBuyin}
+                      onChange={(e) => setFormData({ ...formData, minBuyin: e.target.value })}
+                      min="0.01"
+                      step="0.01"
+                      placeholder="0.01"
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-white font-semibold mb-2">
+                      Max Buy-in (SOL) <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      name="maxBuyin"
+                      value={formData.maxBuyin}
+                      onChange={(e) => setFormData({ ...formData, maxBuyin: e.target.value })}
+                      min="0.01"
+                      step="0.1"
+                      placeholder="1.0"
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-white font-semibold mb-2">Creator (your) Buy-in (SOL)</label>
+                    <input
+                      type="number"
+                      name="creatorBuyinShared"
+                      value={formData.creatorBuyinShared}
+                      onChange={(e) => setFormData({ ...formData, creatorBuyinShared: e.target.value })}
+                      min="0"
+                      step="0.1"
+                      placeholder="0.0"
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-white font-semibold mb-2">Launch Mode</label>
+                    <select
+                      name="launchMode"
+                      value={formData.launchMode}
+                      onChange={(e) => setFormData({ ...formData, launchMode: e.target.value })}
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 cursor-pointer"
+                    >
+                      <option value="auto">Auto-launch when target is reached</option>
+                      <option value="manual">Manual launch (button press required)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-white font-semibold mb-2">Participants Share %</label>
+                    <input
+                      type="number"
+                      name="participantsShare"
+                      value={formData.participantsShare}
+                      onChange={(e) => setFormData({ ...formData, participantsShare: e.target.value })}
+                      min="1"
+                      max="70"
+                      step="1"
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Percentage of tokens allocated to participants</p>
+                  </div>
+                </div>
+
+                {/* Launch Timing */}
+                <div>
+                  <h4 className="text-white font-semibold mb-4">Launch Timing (Optional)</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-white font-semibold mb-2">Start Date & Time</label>
+                      <input
+                        type="datetime-local"
+                        name="startDate"
+                        value={formData.startDate}
+                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                        className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-white font-semibold mb-2">End Date & Time</label>
+                      <input
+                        type="datetime-local"
+                        name="endDate"
+                        value={formData.endDate}
+                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                        className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">Leave empty to start immediately and run indefinitely</p>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+
+          {/* Anti-Dump Protection (Shared Launch Only) */}
+          {selectedLaunchType === 'shared' && (
+            <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
+              
+              <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+                🛡️ Anti-Dump Protection
+              </h2>
+              <p className="text-gray-400 mb-6">Protect your token from immediate selling after launch (Shared Launch only)</p>
+
+              <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+                <input
+                  type="checkbox"
+                  name="enableAntiDump"
+                  checked={formData.enableAntiDump}
+                  onChange={(e) => setFormData({ ...formData, enableAntiDump: e.target.checked })}
+                  className="w-5 h-5 accent-[#00ffcc] cursor-pointer"
+                />
+                <label className="cursor-pointer flex-1">
+                  <div className="font-medium text-white">Enable Anti-Dump Protection</div>
+                  <div className="text-xs text-gray-400 mt-1">Time-lock presale tokens to prevent immediate selling</div>
+                </label>
+              </div>
+
+              {formData.enableAntiDump && (
+                <div className="mt-6 space-y-6">
+                  <div>
+                    <label className="block text-white font-semibold mb-2">Release Schedule</label>
+                    <select
+                      name="releaseSchedule"
+                      value={formData.releaseSchedule}
+                      onChange={(e) => setFormData({ ...formData, releaseSchedule: e.target.value })}
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 cursor-pointer"
+                    >
+                      <option value="all_after">Release all tokens after X hours</option>
+                      <option value="gradual">Gradual release over time</option>
+                    </select>
+                  </div>
+
+                  {formData.releaseSchedule === 'all_after' ? (
+                    <div>
+                      <label className="block text-white font-semibold mb-2">Release After (hours)</label>
+                      <input
+                        type="number"
+                        name="releaseAfterHours"
+                        value={formData.releaseAfterHours}
+                        onChange={(e) => setFormData({ ...formData, releaseAfterHours: e.target.value })}
+                        min="1"
+                        max="8760"
+                        className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">Number of hours to wait before releasing all tokens</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-white font-semibold mb-2">Release Percentage (%)</label>
+                        <input
+                          type="number"
+                          name="releasePercentage"
+                          value={formData.releasePercentage}
+                          onChange={(e) => setFormData({ ...formData, releasePercentage: e.target.value })}
+                          min="1"
+                          max="100"
+                          className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-white font-semibold mb-2">Release Interval (hours)</label>
+                        <input
+                          type="number"
+                          name="releaseInterval"
+                          value={formData.releaseInterval}
+                          onChange={(e) => setFormData({ ...formData, releaseInterval: e.target.value })}
+                          min="1"
+                          className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  <p className="text-xs text-gray-500">Release X% of tokens every Y hours until all are released</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Sniper Protection */}
+          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
+            
+            <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+              ⚡ Sniper Protection
+            </h2>
+            <p className="text-gray-400 mb-6">Temporary high fees to discourage bot sniping at launch</p>
+
+            <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+              <input
+                type="checkbox"
+                name="enableSniperProtection"
+                checked={formData.enableSniperProtection}
+                onChange={(e) => setFormData({ ...formData, enableSniperProtection: e.target.checked })}
+                className="w-5 h-5 accent-[#00ffcc] cursor-pointer"
+              />
+              <label className="cursor-pointer flex-1">
+                <div className="font-medium text-white">Enable Sniper Protection</div>
+                <div className="text-xs text-gray-400 mt-1">Apply high fees for the first few minutes after launch</div>
+              </label>
+            </div>
+
+            {formData.enableSniperProtection && (
+              <div className="mt-6 space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-white font-semibold mb-2">Launch Fee (%)</label>
+                    <input
+                      type="number"
+                      name="launchFee"
+                      value={formData.launchFee}
+                      onChange={(e) => setFormData({ ...formData, launchFee: e.target.value })}
+                      min="1"
+                      max="99"
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Percentage fee for early transactions</p>
+                  </div>
+                  <div>
+                    <label className="block text-white font-semibold mb-2">Duration (minutes)</label>
+                    <input
+                      type="number"
+                      name="sniperDuration"
+                      value={formData.sniperDuration}
+                      onChange={(e) => setFormData({ ...formData, sniperDuration: e.target.value })}
+                      min="1"
+                      max="60"
+                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">How long to apply sniper protection</p>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-white font-semibold mb-2">Fee Destination</label>
+                  <select
+                    name="feeDestination"
+                    value={formData.feeDestination}
+                    onChange={(e) => setFormData({ ...formData, feeDestination: e.target.value })}
+                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 cursor-pointer"
+                  >
+                    <option value="creator">Creator Wallet</option>
+                    <option value="burn">Burn Address (Remove from circulation)</option>
+                    <option value="liquidity">Liquidity Pool (Price stability)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-white font-semibold mb-2">After Sniper Protection Fee (%)</label>
+                  <input
+                    type="number"
+                    name="afterSniperFee"
+                    value={formData.afterSniperFee}
+                    onChange={(e) => setFormData({ ...formData, afterSniperFee: e.target.value })}
+                    min="0"
+                    max="25"
+                    step="0.1"
+                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Normal trading fee after sniper protection ends</p>
+                </div>
+
+                <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+                  <input
+                    type="checkbox"
+                    name="refundLaunchFees"
+                    checked={formData.refundLaunchFees}
+                    onChange={(e) => setFormData({ ...formData, refundLaunchFees: e.target.checked })}
+                    className="w-5 h-5 accent-[#00ffcc] cursor-pointer"
+                  />
+                  <label className="cursor-pointer flex-1">
+                    <div className="font-medium text-white">Refund Launch Fees</div>
+                    <div className="text-xs text-gray-400 mt-1">Refund sniper protection fees to affected wallets</div>
+                  </label>
+                </div>
+
+                {formData.refundLaunchFees && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-white font-semibold mb-2">Refund Destination</label>
+                      <select
+                        name="refundDestination"
+                        value={formData.refundDestination}
+                        onChange={(e) => setFormData({ ...formData, refundDestination: e.target.value })}
+                        className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 cursor-pointer"
+                      >
+                        <option value="creator">Creator Wallet</option>
+                        <option value="specified">Specified Wallets</option>
+                      </select>
+                    </div>
+                    
+                    {formData.refundDestination === 'specified' && (
+                      <div>
+                        <label className="block text-white font-semibold mb-2">Wallet Addresses</label>
+                        <textarea
+                          name="specifiedWallets"
+                          value={formData.specifiedWallets}
+                          onChange={(e) => setFormData({ ...formData, specifiedWallets: e.target.value })}
+                          placeholder="Enter wallet addresses, one per line&#10;7k9L...x8mN&#10;Abc1...xyz9&#10;..."
+                          className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 min-h-[100px] resize-y"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Enter Solana wallet addresses, one per line</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="mt-4 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
+              <div className="text-red-400 text-sm">⚠️ You cannot enable both Sniper Protection and Trading Fees. Please choose one.</div>
+            </div>
+          </div>
+
+          {/* Trading Fees */}
+          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
+            
+            <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
+              💰 Trading Fees
+            </h2>
+            <p className="text-gray-400 mb-6">Ongoing fees for buy/sell transactions</p>
+
+            <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+              <input
+                type="checkbox"
+                name="enableTradingFees"
+                checked={formData.enableTradingFees}
+                onChange={(e) => setFormData({ ...formData, enableTradingFees: e.target.checked })}
+                className="w-5 h-5 accent-[#00ffcc] cursor-pointer"
+              />
+              <label className="cursor-pointer flex-1">
+                <div className="font-medium text-white">Enable Trading Fees</div>
+                <div className="text-xs text-gray-400 mt-1">Apply fees to all buy/sell transactions</div>
+              </label>
+            </div>
+
+            {formData.enableTradingFees && (
+              <div className="mt-6">
+                <label className="block text-white font-semibold mb-2">Trading Fee (%)</label>
+                <input
+                  type="number"
+                  name="tradingFee"
+                  value={formData.tradingFee}
+                  onChange={(e) => setFormData({ ...formData, tradingFee: e.target.value })}
+                  min="0"
+                  max="25"
+                  step="0.1"
+                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                />
+                <p className="text-xs text-gray-500 mt-1">Fee applied to both buy and sell transactions</p>
+              </div>
+            )}
+          </div>
+
+          {/* Fee Summary */}
+          <div className="bg-cyan-400/10 border-2 border-cyan-400/30 rounded-2xl p-6 text-center">
+            <div className="text-2xl font-bold text-[#00ffcc] mb-2">
+              {selectedLaunchType === 'single' ? '0.005 SOL' : '1%'}
+            </div>
+            <div className="text-gray-400 text-sm">
+              {selectedLaunchType === 'single' 
+                ? 'Platform fee for Single Launch (~$1)' 
+                : 'Platform fee from total raised (only on successful launch)'
+              }
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center">
+            <button 
+              onClick={() => navigate('/')}
+              className="px-6 md:px-8 py-3 md:py-4 bg-transparent border-2 border-[#00ffcc] rounded-2xl text-[#00ffcc] font-bold transition-all duration-300 hover:bg-cyan-400/10 hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base"
+            >
+              ← Back
+            </button>
+            <button 
+              onClick={handleCreateCoin}
+              disabled={!formData.tokenName || !formData.tokenTicker}
+              className="px-6 md:px-8 py-3 md:py-4 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2] rounded-2xl text-[#0a0a0f] font-bold transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-cyan-400/40 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+            >
+              Create Token
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
