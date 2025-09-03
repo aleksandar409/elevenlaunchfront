@@ -7,6 +7,8 @@ import { DATATYPE_LASTTOKEN, DATATYPE_LASTTRADE } from "../../engine/consts";
 import { useWebSocket } from "../../contexts/WebSocketContext";
 import AwaitingTokenCard from '../../components/Cards/AwaitingTokenCard';
 import LaunchedTokenCard from '../../components/Cards/LaunchedTokenCard';
+import TokenCard from '../../components/Cards/TokenCard';
+import { LaunchedToken } from "../../types";
 
 const sortType = [
   { id: 1, name: "MARKET CAP" },
@@ -109,7 +111,7 @@ export const Board = (): JSX.Element => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-2 sm:px-4">
+    <div className="px-[30px] sm:px-4">
       <div className="py-8 mx-auto px-2 sm:px-5">
         {/* Hero Section */}
         <section className="text-center py-8 md:py-16 relative mb-12 md:mb-16">
@@ -148,818 +150,114 @@ export const Board = (): JSX.Element => {
           </div>
         </section>
         
-
-
-        <div className="max-w-7xl justify-self-center">
-          {/* Awaiting Launch Section */}
-          <section className="mb-16">
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-3xl font-bold text-white">🚀 Awaiting Launch</h2>
-              <a href="#" className="text-primary-500 font-medium hover:text-primary-400">
-                View All
-              </a>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {awaitingTokenList.map((token, index) => (
-                // <Link
-                //   key={index}
-                //   to={`/token/${token.mintAddr}`}
-                // >
-                  <AwaitingTokenCard key={token.id} token={token} />
-                // </Link>
-              ))}
-            </div>
-          </section>
-
-          {/* Already Launched Section */}
-          <section className="mb-16">
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-3xl font-bold text-white">✅ Already Launched</h2>
-              <a href="#" className="text-primary-500 font-medium hover:text-primary-400">
-                View All
-              </a>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {launchedTokenList.map((token, index) => (
-                <Link
-                  key={token.mintAddr}
-                  to={`/token/${token.mintAddr}`}
-                >
-                  <LaunchedTokenCard key={index} token={token} />
-                </Link>
-              ))}
-            </div>
-          </section>
-        </div>
-        
-
-        {/* SearchIcon and Create New Coin section */}
-        {/* <div className="relative z-10 flex flex-col md:flex-row justify-between items-center px-4 md:px-[50px] mt-6 md:mt-[61px] gap-4">
-          <div className="p-[1px] relative w-full md:w-[498px] h-[47px] bg-gradient-to-r from-[#DC00D3] to-[#0CFAF5] rounded-[19px]">
-            <Input
-              ref={searchTokenName}
-              className="h-[45px] pl-6 pr-12 rounded-[19px] text-lg md:text-xl text-[#787878] border-none bg-[#32224b] w-full"
-              placeholder="Search"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  getTokenList(
-                    searchTokenName.current!.value,
-                    sortSelected.name,
-                    orderSelected.name,
-                    includeNSFW,
-                    "all",
-                    "all"
-                  );
-                }
-              }}
-            />
-            <button
-              onClick={() => {
-                getTokenList(
-                  searchTokenName.current!.value,
-                  sortSelected.name,
-                  orderSelected.name,
-                  includeNSFW,
-                  "all",
-                  "all"
-                );
-              }}
-            >
-              <SearchIcon className="absolute w-[18px] h-[18px] top-3.5 right-4 text-[#787878]" />
-            </button>
-          </div>
-
-          <a href="/create">
-            <Button className="h-[45px] w-full md:w-[219px] rounded-[19px] [background:linear-gradient(90deg,rgb(220,0,211)_36.87%,rgb(12,250,245)_100%)] [font-family:'Inter',Helvetica] font-medium text-[#fcfbfb] text-lg md:text-xl shadow-[-1px_-1px_4px_#00000040]">
-              Create New Coin
-            </Button>
-          </a>
-        </div> */}
-
-        {/* Coin cards grid */}
-        {/* <ScrollArea className="relative z-10 h-auto mx-1 sm:mx-2 md:mx-4 lg:mx-[50px] mt-6 md:mt-[40px]">
-          <>
-            <h2 className="text-lg sm:text-xl italic font-semibold text-white mb-6 px-4 mt-6">
-              Top 3 Moon Rulers
+        {/* Awaiting Launch Section */}
+        <section className="mb-12 md:mb-16">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 mb-6 md:mb-8">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold flex items-center gap-3 md:gap-4 relative">
+              <span>🚀</span>
+              Awaiting Launch
+              <div className="absolute -bottom-2 md:-bottom-3 left-0 w-16 md:w-24 h-1 bg-gradient-to-r from-[#00ffcc] to-transparent" />
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 [@media(min-width:1280px)]:grid-cols-3 md:gap-x-4 lg:gap-x-[66px] space-y-[45px] mb-4 sm:mb-6 items-end">
-              {moonRuler ? (
-                <div key='moonruler' className="p-[1px] rounded-[19px] bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5]">
-                  <Card
-                    className="w-full bg-[#24223c] rounded-[19px] shadow-[-1px_-1px_4px_#00000040] border-none relative min-w-[350px]"
-                  >
-                    <Link
-                      key='moonruler'
-                      to={`/token/${moonRuler.mintAddr}`}
-                    >
-                      <CardContent className="p-0 flex gap-2">
-                        <img
-                          className="rounded-[19px] object-fill w-[135px] sm:w-[150px] h-[135px] sm:h-[150px]"
-                          alt="item"
-                          style={{visibility: 'visible' }}
-                          src={moonRuler.logo}
-                        />
-                        <div className="flex ml-1 flex-col">
-                          <div className={`text-[25px] w-fit font-pepsi bg-gradient-to-r pt-2 pb-0 sm:pb-2 from-[#95B2F1] via-white to-[#2C66E3] bg-clip-text text-transparent`}>
-                            {moonRuler.label}
-                          </div>
-                          <div>
-                            <p className={`text-base text-blue-100 w-full break-words break-normal`} style={{ overflowWrap: 'anywhere'}}>
-                              <span className="text-blue-100 font-bold line-clamp-1">{moonRuler.name} {`(${moonRuler.ticker})`}</span>
-                            </p>
-                            <div className="flex gap-2 items-center">
-                              <p className={`text-sm text-blue-200`}>
-                                Created by
-                              </p>
-                              <button
-                                onClick={(e) => handleCreatorClick(e, moonRuler.walletAddr)}
-                                className={`text-sm text-blue-300 font-semibold hover:underline`}
-                              >
-                                {moonRuler.username}
-                              </button>
-                            </div>
-                            <div className="flex">
-                              <TooltipProvider>
-                              <div className="flex items-center">
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <p className="text-sm text-green-300 font-bold">MC:</p>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <div>Market Cap</div>
-                                  </TooltipContent>
-                                </Tooltip>
-                                <span className="text-white">&nbsp;{moonRuler.marketCap.toFixed(2)}K</span>
-                              </div>
-                              <div className="ml-2 flex items-center">
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <p className="text-sm text-green-300 font-bold">TP:</p>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <div>Total Supply</div>
-                                  </TooltipContent>
-                                </Tooltip>
-                                {moonRuler.totalsupply === 1000000000 ? (
-                                  <span className="text-white">&nbsp;1B</span>
-                                ) : (
-                                  <span className="text-white">&nbsp;{moonRuler.totalsupply/1000000}M</span>
-                                )}
-                              </div>
-                              </TooltipProvider>
-                            </div>
-                            
-                            <div className="flex">
-                              <p className={`text-sm flex items-center`}>
-                                <span className="text-green-300 font-bold">Replies:</span>
-                                <span className="text-white">&nbsp;{moonRuler.replies}</span>
-                              </p>
-                            </div>
-                          </div>
-                          <img
-                            className="absolute top-[-46px] lg:-top-10 right-[-21px] sm:right-[-35px] lg:-right-6 z-30 scale-75 sm:scale-80 lg:scale-100"
-                            alt="Astronaut"
-                            src={moonRuler.imguri}
-                          />
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <img
-                                  className="absolute top-[114px] right-[10px] sm:top-[122px] sm:right-[15px] z-30"
-                                  alt="Astronaut"
-                                  src="/tooltip-info.svg"
-                                />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <div>The top-performing coin by market cap created on LaunchEleven in the last 30 days.</div>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </div>
-                      </CardContent>
-                    </Link>
-                  </Card>
-                </div>
-              ) : (
-                <div key='moonruler' className="p-[1px] rounded-[19px] bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5]">
-                  <Card
-                    className="w-full bg-[#24223c] rounded-[19px] shadow-[-1px_-1px_4px_#00000040] border-none relative min-w-[350px] h-[135px] sm:h-[150px]"
-                  >
-                    <CardContent className="p-0 flex">
-                      <div className="flex ml-1 flex-col">
-                        <div className={`text-[25px] w-fit font-pepsi bg-gradient-to-r pt-2 pb-0 sm:pb-2 from-[#95B2F1] via-white to-[#2C66E3] bg-clip-text text-transparent self-center`}>
-                          MOON RULER
-                        </div>
-                        <div className="w-[80%] self-center text-center">
-                          <p className={`text-base w-full break-words break-normal`} style={{ overflowWrap: 'anywhere'}}>
-                            <span className="text-white">
-                              The top-performing coin by market cap created on LaunchEleven in the last 30 days.
-                            </span>
-                          </p>
-                        </div>
-                        <img
-                          className="absolute top-[-46px] lg:-top-10 right-[-21px] sm:right-[-35px] lg:-right-6 z-30 scale-75 sm:scale-80 lg:scale-100"
-                          alt="Astronaut"
-                          src='/moonruler.png'
-                        />
-                        <img
-                          className="absolute bottom-[-53px] lg:bottom-[-46px] left-[-39px] sm:left-[-35px] lg:left-[-40px] z-30 scale-75 sm:scale-80 lg:scale-100"
-                          alt="Astronaut"
-                          src='/moonruler_empty.png'
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-              
-              {moonStar ? (
-                <div key='moonstar' className="p-[1px] rounded-[19px] bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5]">
-                  <Card
-                    className="w-full bg-[#24223c] rounded-[19px] shadow-[-1px_-1px_4px_#00000040] border-none relative min-w-[350px]"
-                  >
-                    <Link
-                      key='moonstar'
-                      to={`/token/${moonStar.mintAddr}`}
-                    >
-                      <CardContent className="p-0 flex gap-2">
-                        <img
-                          className="rounded-[19px] object-fill w-[135px] sm:w-[150px] h-[135px] sm:h-[150px]"
-                          alt="item"
-                          style={{visibility: 'visible' }}
-                          src={moonStar.logo}
-                        />
-                        <div className="flex ml-1 flex-col">
-                          <div className={`text-[25px] w-fit font-pepsi bg-gradient-to-r pt-2 pb-0 sm:pb-2 from-[#FFCD53] via-white to-[#FFCD53] bg-clip-text text-transparent`}>
-                            {moonStar.label}
-                          </div>
-                          <div>
-                            <p className={`text-base text-blue-100 w-full break-words break-normal`} style={{ overflowWrap: 'anywhere'}}>
-                              <span className="text-blue-100 font-bold line-clamp-1">{moonStar.name} {`(${moonStar.ticker})`}</span>
-                            </p>
-                            <div className="flex gap-2 items-center">
-                              <p className={`text-sm text-blue-200`}>
-                                Created by
-                              </p>
-                              <button
-                                onClick={(e) => handleCreatorClick(e, moonStar.walletAddr)}
-                                className={`text-sm text-blue-300 font-semibold hover:underline`}
-                              >
-                                {moonStar.username}
-                              </button>
-                            </div>
-                            <div className="flex">
-                              <TooltipProvider>
-                              <div className="flex items-center">
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <p className="text-sm text-green-300 font-bold">MC:</p>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <div>Market Cap</div>
-                                  </TooltipContent>
-                                </Tooltip>
-                                <span className="text-white">&nbsp;{moonStar.marketCap.toFixed(2)}K</span>
-                              </div>
-                              <div className="ml-2 flex items-center">
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <p className="text-sm text-green-300 font-bold">TP:</p>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <div>Total Supply</div>
-                                  </TooltipContent>
-                                </Tooltip>
-                                {moonStar.totalsupply === 1000000000 ? (
-                                  <span className="text-white">&nbsp;1B</span>
-                                ) : (
-                                  <span className="text-white">&nbsp;{moonStar.totalsupply/1000000}M</span>
-                                )}
-                              </div>
-                              </TooltipProvider>
-                            </div>
-                            
-                            <div className="flex">
-                              <p className={`text-sm flex items-center`}>
-                                <span className="text-green-300 font-bold">Replies:</span>
-                                <span className="text-white">&nbsp;{moonStar.replies}</span>
-                              </p>
-                            </div>
-                          </div>
-                          <img
-                            className="absolute top-[-46px] lg:-top-10 right-[-21px] sm:right-[-35px] lg:-right-6 z-30 scale-75 sm:scale-80 lg:scale-100"
-                            alt="Astronaut"
-                            src={moonStar.imguri}
-                          />
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <img
-                                  className="absolute top-[114px] right-[10px] sm:top-[122px] sm:right-[15px] z-30"
-                                  alt="Astronaut"
-                                  src="/tooltip-info.svg"
-                                />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <div>The most popular coin right now — based on hype, buys, and overall traction.</div>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </div>
-                      </CardContent>
-                    </Link>
-                  </Card>
-                </div>
-              ) : (
-                <div key='moonstar' className="p-[1px] rounded-[19px] bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5]">
-                  <Card
-                    className="w-full bg-[#24223c] rounded-[19px] shadow-[-1px_-1px_4px_#00000040] border-none relative min-w-[350px] h-[135px] sm:h-[150px]"
-                  >
-                    <CardContent className="p-0 flex">
-                      <div className="flex ml-1 flex-col">
-                        <div className={`text-[25px] w-fit font-pepsi bg-gradient-to-r pt-2 pb-0 sm:pb-2 from-[#FFCD53] via-white to-[#FFCD53] bg-clip-text text-transparent self-center`}>
-                          MOON STAR
-                        </div>
-                        <div className="w-[80%] self-center text-center">
-                          <p className={`text-base w-full break-words break-normal`} style={{ overflowWrap: 'anywhere'}}>
-                            <span className="text-white">
-                              The most popular coin right now — based on hype, buys, and overall traction.
-                            </span>
-                          </p>
-                        </div>
-                        <img
-                          className="absolute top-[-46px] lg:-top-10 right-[-21px] sm:right-[-35px] lg:-right-6 z-30 scale-75 sm:scale-80 lg:scale-100"
-                          alt="Astronaut"
-                          src='/moonstar.png'
-                        />
-                        <img
-                          className="absolute bottom-[-29px] lg:bottom-[-19px] left-[-48px] sm:left-[-45px] lg:left-[-40px] z-30 scale-75 sm:scale-80 lg:scale-100"
-                          alt="Astronaut"
-                          src='/moonstar_empty.png'
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-
-              {moonRocket ? (
-                <div key='moonrocket' className="p-[1px] rounded-[19px] bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5]">
-                  <Card
-                    className="w-full bg-[#24223c] rounded-[19px] shadow-[-1px_-1px_4px_#00000040] border-none relative min-w-[350px]"
-                  >
-                    <Link
-                      key='moonrocket'
-                      to={`/token/${moonRocket.mintAddr}`}
-                    >
-                      <CardContent className="p-0 flex gap-2">
-                        <img
-                          className="rounded-[19px] object-fill w-[135px] sm:w-[150px] h-[135px] sm:h-[150px]"
-                          alt="item"
-                          style={{visibility: 'visible' }}
-                          src={moonRocket.logo}
-                        />
-                        <div className="flex ml-1 flex-col">
-                          <div className={`text-[25px] w-fit font-pepsi bg-gradient-to-r pt-2 pb-0 sm:pb-2 from-[#EE2424] via-white to-[#EE2424] bg-clip-text text-transparent`}>
-                            {moonRocket.label}
-                          </div>
-                          <div>
-                            <p className={`text-base text-blue-100 w-full break-words break-normal`} style={{ overflowWrap: 'anywhere'}}>
-                              <span className="text-blue-100 font-bold line-clamp-1">{moonRocket.name} {`(${moonRocket.ticker})`}</span>
-                            </p>
-                            <div className="flex gap-2 items-center">
-                              <p className={`text-sm text-blue-200`}>
-                                Created by
-                              </p>
-                              <button
-                                onClick={(e) => handleCreatorClick(e, moonRocket.walletAddr)}
-                                className={`text-sm text-blue-300 font-semibold hover:underline`}
-                              >
-                                {moonRocket.username}
-                              </button>
-                            </div>
-                            <div className="flex">
-                              <TooltipProvider>
-                              <div className="flex items-center">
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <p className="text-sm text-green-300 font-bold">MC:</p>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <div>Market Cap</div>
-                                  </TooltipContent>
-                                </Tooltip>
-                                <span className="text-white">&nbsp;{moonRocket.marketCap.toFixed(2)}K</span>
-                              </div>
-                              <div className="ml-2 flex items-center">
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <p className="text-sm text-green-300 font-bold">TP:</p>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <div>Total Supply</div>
-                                  </TooltipContent>
-                                </Tooltip>
-                                {moonRocket.totalsupply === 1000000000 ? (
-                                  <span className="text-white">&nbsp;1B</span>
-                                ) : (
-                                  <span className="text-white">&nbsp;{moonRocket.totalsupply/1000000}M</span>
-                                )}
-                              </div>
-                              </TooltipProvider>
-                            </div>
-                            
-                            <div className="flex">
-                              <p className={`text-sm flex items-center`}>
-                                <span className="text-green-300 font-bold">Replies:</span>
-                                <span className="text-white">&nbsp;{moonRocket.replies}</span>
-                              </p>
-                            </div>
-                          </div>
-                          <img
-                            className="absolute top-[-46px] lg:-top-10 right-[-21px] sm:right-[-35px] lg:-right-6 z-30 scale-75 sm:scale-80 lg:scale-100"
-                            alt="Astronaut"
-                            src={moonRocket.imguri}
-                          />
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <img
-                                  className="absolute top-[114px] right-[10px] sm:top-[122px] sm:right-[15px] z-30"
-                                  alt="Astronaut"
-                                  src="/tooltip-info.svg"
-                                />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <div>This coin is skyrocketing! It’s showing the fastest growth in a short period of time.</div>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </div>
-                      </CardContent>
-                    </Link>
-                  </Card>
-                </div>
-              ) : (
-                <div key='moonrocket' className="p-[1px] rounded-[19px] bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5]">
-                  <Card
-                    className="w-full bg-[#24223c] rounded-[19px] shadow-[-1px_-1px_4px_#00000040] border-none relative min-w-[350px] h-[135px] sm:h-[150px]"
-                  >
-                    <CardContent className="p-0 flex">
-                      <div className="flex ml-1 flex-col">
-                        <div className={`text-[25px] w-fit font-pepsi bg-gradient-to-r pt-2 pb-0 sm:pb-2 from-[#EE2424] via-white to-[#EE2424] bg-clip-text text-transparent self-center`}>
-                          MOON ROCKET
-                        </div>
-                        <div className="w-[80%] self-center text-center">
-                          <p className={`text-base w-full break-words break-normal`} style={{ overflowWrap: 'anywhere'}}>
-                            <span className="text-white">
-                              This coin is skyrocketing! It’s showing the fastest growth in a short period of time.
-                            </span>
-                          </p>
-                        </div>
-                        <img
-                          className="absolute top-[-46px] lg:-top-10 right-[-21px] sm:right-[-35px] lg:-right-6 z-30 scale-75 sm:scale-80 lg:scale-100"
-                          alt="Astronaut"
-                          src='/moonrocket.png'
-                        />
-                        <img
-                          className="absolute bottom-[-46px] lg:bottom-[-41px] left-[-31px] sm:left-[-35px] lg:left-[-35px] z-30 scale-75 sm:scale-80 lg:scale-100"
-                          alt="Astronaut"
-                          src='/moonrocket_empty.png'
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-            </div>
-          </>
+            <Link to="/all-tokens">
+              <button className="px-4 md:px-6 py-2 md:py-3 bg-transparent border border-white/8 rounded-xl text-gray-400 font-medium transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc] hover:text-[#00ffcc] hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base">
+                View All →
+              </button>
+            </Link>
+          </div>
           
-          <div className="relative h-[1px] mt-[35px] md:mb-[15px] mb-[35px] w-[95%] place-self-center bg-gradient-to-r from-[#E056D7] via-[#9B5CF3] to-[#3AB0EA] border-none" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-8">
+            {awaitingTokenList.slice(0, 3).map((token) => (
+              <TokenCard key={token.id} token={token} type="awaiting" />
+            ))}
+          </div>
+        </section>
 
-          <div className="flex flex-col lg:flex-row lg:items-center gap-6">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-              <div className="flex flex-row gap-6">
-                <div className="p-[1px] h-[38px] mt-2 rounded-md max-w-lg bg-gradient-to-r from-[#DC00D3] to-[#0CFAF5]">
-                  <Select onValueChange={handleSortSelectChange} value={sortSelected.name}>
-                    <SelectTrigger className="w-full h-9 bg-[#5c3f77] border-none text-white">
-                      <SelectValue placeholder="MARKET CAP" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#5c3f77] border-none text-white">
-                      {sortType.map((sort) => (
-                        <SelectItem
-                          key={sort.name}
-                          value={sort.name}
-                          className="group flex cursor-default items-center gap-2 rounded-md py-1.5 px-2 select-none data-[focus]:bg-gray-500"
-                        >
-                          {sort.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="p-[1px] h-[38px] mt-2 rounded-md max-w-lg bg-gradient-to-r from-[#DC00D3] to-[#0CFAF5]">
-                  <Select onValueChange={handleOrderSelectChange} value={orderSelected.name}>
-                    <SelectTrigger className="w-full h-9 bg-[#5c3f77] border-none text-white">
-                      <SelectValue placeholder="Descending" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#5c3f77] border-none text-white">
-                      {orderType.map((order) => (
-                        <SelectItem
-                          key={order.name}
-                          value={order.name}
-                          className="group flex cursor-default items-center gap-2 rounded-lg py-1.5 px-2 select-none data-[focus]:bg-gray-200"
-                        >
-                          {order.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="p-[1px] h-[38px] mt-2 rounded-md max-w-lg bg-gradient-to-r from-[#DC00D3] to-[#0CFAF5]">
-                <div className="flex w-full h-9 bg-[#5c3f77] border-none rounded-md px-2">
-                  <div className="text-white font-semibold mr-2 content-center">Type:</div>
-                  <RadioGroup defaultValue="all" onValueChange={handleTypeChange} className="flex gap-2">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItemSm
-                        value="all"
-                        id="all"
-                      />
-                      <Label
-                        htmlFor="all"
-                        className="text-white"
-                      >
-                        All
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItemSm
-                        value="meme"
-                        id="meme"
-                      />
-                      <Label
-                        htmlFor="meme"
-                        className="text-white"
-                      >
-                        Meme
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItemSm
-                        value="utility"
-                        id="utility"
-                      />
-                      <Label
-                        htmlFor="utility"
-                        className="text-white"
-                      >
-                        Utility
-                      </Label>
-                    </div>
-                  </RadioGroup>
-                </div>
-              </div>
-              
-            </div>
-            <div className="p-[1px] h-[38px] w-fit mt-2 rounded-md max-w-lg bg-gradient-to-r from-[#DC00D3] to-[#0CFAF5]">
-              <div className="flex w-fit h-9 bg-[#5c3f77] border-none rounded-md px-2">
-                <div className="text-white font-semibold mr-2 content-center">Status:</div>
-                <RadioGroup defaultValue="live" onValueChange={handleStatusChange} className="flex gap-2">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItemSm
-                      value="all"
-                      id="all"
-                    />
-                    <Label
-                      htmlFor="all"
-                      className="text-white"
-                    >
-                      All
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItemSm
-                      value="live"
-                      id="live"
-                    />
-                    <Label
-                      htmlFor="live"
-                      className="text-white"
-                    >
-                      Live
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItemSm
-                      value="finished"
-                      id="finished"
-                    />
-                    <Label
-                      htmlFor="finished"
-                      className="text-white"
-                    >
-                      Finished
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItemSm
-                      value="completed"
-                      id="completed"
-                    />
-                    <Label
-                      htmlFor="completed"
-                      className="text-white"
-                    >
-                      Completed
-                    </Label>
-                  </div>
-                </RadioGroup>
-              </div>
-            </div>
+        {/* Already Launched Section */}
+        <section className="mb-12 md:mb-16">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0 mb-6 md:mb-8">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold flex items-center gap-3 md:gap-4 relative">
+              <span>✅</span>
+              Already Launched
+              <div className="absolute -bottom-2 md:-bottom-3 left-0 w-16 md:w-24 h-1 bg-gradient-to-r from-[#00ffcc] to-transparent" />
+            </h2>
+            <Link to="/all-tokens">
+              <button className="px-4 md:px-6 py-2 md:py-3 bg-transparent border border-white/8 rounded-xl text-gray-400 font-medium transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc] hover:text-[#00ffcc] hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base">
+                View All →
+              </button>
+            </Link>
+          </div>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-8">
+            {launchedTokenList.slice(0, 3).map((token) => (
+              <TokenCard key={token.id} token={token} type="launched" />
+            ))}
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section>
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-4xl font-bold flex items-center gap-4 relative">
+              <span>✨</span>
+              Platform Features
+              <div className="absolute -bottom-3 left-0 w-24 h-1 bg-gradient-to-r from-[#00ffcc] to-transparent" />
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 [@media(min-width:1280px)]:grid-cols-3 md:gap-x-4 lg:gap-x-[66px] gap-y-9 mb-9 mt-9 items-baseline">
-            {Array.isArray(currentCoins) && currentCoins.map((item, index) => (
-              <div key={index} className="p-[1px] rounded-[19px] bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5]">
-                <Card
-                  className="w-full bg-[#24223c] rounded-[19px] shadow-[-1px_-1px_4px_#00000040] border-none relative min-w-[350px]"
-                >
-                  <Link
-                    key={index}
-                    to={`/token/${item.mintAddr}`}
-                  >
-                    <CardContent className="p-0 flex gap-2">
-                      <div style={{width: '128px', height: '128px', overflow: "hidden", minWidth: '135px'}}>
-                        <img
-                          className="rounded-[19px] object-fill"
-                          style={{width: '128px', height: '128px', visibility: 'visible' }}
-                          alt="item"
-                          src={item.logo}
-                        />
-                      </div>
-                      <div className="flex flex-col">
-                        <p className={`text-base mt-2 text-blue-100 w-full break-words break-normal`} style={{ overflowWrap: 'anywhere'}}>
-                          <span className="text-blue-100 font-bold line-clamp-1">{item.name} {`(${item.ticker})`}</span>
-                          <span className="line-clamp-1">{item.desc}</span>
-                        </p>
-                        <div className="flex gap-2 items-center">
-                          <p className={`text-sm text-blue-200`}>
-                            Created by
-                          </p>
-                          <button
-                            onClick={(e) => handleCreatorClick(e, item.walletAddr)}
-                            className={`text-sm text-blue-300 font-semibold hover:underline`}
-                          >
-                            {item.username}
-                          </button>
-                        </div>
-                        <div className="flex">
-                          <TooltipProvider>
-                          <div className="flex items-center">
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <p className="text-sm text-green-300 font-bold">MC:</p>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <div>Market Cap</div>
-                              </TooltipContent>
-                            </Tooltip>
-                            <span className="text-white">&nbsp;{item.marketCap.toFixed(2)}K</span>
-                          </div>
-                          <div className="ml-2 flex items-center">
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <p className="text-sm text-green-300 font-bold">TP:</p>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <div>Total Supply</div>
-                              </TooltipContent>
-                            </Tooltip>
-                            {item.totalsupply === 1000000000 ? (
-                              <span className="text-white">&nbsp;1B</span>
-                            ) : (
-                              <span className="text-white">&nbsp;{item.totalsupply/1000000}M</span>
-                            )}
-                          </div>
-                          </TooltipProvider>
-                        </div>
-                        
-                        <div className="flex">
-                          <p className={`text-sm flex items-center`}>
-                            <span className="text-green-300 font-bold">Replies:</span>
-                            <span className="text-white">&nbsp;{item.replies}</span>
-                          </p>
-                          <div>
-                            <TooltipProvider>
-                              {item.complete === false ? (
-                                <>
-                                  {item.livetime >= 0 ? (
-                                    <div className="ml-2 flex items-center">
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <span className="text-green-300 font-bold">&nbsp;LIVE</span>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          <div>Status</div>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <img alt="leftlivetime count" width={12} height={12} decoding="async" className="ml-1" src="/clock.svg" />
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          <div>{getPassedTime(item.livetime)} left</div>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                    </div>
-                                  ) : (
-                                    <div className="ml-2 flex items-center">
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <span className="text-red-500 font-bold">&nbsp;FINISHED</span>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          <div>Status</div>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <img alt="passlivetime count" width={12} height={12} decoding="async" className="ml-1" src="/clock.svg" />
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          <div>{getPassedTime(item.livetime)} ago</div>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                    </div>
-                                  )}
-                                </>
-                              ) : (
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <span className="text-blue-500 font-bold">&nbsp;COMPLETED</span>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <div>Status</div>
-                                  </TooltipContent>
-                                </Tooltip>
-                              )}
-                            </TooltipProvider>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="wrap min-w-[30px] w-[30px] ml-auto h-full text-white">
-                        <img
-                          src={
-                            item.avatar === null
-                              ? "/favicon-32x32.png"
-                              : `${import.meta.env.VITE_PUBLIC_AVATAR_UPLOAD_URL}/${item.avatar}`
-                          }
-                          width={24}
-                          height={24}
-                          alt=""
-                          className="w-[24px] h-[24px] mt-2"
-                        />
-                      </div>
-                    </CardContent>
-                  </Link>
-                </Card>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[
+              {
+                icon: '💰',
+                title: 'Ultra-Low Fees',
+                description: 'Launch tokens for just 0.005 SOL ($1). The cheapest on Solana.'
+              },
+              {
+                icon: '🛡️',
+                title: 'Anti-Dump Protection',
+                description: 'Time-locked releases and gradual vesting to prevent massive dumps.'
+              },
+              {
+                icon: '⚡',
+                title: 'Sniper Protection',
+                description: 'Launch fees up to 99% to discourage bot sniping at launch.'
+              },
+              {
+                icon: '🔥',
+                title: 'Liquidity Options',
+                description: 'Burn or lock liquidity for any duration. Full transparency.'
+              },
+              {
+                icon: '📊',
+                title: 'Instant Listings',
+                description: 'Auto-listed on DexScreener, Birdeye, Jupiter & more.'
+              },
+              {
+                icon: '🚀',
+                title: 'Fair Launches',
+                description: 'Community-driven shared launches with escrow protection.'
+              }
+            ].map((feature, index) => (
+              <div key={index} className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-2xl p-8 text-center relative overflow-hidden transition-all duration-300 hover:-translate-y-3 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 group">
+                <div 
+                  className="absolute -top-full left-1/2 w-full h-full bg-gradient-to-b from-cyan-400/10 to-transparent transform -translate-x-1/2 transition-all duration-500 group-hover:top-0"
+                />
+                
+                <div className="relative w-20 h-20 mx-auto mb-5 bg-gradient-to-br from-cyan-400/20 to-purple-400/20 rounded-2xl flex items-center justify-center text-4xl">
+                  <div className="absolute -inset-2 bg-gradient-to-br from-cyan-400/20 to-purple-400/20 rounded-2xl blur-lg opacity-50 -z-10" />
+                  {feature.icon}
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-3 relative z-10">
+                  {feature.title}
+                </h3>
+                <p className="text-sm text-gray-400 leading-relaxed relative z-10">
+                  {feature.description}
+                </p>
               </div>
             ))}
           </div>
-
-          {totalPages > 1 && (
-            <div className="flex justify-center items-center gap-4 mt-8 pb-8">
-              <button
-                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                disabled={currentPage === 1}
-                className="h-10 px-4 rounded-[19px] [background:linear-gradient(90deg,rgb(220,0,211)_36.87%,rgb(12,250,245)_100%)] text-white shadow-[-1px_-1px_4px_#00000040] min-w-[100px] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-              <div className="flex items-center">
-                <div className="p-[1px] rounded-[19px] bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5]">
-                  <div className="w-16 h-10 rounded-[19px] bg-[#24223c] text-white font-medium flex items-center justify-center shadow-lg">
-                    {currentPage}
-                  </div>
-                </div>
-              </div>
-              <button
-                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                disabled={currentPage === totalPages}
-                className="h-10 px-4 rounded-[19px] [background:linear-gradient(90deg,rgb(220,0,211)_36.87%,rgb(12,250,245)_100%)] text-white shadow-[-1px_-1px_4px_#00000040] min-w-[100px] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
-            </div>
-          )}
-        </ScrollArea>
-
-        <Footer /> */}
+        </section>
       </div>
-      
     </div>
   );
 };

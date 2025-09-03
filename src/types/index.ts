@@ -17,11 +17,21 @@ export interface AwaitingToken extends Token {
   numberOfSlots: number;
   slotPrice: number;
   mintAddr: string;
+  liquidityStatus: 'burned' | 'locked_6mo' | 'locked_3mo' | 'none';
+  mintAuthority: 'revoked' | 'active';
+  freezeAuthority: 'revoked' | 'active';
+  tradingTax: number;
+  targetAmount: string | number;
+  currentRaised: number;
+  participants: number;
 }
 
 export interface LaunchedToken extends Token {
   price: string;
   change: number;
+  marketCap: string;
+  volume24h: string;
+  holders: number;
 }
 
 export interface TokenCreationForm {
@@ -50,6 +60,12 @@ export interface TokenCreationForm {
   tokenHold: string;
   tokenShare: string;
   tokenPerSlot: string;
+}
+
+export interface TrustMeter {
+  grade: 'A+' | 'B' | 'C' | 'D';
+  class: string;
+  score: number;
 }
 
 export type PageType = 'discover' | 'create' | 'about';
