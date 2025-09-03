@@ -107,7 +107,7 @@ export const AllTokens = (): JSX.Element => {
           className={`px-5 md:px-7 py-3 md:py-4 font-semibold rounded-xl transition-all duration-300 relative overflow-hidden text-sm md:text-base ${
             currentTab === 'awaiting'
               ? 'bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2] text-[#0a0a0f] shadow-2xl shadow-cyan-400/40'
-              : 'bg-transparent border-2 border-white/8 text-gray-400 hover:border-[#00ffcc] hover:text-[#00ffcc]'
+              : 'bg-transparent border-2 border-white/30 text-gray-400 hover:border-[#00ffcc] hover:text-[#00ffcc]'
           }`}
         >
           {currentTab !== 'awaiting' && (
@@ -120,7 +120,7 @@ export const AllTokens = (): JSX.Element => {
           className={`px-5 md:px-7 py-3 md:py-4 font-semibold rounded-xl transition-all duration-300 relative overflow-hidden text-sm md:text-base ${
             currentTab === 'launched'
               ? 'bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2] text-[#0a0a0f] shadow-2xl shadow-cyan-400/40'
-              : 'bg-transparent border-2 border-white/8 text-gray-400 hover:border-[#00ffcc] hover:text-[#00ffcc]'
+              : 'bg-transparent border-2 border-white/30 text-gray-400 hover:border-[#00ffcc] hover:text-[#00ffcc]'
           }`}
         >
           {currentTab !== 'launched' && (
@@ -136,7 +136,7 @@ export const AllTokens = (): JSX.Element => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="p-2 md:p-3 bg-black border border-white/8 rounded-lg text-white cursor-pointer transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 text-sm md:text-base"
+            className="p-2 md:p-3 bg-black border border-white/30 rounded-lg text-white cursor-pointer transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 text-sm md:text-base"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -150,7 +150,7 @@ export const AllTokens = (): JSX.Element => {
           placeholder="Search tokens..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full md:w-64 p-2 md:p-3 bg-black border border-white/8 rounded-lg text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 text-sm md:text-base"
+          className="w-full md:w-64 p-2 md:p-3 bg-black border border-white/30 rounded-lg text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 text-sm md:text-base"
         />
       </div>
 

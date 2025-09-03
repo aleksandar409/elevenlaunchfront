@@ -455,10 +455,10 @@ export const Create = (): JSX.Element => {
       {/* Launch Type Selection - Always Visible */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 mb-8 md:mb-10">
         <div 
-          className={`bg-white/3 backdrop-blur-xl border-2 rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${
+          className={`bg-white/3 backdrop-blur-xl border rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${
             selectedLaunchType === 'single' 
               ? 'border-[#00ffcc] shadow-2xl shadow-cyan-400/30' 
-              : 'border-white/8 hover:border-[#00ffcc]/50 hover:-translate-y-2 hover:shadow-xl hover:shadow-cyan-400/20'
+              : 'border-white/30 hover:border-[#00ffcc]/50 hover:-translate-y-2 hover:shadow-xl hover:shadow-cyan-400/20'
           }`}
           onClick={() => selectLaunchType('single')}
         >
@@ -497,10 +497,10 @@ export const Create = (): JSX.Element => {
         </div>
 
         <div 
-          className={`bg-white/3 backdrop-blur-xl border-2 rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${
+          className={`bg-white/3 backdrop-blur-xl border rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${
             selectedLaunchType === 'shared' 
               ? 'border-[#00ffcc] shadow-2xl shadow-cyan-400/30' 
-              : 'border-white/8 hover:border-[#00ffcc]/50 hover:-translate-y-2 hover:shadow-xl hover:shadow-cyan-400/20'
+              : 'border-white/30 hover:border-[#00ffcc]/50 hover:-translate-y-2 hover:shadow-xl hover:shadow-cyan-400/20'
           }`}
           onClick={() => selectLaunchType('shared')}
         >
@@ -543,7 +543,7 @@ export const Create = (): JSX.Element => {
       {showForm && (
         <div className="space-y-6 md:space-y-8">
           {/* Basic Token Information */}
-          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-4 md:p-8 relative overflow-hidden">
+          <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-4 md:p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
             
             <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 flex items-center gap-3">
@@ -562,7 +562,7 @@ export const Create = (): JSX.Element => {
                   value={formData.tokenName}
                   onChange={(e) => setFormData({ ...formData, tokenName: e.target.value })}
                   placeholder="e.g., LaunchEleven Token"
-                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   maxLength={32}
                   required
                 />
@@ -579,7 +579,7 @@ export const Create = (): JSX.Element => {
                   value={formData.tokenTicker}
                   onChange={(e) => setFormData({ ...formData, tokenTicker: e.target.value })}
                   placeholder="e.g., L11"
-                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 uppercase"
+                  className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 uppercase"
                   maxLength={10}
                   required
                 />
@@ -602,7 +602,7 @@ export const Create = (): JSX.Element => {
                     setFormData({ ...formData, tokenImage: '', tokenImageName: '', tokenImageFile: null })
                   }
                 }}
-                className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
               />
               <p className="text-xs text-gray-500 mt-1">Optional. Recommended: 512x512px, PNG/JPG format</p>
             </div>
@@ -614,7 +614,7 @@ export const Create = (): JSX.Element => {
                 value={formData.tokenDescription}
                 onChange={(e) => setFormData({ ...formData, tokenDescription: e.target.value })}
                 placeholder="Describe your token's purpose, utility, and vision..."
-                className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 min-h-[100px] resize-y"
+                className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 min-h-[100px] resize-y"
               />
               <p className="text-xs text-gray-500 mt-1">Optional. This will appear on your token page and DEX listings</p>
             </div>
@@ -633,7 +633,7 @@ export const Create = (): JSX.Element => {
                     value={formData.tokenWebsite || ''}
                     onChange={(e) => setFormData({ ...formData, tokenWebsite: e.target.value })}
                     placeholder="https://yourproject.com"
-                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
                 </div>
                 
@@ -645,7 +645,7 @@ export const Create = (): JSX.Element => {
                     value={formData.tokenTwitter || ''}
                     onChange={(e) => setFormData({ ...formData, tokenTwitter: e.target.value })}
                     placeholder="https://twitter.com/yourproject"
-                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
                 </div>
               </div>
@@ -659,7 +659,7 @@ export const Create = (): JSX.Element => {
                     value={formData.tokenTelegram || ''}
                     onChange={(e) => setFormData({ ...formData, tokenTelegram: e.target.value })}
                     placeholder="https://t.me/yourproject"
-                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
                 </div>
                 
@@ -671,7 +671,7 @@ export const Create = (): JSX.Element => {
                     value={formData.tokenDiscord || ''}
                     onChange={(e) => setFormData({ ...formData, tokenDiscord: e.target.value })}
                     placeholder="https://discord.gg/yourproject"
-                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
                 </div>
               </div>
@@ -679,7 +679,7 @@ export const Create = (): JSX.Element => {
           </div>
 
           {/* SPL Token Configuration */}
-          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+          <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
             
             <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
@@ -697,7 +697,7 @@ export const Create = (): JSX.Element => {
                   name="totalSupply"
                   value={formData.totalSupply}
                   onChange={(e) => setFormData({ ...formData, totalSupply: e.target.value })}
-                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   min="1"
                   required
                 />
@@ -712,7 +712,7 @@ export const Create = (): JSX.Element => {
                   name="decimals"
                   value={formData.decimals}
                   onChange={(e) => setFormData({ ...formData, decimals: e.target.value })}
-                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 cursor-pointer"
+                  className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 cursor-pointer"
                   required
                 >
                   <option value={0}>0 (Whole numbers only)</option>
@@ -736,7 +736,7 @@ export const Create = (): JSX.Element => {
                   { key: 'revokeUpdateAuth', label: 'Revoke Update Authority', help: '✅ Recommended: Makes token metadata immutable' },
                   { key: 'burnLpTokens', label: 'Burn LP Tokens', help: '✅ Recommended: Locks liquidity permanently' }
                 ].map((setting) => (
-                  <div key={setting.key} className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+                  <div key={setting.key} className="flex items-center gap-3 p-4 bg-white/3 border border-white/30 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
                     <input
                       type="checkbox"
                       name={setting.key}
@@ -761,7 +761,7 @@ export const Create = (): JSX.Element => {
                   value={formData.lpLockDuration}
                   onChange={(e) => setFormData({ ...formData, lpLockDuration: e.target.value })}
                   placeholder="365"
-                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   min="1"
                 />
                 <p className="text-xs text-gray-500 mt-1">Number of days to lock liquidity tokens</p>
@@ -774,7 +774,7 @@ export const Create = (): JSX.Element => {
           </div>
 
           {/* Launch Configuration */}
-          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+          <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
             
             <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
@@ -814,7 +814,7 @@ export const Create = (): JSX.Element => {
                     min="0"
                     step="0.1"
                     placeholder="0.0"
-                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
                   <p className="text-xs text-gray-500 mt-1">Optional. Amount of SOL you want to invest in your own token</p>
                 </div>
@@ -837,7 +837,7 @@ export const Create = (): JSX.Element => {
                       min="0.1"
                       step="0.1"
                       placeholder="0.0"
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       required
                     />
                     <p className="text-xs text-gray-500 mt-1">Leave empty for unlimited funding</p>
@@ -852,7 +852,7 @@ export const Create = (): JSX.Element => {
                       min="30"
                       max="100"
                       step="1"
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                     />
                     <p className="text-xs text-gray-500 mt-1">Minimum 30%. Percentage of funds for liquidity pool</p>
                   </div>
@@ -871,7 +871,7 @@ export const Create = (): JSX.Element => {
                       min="0.01"
                       step="0.01"
                       placeholder="0.01"
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       required
                     />
                   </div>
@@ -887,7 +887,7 @@ export const Create = (): JSX.Element => {
                       min="0.01"
                       step="0.1"
                       placeholder="1.0"
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       required
                     />
                   </div>
@@ -901,7 +901,7 @@ export const Create = (): JSX.Element => {
                       min="0"
                       step="0.1"
                       placeholder="0.0"
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                     />
                   </div>
                 </div>
@@ -913,7 +913,7 @@ export const Create = (): JSX.Element => {
                       name="launchMode"
                       value={formData.launchMode}
                       onChange={(e) => setFormData({ ...formData, launchMode: e.target.value })}
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 cursor-pointer"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 cursor-pointer"
                     >
                       <option value="auto">Auto-launch when target is reached</option>
                       <option value="manual">Manual launch (button press required)</option>
@@ -929,7 +929,7 @@ export const Create = (): JSX.Element => {
                       min="1"
                       max="70"
                       step="1"
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                     />
                     <p className="text-xs text-gray-500 mt-1">Percentage of tokens allocated to participants</p>
                   </div>
@@ -946,7 +946,7 @@ export const Create = (): JSX.Element => {
                         name="startDate"
                         value={formData.startDate}
                         onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                        className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                        className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       />
                     </div>
                     <div>
@@ -956,7 +956,7 @@ export const Create = (): JSX.Element => {
                         name="endDate"
                         value={formData.endDate}
                         onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                        className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                        className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       />
                     </div>
                   </div>
@@ -968,7 +968,7 @@ export const Create = (): JSX.Element => {
 
           {/* Anti-Dump Protection (Shared Launch Only) */}
           {selectedLaunchType === 'shared' && (
-            <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+            <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
               
               <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
@@ -976,7 +976,7 @@ export const Create = (): JSX.Element => {
               </h2>
               <p className="text-gray-400 mb-6">Protect your token from immediate selling after launch (Shared Launch only)</p>
 
-              <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+              <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/30 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
                 <input
                   type="checkbox"
                   name="enableAntiDump"
@@ -998,7 +998,7 @@ export const Create = (): JSX.Element => {
                       name="releaseSchedule"
                       value={formData.releaseSchedule}
                       onChange={(e) => setFormData({ ...formData, releaseSchedule: e.target.value })}
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 cursor-pointer"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 cursor-pointer"
                     >
                       <option value="all_after">Release all tokens after X hours</option>
                       <option value="gradual">Gradual release over time</option>
@@ -1015,7 +1015,7 @@ export const Create = (): JSX.Element => {
                         onChange={(e) => setFormData({ ...formData, releaseAfterHours: e.target.value })}
                         min="1"
                         max="8760"
-                        className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                        className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       />
                       <p className="text-xs text-gray-500 mt-1">Number of hours to wait before releasing all tokens</p>
                     </div>
@@ -1030,7 +1030,7 @@ export const Create = (): JSX.Element => {
                           onChange={(e) => setFormData({ ...formData, releasePercentage: e.target.value })}
                           min="1"
                           max="100"
-                          className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                          className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                         />
                       </div>
                       <div>
@@ -1041,7 +1041,7 @@ export const Create = (): JSX.Element => {
                           value={formData.releaseInterval}
                           onChange={(e) => setFormData({ ...formData, releaseInterval: e.target.value })}
                           min="1"
-                          className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                          className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                         />
                       </div>
                     </div>
@@ -1053,7 +1053,7 @@ export const Create = (): JSX.Element => {
           )}
 
           {/* Sniper Protection */}
-          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+          <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
             
             <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
@@ -1061,7 +1061,7 @@ export const Create = (): JSX.Element => {
             </h2>
             <p className="text-gray-400 mb-6">Temporary high fees to discourage bot sniping at launch</p>
 
-            <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+            <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/30 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
               <input
                 type="checkbox"
                 name="enableSniperProtection"
@@ -1087,7 +1087,7 @@ export const Create = (): JSX.Element => {
                       onChange={(e) => setFormData({ ...formData, launchFee: e.target.value })}
                       min="1"
                       max="99"
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                     />
                     <p className="text-xs text-gray-500 mt-1">Percentage fee for early transactions</p>
                   </div>
@@ -1100,7 +1100,7 @@ export const Create = (): JSX.Element => {
                       onChange={(e) => setFormData({ ...formData, sniperDuration: e.target.value })}
                       min="1"
                       max="60"
-                      className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                     />
                     <p className="text-xs text-gray-500 mt-1">How long to apply sniper protection</p>
                   </div>
@@ -1112,7 +1112,7 @@ export const Create = (): JSX.Element => {
                     name="feeDestination"
                     value={formData.feeDestination}
                     onChange={(e) => setFormData({ ...formData, feeDestination: e.target.value })}
-                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 cursor-pointer"
+                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 cursor-pointer"
                   >
                     <option value="creator">Creator Wallet</option>
                     <option value="burn">Burn Address (Remove from circulation)</option>
@@ -1130,12 +1130,12 @@ export const Create = (): JSX.Element => {
                     min="0"
                     max="25"
                     step="0.1"
-                    className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
                   <p className="text-xs text-gray-500 mt-1">Normal trading fee after sniper protection ends</p>
                 </div>
 
-                <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+                <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/30 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
                   <input
                     type="checkbox"
                     name="refundLaunchFees"
@@ -1157,7 +1157,7 @@ export const Create = (): JSX.Element => {
                         name="refundDestination"
                         value={formData.refundDestination}
                         onChange={(e) => setFormData({ ...formData, refundDestination: e.target.value })}
-                        className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 cursor-pointer"
+                        className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 cursor-pointer"
                       >
                         <option value="creator">Creator Wallet</option>
                         <option value="specified">Specified Wallets</option>
@@ -1172,7 +1172,7 @@ export const Create = (): JSX.Element => {
                           value={formData.specifiedWallets}
                           onChange={(e) => setFormData({ ...formData, specifiedWallets: e.target.value })}
                           placeholder="Enter wallet addresses, one per line&#10;7k9L...x8mN&#10;Abc1...xyz9&#10;..."
-                          className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 min-h-[100px] resize-y"
+                          className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 min-h-[100px] resize-y"
                         />
                         <p className="text-xs text-gray-500 mt-1">Enter Solana wallet addresses, one per line</p>
                       </div>
@@ -1188,7 +1188,7 @@ export const Create = (): JSX.Element => {
           </div>
 
           {/* Trading Fees */}
-          <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-8 relative overflow-hidden">
+          <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
             
             <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
@@ -1196,7 +1196,7 @@ export const Create = (): JSX.Element => {
             </h2>
             <p className="text-gray-400 mb-6">Ongoing fees for buy/sell transactions</p>
 
-            <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/8 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+            <div className="flex items-center gap-3 p-4 bg-white/3 border border-white/30 rounded-xl cursor-pointer transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
               <input
                 type="checkbox"
                 name="enableTradingFees"
@@ -1221,7 +1221,7 @@ export const Create = (): JSX.Element => {
                   min="0"
                   max="25"
                   step="0.1"
-                  className="w-full p-4 bg-white/5 border border-white/8 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8"
+                  className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                 />
                 <p className="text-xs text-gray-500 mt-1">Fee applied to both buy and sell transactions</p>
               </div>

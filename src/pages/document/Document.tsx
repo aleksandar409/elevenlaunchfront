@@ -53,7 +53,7 @@ export const Document = (): JSX.Element => {
         </div>
 
         {/* Features Coming Soon */}
-        {/* <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-6 md:p-8 w-full max-w-4xl mx-auto mb-8 md:mb-12 relative">
+        {/* <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-6 md:p-8 w-full max-w-4xl mx-auto mb-8 md:mb-12 relative">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
           
           <h3 className="text-xl md:text-2xl lg:text-3xl text-[#00ffcc] mb-6 md:mb-8 flex items-center justify-center gap-3">
@@ -70,7 +70,7 @@ export const Document = (): JSX.Element => {
               { icon: '🛡️', title: 'Security Guide', description: 'Comprehensive security recommendations' },
               { icon: '💡', title: 'Troubleshooting', description: 'Common issues and solutions' }
             ].map((feature, index) => (
-              <div key={index} className="flex items-center gap-3 md:gap-4 p-4 md:p-5 bg-white/3 border border-white/8 rounded-2xl transition-all duration-300 hover:bg-white/8 hover:-translate-y-1 hover:border-[#00ffcc] group">
+              <div key={index} className="flex items-center gap-3 md:gap-4 p-4 md:p-5 bg-white/3 border border-white/30 rounded-2xl transition-all duration-300 hover:bg-white/8 hover:-translate-y-1 hover:border-[#00ffcc] group">
                 <div className="text-2xl md:text-3xl w-10 md:w-12 text-center flex-shrink-0">
                   {feature.icon}
                 </div>
@@ -100,7 +100,7 @@ export const Document = (): JSX.Element => {
               { icon: '🎨', title: 'Phase 3: Design & Polish', description: 'UI/UX improvements and visual enhancements' },
               { icon: '🚀', title: 'Phase 4: Launch', description: 'Public release and community feedback' }
             ].map((phase, index) => (
-              <div key={index} className="flex items-center gap-4 md:gap-6 p-4 md:p-6 bg-white/3 border border-white/8 rounded-2xl transition-all duration-300 hover:bg-white/8 hover:border-[#00ffcc] group">
+              <div key={index} className="flex items-center gap-4 md:gap-6 p-4 md:p-6 bg-white/3 border border-white/30 rounded-2xl transition-all duration-300 hover:bg-white/8 hover:border-[#00ffcc] group">
                 <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-full flex items-center justify-center text-lg md:text-xl text-[#0a0a0f] font-bold flex-shrink-0">
                   {phase.icon}
                 </div>

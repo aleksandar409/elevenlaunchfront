@@ -31,7 +31,7 @@ export const About = (): JSX.Element => {
       </div>
 
       {/* Mission Section */}
-      <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-6 md:p-10 mb-6 md:mb-8 relative overflow-hidden group hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 transition-all duration-300">
+      <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-6 md:p-10 mb-6 md:mb-8 relative overflow-hidden group hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 transition-all duration-300">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
         
         <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 md:mb-5 flex items-center gap-3 md:gap-4">
@@ -66,7 +66,7 @@ export const About = (): JSX.Element => {
               description: 'Supporting groundbreaking projects and fostering a thriving ecosystem where innovation can emerge and scale effectively.'
             }
           ].map((item, index) => (
-            <div key={index} className="bg-white/3 border border-white/8 rounded-2xl p-6 md:p-8 text-center transition-all duration-300 hover:-translate-y-3 hover:border-[#00ffcc] hover:shadow-2xl hover:shadow-cyan-400/20 group">
+            <div key={index} className="bg-white/3 border border-white/30 rounded-2xl p-6 md:p-8 text-center transition-all duration-300 hover:-translate-y-3 hover:border-[#00ffcc] hover:shadow-2xl hover:shadow-cyan-400/20 group">
               <div className="relative w-16 h-16 md:w-20 md:h-20 mx-auto mb-4 md:mb-5 bg-gradient-to-br from-cyan-400/20 to-purple-400/20 rounded-2xl flex items-center justify-center text-3xl md:text-4xl">
                 <div className="absolute -inset-2 bg-gradient-to-br from-cyan-400/20 to-purple-400/20 rounded-2xl blur-lg opacity-50 -z-10" />
                 {item.icon}
@@ -79,7 +79,7 @@ export const About = (): JSX.Element => {
       </div>
 
       {/* What Sets Us Apart */}
-      <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-6 md:p-10 mb-6 md:mb-8 relative overflow-hidden group hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 transition-all duration-300">
+      <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-6 md:p-10 mb-6 md:mb-8 relative overflow-hidden group hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 transition-all duration-300">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
         
         <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 md:mb-5 flex items-center gap-3 md:gap-4">
@@ -126,7 +126,7 @@ export const About = (): JSX.Element => {
               description: 'Complete visibility into tokenomics, security features, and project metrics through our trust meter system.'
             }
           ].map((value, index) => (
-            <div key={index} className="flex gap-4 p-5 bg-white/3 border border-white/8 rounded-xl transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
+            <div key={index} className="flex gap-4 p-5 bg-white/3 border border-white/30 rounded-xl transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc]">
               <div className="w-10 h-10 bg-gradient-to-br from-cyan-400/20 to-purple-400/20 rounded-lg flex items-center justify-center text-xl flex-shrink-0">
                 {value.icon}
               </div>
@@ -140,7 +140,7 @@ export const About = (): JSX.Element => {
       </div>
 
       {/* Technology Section */}
-      <div className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-3xl p-10 mb-8 relative overflow-hidden group hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 transition-all duration-300">
+      <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-10 mb-8 relative overflow-hidden group hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 transition-all duration-300">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
         
         <h2 className="text-3xl font-bold text-white mb-5 flex items-center gap-4">

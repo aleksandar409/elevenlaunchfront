@@ -159,7 +159,7 @@ export const Board = (): JSX.Element => {
               <div className="absolute -bottom-2 md:-bottom-3 left-0 w-16 md:w-24 h-1 bg-gradient-to-r from-[#00ffcc] to-transparent" />
             </h2>
               <Link to="/alltokens">
-              <button className="px-4 md:px-6 py-2 md:py-3 bg-transparent border border-white/8 rounded-xl text-gray-400 font-medium transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc] hover:text-[#00ffcc] hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base">
+              <button className="px-4 md:px-6 py-2 md:py-3 bg-transparent border border-white/30 rounded-xl text-gray-400 font-medium transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc] hover:text-[#00ffcc] hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base">
                 View All →
               </button>
             </Link>
@@ -181,7 +181,7 @@ export const Board = (): JSX.Element => {
               <div className="absolute -bottom-2 md:-bottom-3 left-0 w-16 md:w-24 h-1 bg-gradient-to-r from-[#00ffcc] to-transparent" />
             </h2>
             <Link to="/alltokens">
-              <button className="px-4 md:px-6 py-2 md:py-3 bg-transparent border border-white/8 rounded-xl text-gray-400 font-medium transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc] hover:text-[#00ffcc] hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base">
+              <button className="px-4 md:px-6 py-2 md:py-3 bg-transparent border border-white/30 rounded-xl text-gray-400 font-medium transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc] hover:text-[#00ffcc] hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base">
                 View All →
               </button>
             </Link>
@@ -237,7 +237,7 @@ export const Board = (): JSX.Element => {
                 description: 'Community-driven shared launches with escrow protection.'
               }
             ].map((feature, index) => (
-              <div key={index} className="bg-white/3 backdrop-blur-xl border border-white/8 rounded-2xl p-8 text-center relative overflow-hidden transition-all duration-300 hover:-translate-y-3 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 group">
+              <div key={index} className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-2xl p-8 text-center relative overflow-hidden transition-all duration-300 hover:-translate-y-3 hover:shadow-2xl hover:shadow-cyan-400/20 hover:border-cyan-400/30 group">
                 <div 
                   className="absolute -top-full left-1/2 w-full h-full bg-gradient-to-b from-cyan-400/10 to-transparent transform -translate-x-1/2 transition-all duration-500 group-hover:top-0"
                 />

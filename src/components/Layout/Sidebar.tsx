@@ -90,9 +90,9 @@ const Sidebar: React.FC = () => {
         />
         
         {/* Mobile Sidebar */}
-        <aside className="fixed left-0 top-0 h-full w-[280px] bg-gradient-to-b from-[rgba(20,20,30,0.98)] to-[rgba(10,10,15,0.98)] backdrop-blur-[20px] border-r border-white/8 z-50 lg:hidden">
+        <aside className="fixed left-0 top-0 h-full w-[280px] bg-gradient-to-b from-[rgba(20,20,30,0.98)] to-[rgba(10,10,15,0.98)] backdrop-blur-[20px] border-r border-white/30 z-50 lg:hidden">
           {/* Mobile Header */}
-          <div className="flex items-center justify-between p-4 border-b border-white/8">
+          <div className="flex items-center justify-between p-4 border-b border-white/30">
             <div className="flex items-center gap-3">
               <div className="relative w-10 h-10 flex-shrink-0">
                 <div className="absolute inset-0 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-full blur-[15px] opacity-60" />
@@ -136,7 +136,7 @@ const Sidebar: React.FC = () => {
           </nav>
 
           {/* Mobile Wallet Section */}
-          <div className="p-4 border-t border-white/8 bg-cyan-400/5 mt-auto">
+          <div className="p-4 border-t border-white/30 bg-cyan-400/5 mt-auto">
             {mounted && <WalletMultiButton style={{backgroundColor: 'transparent'}} />}
             {/* <button
               onClick={toggleWallet}
@@ -164,7 +164,7 @@ const Sidebar: React.FC = () => {
 
       {/* Desktop Sidebar */}
       <aside 
-        className={`fixed left-0 top-0 h-full bg-gradient-to-b from-[rgba(20,20,30,0.95)] to-[rgba(10,10,15,0.95)] backdrop-blur-[20px] border-r border-white/8 z-50 transition-all duration-400 ease-[cubic-bezier(0.4,0,0.2,1)] flex flex-col ${
+        className={`fixed left-0 top-0 h-full bg-gradient-to-b from-[rgba(20,20,30,0.95)] to-[rgba(10,10,15,0.95)] backdrop-blur-[20px] border-r border-white/30 z-50 transition-all duration-400 ease-[cubic-bezier(0.4,0,0.2,1)] flex flex-col ${
           sidebarCollapsed ? 'w-20' : 'w-[280px]'
         } ${isMobile ? 'hidden lg:flex' : 'flex'}`}
       >
@@ -187,7 +187,7 @@ const Sidebar: React.FC = () => {
         </button>
 
         {/* Logo Section */}
-        <div className="p-8 border-b border-white/8 relative overflow-hidden">
+        <div className="p-8 border-b border-white/30 relative overflow-hidden">
           <div 
             className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent"
             style={{ animation: 'data-stream 8s linear infinite' }}
@@ -244,7 +244,7 @@ const Sidebar: React.FC = () => {
         </nav>
 
         {/* Wallet Section */}
-        <div className="p-5 border-t border-white/8 bg-cyan-400/5">
+        <div className="p-5 border-t border-white/30 bg-cyan-400/5">
           {mounted && <WalletMultiButton style={{backgroundColor: 'transparent'}} />}
           {/* <button
             onClick={toggleWallet}
