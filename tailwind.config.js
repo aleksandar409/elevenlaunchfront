@@ -73,6 +73,8 @@ module.exports = {
         'radial-cyan': 'radial-gradient(circle at 80% 80%, rgba(0, 255, 204, 0.05) 0%, transparent 50%)',
         'radial-red': 'radial-gradient(circle at 40% 20%, rgba(255, 51, 102, 0.05) 0%, transparent 50%)',
         'grid-pattern': 'linear-gradient(rgba(0, 255, 204, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 204, 0.03) 1px, transparent 1px)',
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
       borderRadius: {
         lg: "var(--radius)",
