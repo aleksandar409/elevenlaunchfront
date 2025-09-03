@@ -12,26 +12,32 @@ import { Docs } from "./pages/docs";
 import { WebSocketProvider } from './contexts/WebSocketContext';
 import { TokenCreationPage } from "./pages/tokena";
 import { AwaitingTokenDetail } from "./pages/awaitingtokendetail";
+import { AllTokens } from "./pages/alltokens";
+import { AppProvider } from "./contexts/AppContext";
+import Layout from "./components/Layout/Layout";
 
 createRoot(document.getElementById("app") as HTMLElement).render(
-    <>
+    <AppProvider>
         <WalletProviders>
             <ContractContextProvider>
                 <WebSocketProvider>
                     <StrictMode>
                         <BrowserRouter>
-                        <Routes>
-                            {/* <Route path="/" element={<UnderDevelopment />} /> */}
-                            <Route path="/" element={<Board />} />
-                            <Route path="/board" element={<Board />} />
-                            <Route path="/create/:id" element={<Create />} />
-                            <Route path="/create" element={<Create />} />
-                            <Route path="/about" element={<About />} />
-                            <Route path="/token/:id" element={<TokenPage />} />
-                            <Route path="/docs/:id" element={<Docs />} />
-                            <Route path="/tokena" element={<TokenCreationPage />} />
-                            <Route path="/awaitingtokendetail/:id" element={<AwaitingTokenDetail />} />
-                        </Routes>
+                            <Layout>
+                                <Routes>
+                                    {/* <Route path="/" element={<UnderDevelopment />} /> */}
+                                    <Route path="/" element={<Board />} />
+                                    <Route path="/board" element={<Board />} />
+                                    <Route path="/create/:id" element={<Create />} />
+                                    <Route path="/create" element={<Create />} />
+                                    <Route path="/about" element={<About />} />
+                                    <Route path="/token/:id" element={<TokenPage />} />
+                                    <Route path="/docs/:id" element={<Docs />} />
+                                    <Route path="/tokena" element={<TokenCreationPage />} />
+                                    <Route path="/awaitingtokendetail/:id" element={<AwaitingTokenDetail />} />
+                                    <Route path="/alltokens" element={<AllTokens />} />
+                                </Routes>
+                            </Layout>
                         </BrowserRouter>
                     </StrictMode>
                 </WebSocketProvider>
@@ -46,5 +52,5 @@ createRoot(document.getElementById("app") as HTMLElement).render(
             closeOnClick
             rtl={false}
         />
-    </>
+    </AppProvider>
 );

@@ -48,7 +48,6 @@ interface TokenInfo {
 export const AwaitingTokenDetail = (): JSX.Element => {
   const location = useLocation();
   const addr = location.pathname.split("/")[2];
-  console.log("addr ==== ", addr)
   const walletCtx = useAnchorWallet();
   const [amount, setAmount] = useState(0.5);
   const [countdown, setCountdown] = useState({

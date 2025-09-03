@@ -158,7 +158,7 @@ export const Board = (): JSX.Element => {
               Awaiting Launch
               <div className="absolute -bottom-2 md:-bottom-3 left-0 w-16 md:w-24 h-1 bg-gradient-to-r from-[#00ffcc] to-transparent" />
             </h2>
-            <Link to="/all-tokens">
+              <Link to="/alltokens">
               <button className="px-4 md:px-6 py-2 md:py-3 bg-transparent border border-white/8 rounded-xl text-gray-400 font-medium transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc] hover:text-[#00ffcc] hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base">
                 View All →
               </button>
@@ -167,7 +167,7 @@ export const Board = (): JSX.Element => {
           
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-8">
             {awaitingTokenList.slice(0, 3).map((token) => (
-              <TokenCard key={token.id} token={token} type="awaiting" />
+              <TokenCard key={token.mintAddr} token={token} type="awaiting" />
             ))}
           </div>
         </section>
@@ -180,7 +180,7 @@ export const Board = (): JSX.Element => {
               Already Launched
               <div className="absolute -bottom-2 md:-bottom-3 left-0 w-16 md:w-24 h-1 bg-gradient-to-r from-[#00ffcc] to-transparent" />
             </h2>
-            <Link to="/all-tokens">
+            <Link to="/alltokens">
               <button className="px-4 md:px-6 py-2 md:py-3 bg-transparent border border-white/8 rounded-xl text-gray-400 font-medium transition-all duration-300 hover:bg-white/5 hover:border-[#00ffcc] hover:text-[#00ffcc] hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base">
                 View All →
               </button>
@@ -189,7 +189,7 @@ export const Board = (): JSX.Element => {
           
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-8">
             {launchedTokenList.slice(0, 3).map((token) => (
-              <TokenCard key={token.id} token={token} type="launched" />
+              <TokenCard key={token.mintAddr} token={token} type="launched" />
             ))}
           </div>
         </section>
