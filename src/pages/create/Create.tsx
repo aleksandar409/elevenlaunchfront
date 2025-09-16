@@ -705,22 +705,20 @@ export const Create = (): JSX.Element => {
               </div>
               
               <div>
-                <label className="block text-white font-semibold mb-2">
-                  Decimals <span className="text-red-400">*</span>
-                </label>
-                <select
+                <FormSelect
+                  label="Decimals"
                   name="decimals"
                   value={formData.decimals}
-                  onChange={(e) => setFormData({ ...formData, decimals: e.target.value })}
-                  className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 cursor-pointer"
+                  onChange={(value) => setFormData({ ...formData, decimals: value })}
+                  options={[
+                    { value: "0", label: "0 (Whole numbers only)" },
+                    { value: "3", label: "3 decimals" },
+                    { value: "6", label: "6 decimals (Standard)" },
+                    { value: "9", label: "9 decimals (Recommended)" },
+                    { value: "18", label: "18 decimals (Ethereum style)" }
+                  ]}
                   required
-                >
-                  <option value={0}>0 (Whole numbers only)</option>
-                  <option value={3}>3 decimals</option>
-                  <option value={6}>6 decimals (Standard)</option>
-                  <option value={9}>9 decimals (Recommended)</option>
-                  <option value={18}>18 decimals (Ethereum style)</option>
-                </select>
+                />
               </div>
             </div>
 
@@ -908,16 +906,16 @@ export const Create = (): JSX.Element => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-white font-semibold mb-2">Launch Mode</label>
-                    <select
+                    <FormSelect
+                      label="Launch Mode"
                       name="launchMode"
-                      value={formData.launchMode}
-                      onChange={(e) => setFormData({ ...formData, launchMode: e.target.value })}
-                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 cursor-pointer"
-                    >
-                      <option value="auto">Auto-launch when target is reached</option>
-                      <option value="manual">Manual launch (button press required)</option>
-                    </select>
+                      value={String(formData.launchMode)}
+                      onChange={(value) => setFormData({ ...formData, launchMode: value })}
+                      options={[
+                        { value: "auto", label: "Auto-launch when target is reached" },
+                        { value: "manual", label: "Manual launch (button press required)" }
+                      ]}
+                    />
                   </div>
                   <div>
                     <label className="block text-white font-semibold mb-2">Participants Share %</label>
@@ -993,16 +991,16 @@ export const Create = (): JSX.Element => {
               {formData.enableAntiDump && (
                 <div className="mt-6 space-y-6">
                   <div>
-                    <label className="block text-white font-semibold mb-2">Release Schedule</label>
-                    <select
+                    <FormSelect
+                      label="Release Schedule"
                       name="releaseSchedule"
-                      value={formData.releaseSchedule}
-                      onChange={(e) => setFormData({ ...formData, releaseSchedule: e.target.value })}
-                      className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 cursor-pointer"
-                    >
-                      <option value="all_after">Release all tokens after X hours</option>
-                      <option value="gradual">Gradual release over time</option>
-                    </select>
+                      value={String(formData.releaseSchedule)}
+                      onChange={(value) => setFormData({ ...formData, releaseSchedule: value })}
+                      options={[
+                        { value: "all_after", label: "Release all tokens after X hours" },
+                        { value: "gradual", label: "Gradual release over time" }
+                      ]}
+                    />
                   </div>
 
                   {formData.releaseSchedule === 'all_after' ? (
@@ -1107,17 +1105,17 @@ export const Create = (): JSX.Element => {
                 </div>
 
                 <div>
-                  <label className="block text-white font-semibold mb-2">Fee Destination</label>
-                  <select
+                  <FormSelect
+                    label="Fee Destination"
                     name="feeDestination"
-                    value={formData.feeDestination}
-                    onChange={(e) => setFormData({ ...formData, feeDestination: e.target.value })}
-                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 cursor-pointer"
-                  >
-                    <option value="creator">Creator Wallet</option>
-                    <option value="burn">Burn Address (Remove from circulation)</option>
-                    <option value="liquidity">Liquidity Pool (Price stability)</option>
-                  </select>
+                    value={String(formData.feeDestination)}
+                    onChange={(value) => setFormData({ ...formData, feeDestination: value })}
+                    options={[
+                      { value: "creator", label: "Creator Wallet" },
+                      { value: "burn", label: "Burn Address (Remove from circulation)" },
+                      { value: "liquidity", label: "Liquidity Pool (Price stability)" }
+                    ]}
+                  />
                 </div>
 
                 <div>
@@ -1152,16 +1150,16 @@ export const Create = (): JSX.Element => {
                 {formData.refundLaunchFees && (
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-white font-semibold mb-2">Refund Destination</label>
-                      <select
+                      <FormSelect
+                        label="Refund Destination"
                         name="refundDestination"
-                        value={formData.refundDestination}
-                        onChange={(e) => setFormData({ ...formData, refundDestination: e.target.value })}
-                        className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30 cursor-pointer"
-                      >
-                        <option value="creator">Creator Wallet</option>
-                        <option value="specified">Specified Wallets</option>
-                      </select>
+                        value={String(formData.refundDestination)}
+                        onChange={(value) => setFormData({ ...formData, refundDestination: value })}
+                        options={[
+                          { value: "creator", label: "Creator Wallet" },
+                          { value: "specified", label: "Specified Wallets" }
+                        ]}
+                      />
                     </div>
                     
                     {formData.refundDestination === 'specified' && (

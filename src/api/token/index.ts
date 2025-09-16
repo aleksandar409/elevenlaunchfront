@@ -71,7 +71,7 @@ export async function updateToken(
 
 export async function findTokens(name: string, sort_condition: string, sort_order: string, nsfw: number, coin_type: string, live_time: string) {
   const result = await axiosPublic.get(`/token/find_tokens?name=${name}&sort_condition=${sort_condition.replace('sort: ', '')}&sort_order=${sort_order.replace('Order: ', '')}&include_nsfw=${nsfw}&coin_type=${coin_type}&live_time=${live_time}`)
-  // console.log('findTokens--::::::::--', result.data)
+  console.log('findTokens--::::::::--', result.data)
   return result.data
 }
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import BackButton from '../../components/ui/backButton';
 import TokenCard from '../../components/Cards/TokenCard';
 import { findTokens } from '../../api/token/index';
+import FormSelect from '../../components/Forms/FormSelect';
 
 const sortType = [
     { id: 1, name: "MARKET CAP" },
@@ -133,16 +134,19 @@ export const AllTokens = (): JSX.Element => {
       {/* Controls */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-5 mb-6 md:mb-8">
         <div className="flex gap-3 md:gap-4 items-center">
-          <select
+          <FormSelect
+            label=""
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="p-2 md:p-3 bg-black border border-white/30 rounded-lg text-white cursor-pointer transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 text-sm md:text-base"
-          >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="highest">Highest Amount</option>
-            <option value="lowest">Lowest Amount</option>
-          </select>
+            onChange={setSortBy}
+            options={[
+              { value: "newest", label: "Newest First" },
+              { value: "oldest", label: "Oldest First" },
+              { value: "highest", label: "Highest Amount" },
+              { value: "lowest", label: "Lowest Amount" }
+            ]}
+            showLabel={false}
+            selectClassName="p-2 md:p-3 bg-black border border-white/30 rounded-lg text-white cursor-pointer transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 text-sm md:text-base appearance-none"
+          />
         </div>
         
         <input

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, Upload, Calendar, Lock, Flame, Shield, DollarSign, Users, Rocket, Info, X } from 'lucide-react';
+import FormSelect from '../../components/Forms/FormSelect';
 
 export const TokenCreationPage = (): JSX.Element => {
   const [launchType, setLaunchType] = useState('single');
@@ -587,16 +588,19 @@ export const TokenCreationPage = (): JSX.Element => {
                         min="1"
                         className="w-24 px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"
                       />
-                      <select
+                      <FormSelect
+                        label=""
                         name="lockUnit"
                         value={formData.lockUnit}
-                        onChange={handleInputChange}
-                        className="px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"
-                      >
-                        <option value="days">Days</option>
-                        <option value="months">Months</option>
-                        <option value="years">Years</option>
-                      </select>
+                        onChange={(value) => handleInputChange({ target: { name: 'lockUnit', value } })}
+                        options={[
+                          { value: "days", label: "Days" },
+                          { value: "months", label: "Months" },
+                          { value: "years", label: "Years" }
+                        ]}
+                        showLabel={false}
+                        selectClassName="px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none appearance-none"
+                      />
                     </div>
                   )}
                 </div>
@@ -927,19 +931,19 @@ export const TokenCreationPage = (): JSX.Element => {
                     </div>
                     
                     <div>
-                      <label className="block text-sm text-gray-400 mb-2">
-                        Fee Destination
-                      </label>
-                      <select
+                      <FormSelect
+                        label="Fee Destination"
                         name="feeDestination"
                         value={formData.feeDestination}
-                        onChange={handleInputChange}
-                        className="w-full px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"
-                      >
-                        <option value="creator">Creator Wallet</option>
-                        <option value="burn">Burn Address</option>
-                        <option value="liquidity">Liquidity Pool</option>
-                      </select>
+                        onChange={(value) => handleInputChange({ target: { name: 'feeDestination', value } })}
+                        options={[
+                          { value: "creator", label: "Creator Wallet" },
+                          { value: "burn", label: "Burn Address" },
+                          { value: "liquidity", label: "Liquidity Pool" }
+                        ]}
+                        labelClassName="block text-sm text-gray-400 mb-2"
+                        selectClassName="w-full px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none appearance-none"
+                      />
                     </div>
                     
                     <div>

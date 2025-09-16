@@ -67,9 +67,9 @@ const Sidebar: React.FC = () => {
     { icon: '📚', label: 'Documentation', path: '/docs' },
   ];
 
-//   const toggleWallet = () => {
-//     setWalletConnected(!walletConnected);
-//   };
+  // const toggleWallet = () => {
+  //   setWalletConnected(!walletConnected);
+  // };
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -137,7 +137,11 @@ const Sidebar: React.FC = () => {
 
           {/* Mobile Wallet Section */}
           <div className="p-4 border-t border-white/30 bg-cyan-400/5 mt-auto">
-            {mounted && <WalletMultiButton style={{backgroundColor: 'transparent'}} />}
+            {mounted && (
+              <div className="wallet-adapter-button-wrapper">
+                <WalletMultiButton />
+              </div>
+            )}
             {/* <button
               onClick={toggleWallet}
               className="w-full p-3 bg-transparent border-2 border-[#00ffcc] rounded-xl text-[#00ffcc] font-bold transition-all duration-300 hover:bg-cyan-400/10"
@@ -245,7 +249,11 @@ const Sidebar: React.FC = () => {
 
         {/* Wallet Section */}
         <div className="p-5 border-t border-white/30 bg-cyan-400/5">
-          {mounted && <WalletMultiButton style={{backgroundColor: 'transparent'}} />}
+          {mounted && (
+            <div className="wallet-adapter-button-wrapper">
+              <WalletMultiButton />
+            </div>
+          )}
           {/* <button
             onClick={toggleWallet}
             className="w-full p-3 bg-transparent border-2 border-[#00ffcc] rounded-xl text-[#00ffcc] font-bold transition-all duration-300 hover:bg-cyan-400/10 hover:shadow-lg hover:shadow-cyan-400/30 relative overflow-hidden group"

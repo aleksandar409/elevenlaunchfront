@@ -9,6 +9,7 @@ interface TokenCardProps {
 }
 
 export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) => {
+  console.log("token", token);
   const isAwaiting = type === 'awaiting';
   const awaitingToken = token as AwaitingToken;
   const launchedToken = token as LaunchedToken;
@@ -34,7 +35,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
   return (
     <div 
       className="card-glow bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-4 md:p-6 relative overflow-hidden transition-all duration-300 cursor-pointer hover:transform hover:scale-105 hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-400/30 flex flex-col"
-      onClick={type === 'awaiting' ? () => navigate(`/awaitingtokendetail/${token.mintAddr}`) : onClick}
+      onClick={type === 'awaiting' ? () => navigate(`/awaitingtokendetail/${token.mintAddr}`) : () => navigate(`/token/${token.mintAddr}`)}
     >
       {/* Header */}
       <div className="flex justify-between items-start mb-4 md:mb-5">

@@ -7,6 +7,10 @@ interface FormSelectProps {
   options: { value: string; label: string }[];
   required?: boolean;
   className?: string;
+  name?: string;
+  showLabel?: boolean;
+  labelClassName?: string;
+  selectClassName?: string;
 }
 
 const FormSelect: React.FC<FormSelectProps> = ({
@@ -15,25 +19,40 @@ const FormSelect: React.FC<FormSelectProps> = ({
   onChange,
   options,
   required = false,
-  className = ''
+  className = '',
+  name,
+  showLabel = true,
+  labelClassName = 'block text-white font-semibold mb-2',
+  selectClassName = 'w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 cursor-pointer'
 }) => {
   return (
-    <div className={`mb-6 ${className}`}>
-      <label className="block mb-2 font-medium text-gray-300">
-        {label}
-      </label>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required={required}
-        className="w-full p-3 border border-white/20 rounded-lg bg-white/5 text-white text-base focus:outline-none focus:border-primary-500 focus:bg-white/8 transition-colors cursor-pointer"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value} className="bg-dark-200 text-white">
-            {option.label}
-          </option>
-        ))}
-      </select>
+    <div className={className}>
+      {showLabel && (
+        <label className={labelClassName}>
+          {label} {required && <span className="text-red-400">*</span>}
+        </label>
+      )}
+      <div className="relative">
+        <select
+          name={name}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required={required}
+          className={`${selectClassName} appearance-none`}
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+            backgroundPosition: 'right 12px center',
+            backgroundRepeat: 'no-repeat',
+            backgroundSize: '16px'
+          }}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value} className="bg-gray-800 text-white">
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
   );
 };

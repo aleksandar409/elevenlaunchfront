@@ -5,6 +5,59 @@
   .all-\[unset\] {
     all: unset;
   }
+
+  /* Wallet Dropdown Position Fix */
+  .wallet-adapter-dropdown {
+    position: relative;
+  }
+
+  .wallet-adapter-dropdown .wallet-adapter-dropdown-list {
+    position: absolute !important;
+    bottom: 100% !important;
+    top: auto !important;
+    margin-bottom: 8px !important;
+    transform: translateY(0) !important;
+  }
+
+  .wallet-adapter-dropdown .wallet-adapter-dropdown-list-active {
+    bottom: 100% !important;
+    top: auto !important;
+  }
+
+  /* Alternative approach - force dropdown to appear above */
+  .wallet-adapter-button-wrapper {
+    position: relative;
+  }
+
+  .wallet-adapter-button-wrapper .wallet-adapter-dropdown-list {
+    position: absolute !important;
+    bottom: calc(100% + 8px) !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    z-index: 1000 !important;
+    background: rgba(20, 20, 30, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .wallet-adapter-button-wrapper .wallet-adapter-dropdown-list-item {
+    color: #ffffff !important;
+    padding: 12px 16px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .wallet-adapter-button-wrapper .wallet-adapter-dropdown-list-item:hover {
+    background: rgba(0, 255, 204, 0.1) !important;
+    color: #00ffcc !important;
+  }
+
+  .wallet-adapter-button-wrapper .wallet-adapter-dropdown-list-item:last-child {
+    border-bottom: none !important;
+  }
 }
 
 @tailwind base;
