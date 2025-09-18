@@ -138,7 +138,7 @@ const Sidebar: React.FC = () => {
           {/* Mobile Wallet Section */}
           <div className="p-4 border-t border-white/30 bg-cyan-400/5 mt-auto">
             {mounted && (
-              <div className="wallet-adapter-button-wrapper">
+              <div className={`wallet-adapter-button-wrapper ${sidebarCollapsed ? 'collapsed' : ''}`}>
                 <WalletMultiButton />
               </div>
             )}
@@ -175,7 +175,7 @@ const Sidebar: React.FC = () => {
         {/* Toggle Button */}
         <button
           onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-          className={`absolute ${sidebarCollapsed ? '-right-6 top-32' : '-right-4 top-8'} w-11 h-11 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-full flex items-center justify-center cursor-pointer z-50 transition-all duration-300 hover:scale-110 shadow-lg shadow-cyan-500/40 border-2 border-white/10`}
+          className={`absolute ${sidebarCollapsed ? '-right-6 top-32' : '-right-4 top-8'} w-11 h-11 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-full flex items-center justify-center cursor-pointer z-50 transition-all duration-300 hover:scale-110 shadow-lg shadow-cyan-500/40`}
           style={{
             filter: 'drop-shadow(0 0 20px rgba(0, 255, 204, 0.6))',
             animation: 'neon-pulse 3s ease-in-out infinite',
@@ -191,12 +191,16 @@ const Sidebar: React.FC = () => {
         </button>
 
         {/* Logo Section */}
-        <div className="p-8 border-b border-white/30 relative overflow-hidden">
+        <div className={`border-b border-white/30 relative overflow-hidden transition-all duration-300 ${
+          sidebarCollapsed ? 'p-4' : 'p-8'
+        }`}>
           <div 
             className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent"
             style={{ animation: 'data-stream 8s linear infinite' }}
           />
-          <div className="flex items-center gap-4 relative z-10">
+          <div className={`flex items-center relative z-10 transition-all duration-300 ${
+            sidebarCollapsed ? 'justify-center' : 'gap-4'
+          }`}>
             <div className="relative w-12 h-12 flex-shrink-0">
               <div 
                 className="absolute inset-0 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-full blur-[15px] opacity-60"
@@ -230,19 +234,21 @@ const Sidebar: React.FC = () => {
             <Link
               key={item.path}
               to={item.path}
-              className={`flex items-center mx-2 my-1 p-4 rounded-xl transition-all duration-300 relative group ${
+              className={`flex items-center mx-2 my-1 rounded-xl transition-all duration-300 relative group ${
+                sidebarCollapsed ? 'justify-center p-3' : 'p-4'
+              } ${
                 location.pathname === item.path
                   ? 'bg-gradient-to-r from-cyan-400/10 to-purple-400/10 text-[#00ffcc] border border-cyan-400/30 shadow-lg shadow-cyan-400/20'
                   : 'text-gray-400 hover:text-white hover:bg-white/5 hover:pl-6'
-              } ${sidebarCollapsed ? 'justify-center px-4' : ''}`}
+              }`}
             >
               {/* <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-[#00ffcc] to-[#7b3ff2] transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300" /> */}
               <span className="text-xl flex-shrink-0">{item.icon}</span>
-              <span className={`ml-4 font-medium whitespace-nowrap transition-all duration-300 ${
-                sidebarCollapsed ? 'opacity-0 w-0 ml-0' : 'opacity-100'
-              }`}>
-                {item.label}
-              </span>
+              {!sidebarCollapsed && (
+                <span className="ml-4 font-medium whitespace-nowrap">
+                  {item.label}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
@@ -250,7 +256,7 @@ const Sidebar: React.FC = () => {
         {/* Wallet Section */}
         <div className="p-5 border-t border-white/30 bg-cyan-400/5">
           {mounted && (
-            <div className="wallet-adapter-button-wrapper">
+            <div className={`wallet-adapter-button-wrapper ${sidebarCollapsed ? 'collapsed' : ''}`}>
               <WalletMultiButton />
             </div>
           )}

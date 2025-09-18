@@ -24,10 +24,10 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
   if (isAwaiting) {
     if (awaitingToken.targetAmount === "Unlimited") {
       const hiddenCap = 100;
-      progressPercent = Math.min((awaitingToken.currentRaised / hiddenCap) * 100, 100);
+      progressPercent = Math.min((awaitingToken.currentRaised ? awaitingToken.currentRaised : 0 / hiddenCap) * 100, 100);
       progressText = '∞';
     } else {
-      progressPercent = (awaitingToken.currentRaised / (awaitingToken.targetAmount as number)) * 100;
+      progressPercent = (awaitingToken.currentRaised ? awaitingToken.currentRaised : 0 / (awaitingToken.targetAmount ? awaitingToken.targetAmount as number : 1)) * 100;
       progressText = `${progressPercent.toFixed(1)}%`;
     }
   }
