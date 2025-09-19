@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../../contexts/AppContext';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
@@ -7,6 +7,7 @@ import { useAnchorWallet } from '@solana/wallet-adapter-react';
 import { useLogin } from '../../hooks/auth/useLogin';
 import { useLogout } from '../../hooks/auth/useLogout';
 import { getUserInfo, getCouponInfoByWallet } from '../../api/user';
+import { useWallet } from '@solana/wallet-adapter-react';
 
 const Sidebar: React.FC = () => {
   const { sidebarCollapsed, setSidebarCollapsed } = useApp();
@@ -14,9 +15,11 @@ const Sidebar: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const wallet = useAnchorWallet();
+  const { connected, wallet: walletInfo, select, connect } = useWallet();
   const { login } = useLogin();
   const { logout } = useLogout();
   const mounted = useIsMounted();
+  const hiddenWalletButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const checkLogin = async () => {
@@ -79,6 +82,59 @@ const Sidebar: React.FC = () => {
     setIsMobileMenuOpen(false);
   };
 
+  // Custom wallet button component for collapsed state
+  const CustomWalletButton = () => {
+    if (sidebarCollapsed && !connected) {
+      return (
+        <div className="wallet-adapter-button-wrapper collapsed">
+          {/* Hidden regular wallet button for functionality */}
+          <div style={{ position: 'absolute', left: '-9999px', opacity: 0, pointerEvents: 'none' }}>
+            <WalletMultiButton />
+          </div>
+          
+          {/* Custom circular button */}
+          <button
+            className="wallet-adapter-button"
+            onClick={() => {
+              // Use setTimeout to ensure the hidden button is rendered
+              setTimeout(() => {
+                const hiddenButton = document.querySelector('.wallet-adapter-button-wrapper.collapsed .wallet-adapter-button') as HTMLButtonElement;
+                if (hiddenButton && hiddenButton !== event?.currentTarget) {
+                  hiddenButton.click();
+                }
+              }, 10);
+            }}
+            style={{
+              background: 'transparent',
+              border: '2px solid #00ffcc',
+              borderRadius: '50%',
+              color: '#00ffcc',
+              height: '40px',
+              width: '40px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease'
+            }}
+          >
+            <img 
+              src="crypto-wallet-bitcoin-icon.svg" 
+              alt="Phantom Wallet" 
+              style={{ width: '20px', height: '20px' }}
+            />
+          </button>
+        </div>
+      );
+    }
+    
+    return (
+      <div className={`wallet-adapter-button-wrapper ${sidebarCollapsed ? 'collapsed' : ''}`}>
+        <WalletMultiButton />
+      </div>
+    );
+  };
+
   // Mobile overlay
   if (isMobile && isMobileMenuOpen) {
     return (
@@ -137,11 +193,7 @@ const Sidebar: React.FC = () => {
 
           {/* Mobile Wallet Section */}
           <div className="p-4 border-t border-white/30 bg-cyan-400/5 mt-auto">
-            {mounted && (
-              <div className={`wallet-adapter-button-wrapper ${sidebarCollapsed ? 'collapsed' : ''}`}>
-                <WalletMultiButton />
-              </div>
-            )}
+            {mounted && <CustomWalletButton />}
             {/* <button
               onClick={toggleWallet}
               className="w-full p-3 bg-transparent border-2 border-[#00ffcc] rounded-xl text-[#00ffcc] font-bold transition-all duration-300 hover:bg-cyan-400/10"
@@ -182,9 +234,7 @@ const Sidebar: React.FC = () => {
           }}
         >
           <span 
-            className={`text-[#0a0a0f] font-bold text-base transition-all duration-300 ${
-              sidebarCollapsed ? 'rotate-180' : ''
-            }`}
+            className={`text-[#0a0a0f] font-bold text-base transition-all duration-300`}
           >
             {sidebarCollapsed ? '▶' : '◀'}
           </span>
@@ -255,11 +305,7 @@ const Sidebar: React.FC = () => {
 
         {/* Wallet Section */}
         <div className="p-5 border-t border-white/30 bg-cyan-400/5">
-          {mounted && (
-            <div className={`wallet-adapter-button-wrapper ${sidebarCollapsed ? 'collapsed' : ''}`}>
-              <WalletMultiButton />
-            </div>
-          )}
+          {mounted && <CustomWalletButton />}
           {/* <button
             onClick={toggleWallet}
             className="w-full p-3 bg-transparent border-2 border-[#00ffcc] rounded-xl text-[#00ffcc] font-bold transition-all duration-300 hover:bg-cyan-400/10 hover:shadow-lg hover:shadow-cyan-400/30 relative overflow-hidden group"

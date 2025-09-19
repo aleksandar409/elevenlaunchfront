@@ -27,6 +27,8 @@
   /* Alternative approach - force dropdown to appear above */
   .wallet-adapter-button-wrapper {
     position: relative;
+    width: 100%;
+    min-width: 0;
   }
 
   .wallet-adapter-button-wrapper .wallet-adapter-dropdown-list {
@@ -81,11 +83,18 @@
 
   /* Collapsed sidebar wallet button styling */
   .wallet-adapter-button-wrapper.collapsed .wallet-adapter-button {
-    padding: 8px !important;
-    min-height: 40px !important;
+    padding: 0 !important;
+    height: 40px !important;
     width: 40px !important;
+    min-height: 40px !important;
+    min-width: 40px !important;
+    max-height: 40px !important;
+    max-width: 40px !important;
     border-radius: 50% !important;
     justify-content: center !important;
+    align-items: center !important;
+    display: flex !important;
+    flex-shrink: 0 !important;
   }
 
   /* Hide all text content in collapsed state */
