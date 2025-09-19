@@ -54,7 +54,7 @@ const Sidebar: React.FC = () => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth <= 768);
       if (window.innerWidth <= 768) {
-        setSidebarCollapsed(true);
+        setSidebarCollapsed(false);
       }
     };
 
