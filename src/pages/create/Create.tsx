@@ -751,19 +751,21 @@ export const Create = (): JSX.Element => {
               </div>
 
               {/* LP Lock Option */}
-              <div className="mt-6">
-                <label className="block text-white font-semibold mb-2">Lock LP Tokens Duration (days)</label>
-                <input
-                  type="number"
-                  name="lpLockDuration"
-                  value={formData.lpLockDuration}
-                  onChange={(e) => setFormData({ ...formData, lpLockDuration: e.target.value })}
-                  placeholder="365"
-                  className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
-                  min="1"
-                />
-                <p className="text-xs text-gray-500 mt-1">Number of days to lock liquidity tokens</p>
-              </div>
+              {!formData.burnLpTokens && (
+                <div className="mt-6">
+                  <label className="block text-white font-semibold mb-2">Lock LP Tokens Duration (days)</label>
+                  <input
+                    type="number"
+                    name="lpLockDuration"
+                    value={formData.lpLockDuration}
+                    onChange={(e) => setFormData({ ...formData, lpLockDuration: e.target.value })}
+                    placeholder="365"
+                    className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
+                    min="1"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Number of days to lock liquidity tokens</p>
+                </div>
+              )}
 
               <div className="mt-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl">
                 <div className="text-yellow-400 text-sm">⚠️ You can either burn OR lock LP tokens, not both.</div>
@@ -1051,7 +1053,7 @@ export const Create = (): JSX.Element => {
           )}
 
           {/* Sniper Protection */}
-          <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
+          {/* <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
             
             <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
@@ -1183,7 +1185,7 @@ export const Create = (): JSX.Element => {
             <div className="mt-4 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
               <div className="text-red-400 text-sm">⚠️ You cannot enable both Sniper Protection and Trading Fees. Please choose one.</div>
             </div>
-          </div>
+          </div> */}
 
           {/* Trading Fees */}
           <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
@@ -1222,6 +1224,22 @@ export const Create = (): JSX.Element => {
                   className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                 />
                 <p className="text-xs text-gray-500 mt-1">Fee applied to both buy and sell transactions</p>
+              </div>
+            )}
+            
+            {formData.enableTradingFees && (
+              <div className="mt-6">
+                <FormSelect
+                  label="Fee Destination"
+                  name="feeDestination"
+                  value={String(formData.feeDestination)}
+                  onChange={(value) => setFormData({ ...formData, feeDestination: value })}
+                  options={[
+                    { value: "creator", label: "Creator Wallet" },
+                    { value: "burn", label: "Burn Address (Remove from circulation)" },
+                    { value: "liquidity", label: "Liquidity Pool (Price stability)" }
+                  ]}
+                />
               </div>
             )}
           </div>
