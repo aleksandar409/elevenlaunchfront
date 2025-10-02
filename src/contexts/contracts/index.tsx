@@ -7,6 +7,7 @@ import { LAMPORTS_PER_SOL, PublicKey,
 } from '@solana/web3.js';
 import { NATIVE_MINT, 
     TOKEN_PROGRAM_ID, 
+    TOKEN_2022_PROGRAM_ID,
     ASSOCIATED_TOKEN_PROGRAM_ID, 
     getMint, 
     getAssociatedTokenAddressSync
@@ -175,7 +176,7 @@ export const contract_createPoolTx = async (walletCtx: AnchorWallet | undefined,
     const quoteMintDecimals = 9;
     const baseBalance = new BN(Math.floor(baseAmount * (10 ** baseMintDecimals)));
     const quoteBalance = new BN(Math.floor(quoteAmount * (10 ** quoteMintDecimals)));
-    const creatorBaseAta = getAssociatedTokenAddressSync(baseMint, creator);
+    const creatorBaseAta = getAssociatedTokenAddressSync(baseMint, creator, true, TOKEN_2022_PROGRAM_ID);
     const creatorQuoteAta = getAssociatedTokenAddressSync(quoteMint, creator);
     const poolStateKey = await Keys.getPoolStateKey(baseMint, quoteMint);
     if (!(poolStateKey instanceof PublicKey)) {
@@ -188,7 +189,7 @@ export const contract_createPoolTx = async (walletCtx: AnchorWallet | undefined,
         throw new Error("Invalid vaultKey: must be a PublicKey");
     }
 
-    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
+    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true, TOKEN_2022_PROGRAM_ID);
     const reserverQuoteAta = getAssociatedTokenAddressSync(quoteMint, poolStateKey, true);
     const endTime = new BN(Math.floor(Date.now() / 1000) + liveTime);
     // console.log("utility : ", utility, ", initSolVer: ", initSolVer, ", hardcap: ", hardcap, ", tokenPer : ", tokenPer);
@@ -210,7 +211,7 @@ export const contract_createPoolTx = async (walletCtx: AnchorWallet | undefined,
             creatorBaseAta,
             reserverBaseAta,
             systemProgram: SystemProgram.programId, 
-            tokenProgram: TOKEN_PROGRAM_ID, 
+            tokenProgram: TOKEN_2022_PROGRAM_ID, 
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID
         })
         // .preInstructions([web3.ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 })]);
@@ -251,7 +252,7 @@ export const contract_createSingleLaunchTx = async (
     if (!baseMint || !quoteMint)
         throw new Error("Invalid token");
     
-    const creatorBaseAta = getAssociatedTokenAddressSync(baseMint, creator);
+    const creatorBaseAta = getAssociatedTokenAddressSync(baseMint, creator, true, TOKEN_2022_PROGRAM_ID);
     const poolStateKey = await Keys.getPoolStateKey(baseMint, quoteMint);
     if (!(poolStateKey instanceof PublicKey)) {
         console.error("Invalid poolStateKey: must be a PublicKey");
@@ -266,7 +267,14 @@ export const contract_createSingleLaunchTx = async (
     const solLiquidityAmount = new BN(Number(solLiquidity.toFixed(9)) * (10 ** 9));
     const tokenLiquidityAmount = new BN(Number(tokenLiquidity.toFixed(decimals)) * (10 ** decimals));
 
-    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, vaultKey, true);
+    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, vaultKey, true, TOKEN_2022_PROGRAM_ID);
+
+    console.log("eagle creator = ", creator.toBase58())
+    console.log("eagle mainState = ", mainStateKey.toBase58())
+    console.log("eagle vaultKey = ", vaultKey.toBase58())
+    console.log("eagle baseMint = ", baseMint.toBase58())
+    console.log("eagle creatorBaseAta = ", creatorBaseAta.toBase58())
+    console.log("eagle reserverBaseAta = ", reserverBaseAta.toBase58())
 
     const ix = await program.methods
         .createSingleLaunch({ solLiquidity: solLiquidityAmount, tokenLiquidity: tokenLiquidityAmount })
@@ -278,7 +286,7 @@ export const contract_createSingleLaunchTx = async (
             creatorBaseAta,
             reserverBaseAta,
             systemProgram: SystemProgram.programId, 
-            tokenProgram: TOKEN_PROGRAM_ID, 
+            tokenProgram: TOKEN_2022_PROGRAM_ID, 
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID
         })
         // .preInstructions([web3.ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 })]);
@@ -286,7 +294,7 @@ export const contract_createSingleLaunchTx = async (
 
     const newTx = new Transaction();
     newTx.add(ix);
-    console.log ("simulation::: \n", connection.simulateTransaction(newTx));
+    // console.log ("simulation::: \n", connection.simulateTransaction(newTx));
 
     return ix;
 };
@@ -322,14 +330,14 @@ export const contract_createSharedLaunchTx = async (
     if (!baseMint || !quoteMint)
         throw new Error("Invalid token");
     
-    const creatorBaseAta = getAssociatedTokenAddressSync(baseMint, creator);
+    const creatorBaseAta = getAssociatedTokenAddressSync(baseMint, creator, true, TOKEN_2022_PROGRAM_ID);
     const poolStateKey = await Keys.getPoolStateKey(baseMint, quoteMint);
     if (!(poolStateKey instanceof PublicKey)) {
         console.error("Invalid poolStateKey: must be a PublicKey");
         return null
     }
 
-    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
+    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true, TOKEN_2022_PROGRAM_ID);
     const tokenPerSlotAmount = new BN(Number(tokenPerSlot.toFixed(decimals)) * (10 ** decimals));
     const hardcapAmount = new BN(Number(hardcap.toFixed(decimals)) * (10 ** decimals));
     const tokenLiqAmount = new BN(Number(tokenLiq.toFixed(decimals)) * (10 ** decimals));
@@ -353,7 +361,7 @@ export const contract_createSharedLaunchTx = async (
             creatorBaseAta,
             reserverBaseAta,
             systemProgram: SystemProgram.programId, 
-            tokenProgram: TOKEN_PROGRAM_ID, 
+            tokenProgram: TOKEN_2022_PROGRAM_ID, 
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID
         })
         // .preInstructions([web3.ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 })]);
@@ -460,9 +468,9 @@ export const contract_sellTx = async (walletCtx: AnchorWallet | undefined, baseT
     
     const baseMintDecimals = TOKEN_DECIMALS;
     const sellBalance = new BN(Math.floor(sellAmount * (10 ** baseMintDecimals)));
-    const sellerBaseAta = getAssociatedTokenAddressSync(baseMint, seller);
+    const sellerBaseAta = getAssociatedTokenAddressSync(baseMint, seller, true, TOKEN_2022_PROGRAM_ID);
     const sellerQuoteAta = getAssociatedTokenAddressSync(quoteMint, seller);
-    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
+    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true, TOKEN_2022_PROGRAM_ID);
     const reserverQuoteAta = getAssociatedTokenAddressSync(quoteMint, poolStateKey, true);
     // @ts-ignore
     const feeQuoteAta = getAssociatedTokenAddressSync(quoteMint, mainStateInfo.feeRecipient);
@@ -478,7 +486,7 @@ export const contract_sellTx = async (walletCtx: AnchorWallet | undefined, baseT
             // @ts-ignore
             feeRecipient: mainStateInfo.feeRecipient, feeQuoteAta, 
             systemProgram: SystemProgram.programId, 
-            tokenProgram: TOKEN_PROGRAM_ID, 
+            tokenProgram: TOKEN_2022_PROGRAM_ID, 
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID
         })
         // .preInstructions([web3.ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 })]);
@@ -593,8 +601,8 @@ export const contract_claimTx = async (walletCtx: AnchorWallet | undefined, base
     // console.log("contract_ClaimTx ::: ", "buyer = ", buyer.toBase58(), "baseMint = ", baseMint.toBase58(), "quoteMint = ", quoteMint.toBase58(), "poolStateKey = ", poolStateKey.toBase58(), "userInfoKey = ", userInfoKey.toBase58(), "mainStateInfo = ", mainStateInfo);
     // console.log("contract_ClaimTx ::: ", "vaultKey = ", vaultKey.toBase58())
 
-    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
-    const buyerBaseAta = getAssociatedTokenAddressSync(baseMint, buyer);
+    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true, TOKEN_2022_PROGRAM_ID);
+    const buyerBaseAta = getAssociatedTokenAddressSync(baseMint, buyer, true, TOKEN_2022_PROGRAM_ID);
 
     const ix = await program.methods
         .claim()
@@ -607,7 +615,7 @@ export const contract_claimTx = async (walletCtx: AnchorWallet | undefined, base
             buyerBaseAta,
             userInfo: userInfoKey,
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
-            tokenProgram: TOKEN_PROGRAM_ID,
+            tokenProgram: TOKEN_2022_PROGRAM_ID,
             systemProgram: SystemProgram.programId
         })
         // .preInstructions([web3.ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 })]);
@@ -650,9 +658,9 @@ export const contract_withdraw2Tx = async (walletCtx: AnchorWallet | undefined, 
     if (!poolStateInfo)
         throw new Error("Failed to fetch poolState!");
     
-    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true);
+    const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true, TOKEN_2022_PROGRAM_ID);
     const reserverQuoteAta = getAssociatedTokenAddressSync(quoteMint, poolStateKey, true);
-    const adminBaseAta = getAssociatedTokenAddressSync(baseMint, admin);
+    const adminBaseAta = getAssociatedTokenAddressSync(baseMint, admin, true, TOKEN_2022_PROGRAM_ID);
     const adminQuoteAta = getAssociatedTokenAddressSync(quoteMint, admin);
     
     const ix = await program.methods
@@ -665,7 +673,7 @@ export const contract_withdraw2Tx = async (walletCtx: AnchorWallet | undefined, 
             reserverBaseAta, reserverQuoteAta, 
             adminBaseAta, adminQuoteAta, 
             systemProgram: SystemProgram.programId, 
-            tokenProgram: TOKEN_PROGRAM_ID, 
+            tokenProgram: TOKEN_2022_PROGRAM_ID, 
             associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID
         })
         // .preInstructions([web3.ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 })]);

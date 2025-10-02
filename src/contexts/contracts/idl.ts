@@ -356,7 +356,7 @@ export const IDL: anchor.Idl = {
   ],
   "accounts": [
     {
-      "name": "mainState",
+      "name": "MainState",
       "type": {
         "kind": "struct",
         "fields": [
@@ -384,7 +384,7 @@ export const IDL: anchor.Idl = {
       }
     },
     {
-      "name": "poolState",
+      "name": "PoolState",
       "type": {
         "kind": "struct",
         "fields": [
@@ -432,7 +432,7 @@ export const IDL: anchor.Idl = {
       }
     },
     {
-      "name": "userInfo",
+      "name": "UserInfo",
       "type": {
         "kind": "struct",
         "fields": [
@@ -661,5 +661,8 @@ export const IDL: anchor.Idl = {
       "name": "NoMemeCoin",
       "msg": "No meme coin"
     }
-  ]
+  ],
+  "metadata": {
+    "address": "7GiE7Hr2BenLR5JcSoNNZQzStk9VmnHydTzdr1gDCnQv"
+  }
 };

@@ -1,5 +1,7 @@
 import { PublicKey } from '@solana/web3.js';
-import { TOKEN_PROGRAM_ID, 
+import { 
+    TOKEN_PROGRAM_ID,
+    TOKEN_2022_PROGRAM_ID,
     ASSOCIATED_TOKEN_PROGRAM_ID
 } from '@solana/spl-token';
 import { PUMPFUN_PROGRAM_ID, 
@@ -60,7 +62,7 @@ export const getAssociatedTokenAccountKey = async (ownerPubkey: PublicKey, token
     let associatedTokenAccountKey = PublicKey.findProgramAddressSync(
         [
             ownerPubkey.toBuffer(), 
-            TOKEN_PROGRAM_ID.toBuffer(), 
+            TOKEN_2022_PROGRAM_ID.toBuffer(), 
             tokenMint.toBuffer()
         ], 
         ASSOCIATED_TOKEN_PROGRAM_ID

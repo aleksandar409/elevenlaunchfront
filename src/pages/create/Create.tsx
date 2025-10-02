@@ -196,7 +196,7 @@ export const Create = (): JSX.Element => {
   }, [walletCtx]);
 
   const handleCreateCoin = async () => {
-    if (!walletCtx) {
+    if (!walletCtx || !walletCtx.publicKey) {
       alert('Please connect your wallet first!');
       return;
     }
@@ -254,13 +254,22 @@ export const Create = (): JSX.Element => {
         }
         let tokenLiquidity;
         if (selectedLaunchType === "single") {
-          tokenLiquidity = Number(formData.totalSupply) - tokenHold;
+          tokenLiquidity = Number(formData.totalSupply) * Number(formData.liquidityPercentage) / 100;
         } else {
           tokenLiquidity = Number(formData.totalSupply) - tokenHold - tokenShare;
         }
         let createLaunchIx;
 
         if (selectedLaunchType === "single") {
+          // Debug logging to check values
+          console.log("Debug values for single launch:");
+          console.log("solLiquidity:", Number(formData.initialLiquidity));
+          console.log("tokenLiquidity:", tokenLiquidity);
+          console.log("mintKeypair:", mintKeypair.publicKey.toBase58());
+          console.log("NATIVE_MINT:", NATIVE_MINT);
+          console.log("formData.decimals:", Number(formData.decimals));
+          console.log("contractOwnerAddress:", contractOwnerAddress);
+
           createLaunchIx = await getCreateSingleLaunchTx (
             Number(formData.initialLiquidity),
             tokenLiquidity,
@@ -304,6 +313,23 @@ export const Create = (): JSX.Element => {
 
         const newIxs = allIxs;
 
+        console.log("payerKey:", walletCtx.publicKey!);
+        console.log("Instructions count:", newIxs.length);
+        console.log("Instructions:", newIxs);
+        
+        // Check for undefined PublicKeys in instructions
+        newIxs.forEach((ix, index) => {
+          if (ix && ix.keys) {
+            ix.keys.forEach((key: any, keyIndex: number) => {
+              if (key && key.pubkey && typeof key.pubkey.toBase58 === 'function') {
+                // Valid PublicKey
+              } else {
+                console.error(`Invalid PublicKey at instruction ${index}, key ${keyIndex}:`, key);
+              }
+            });
+          }
+        });
+        
         const blockhash = (await connection.getLatestBlockhash("finalized")).blockhash;
         const message = new TransactionMessage({
           payerKey: walletCtx.publicKey!, 
@@ -316,6 +342,7 @@ export const Create = (): JSX.Element => {
         const txHash = await send(connection, walletCtx, transaction);
 
         await sleep(1000);
+        console.log("eagle updateToken");
         const result = await updateToken(
           formData.tokenName,
           formData.tokenTicker,
@@ -343,6 +370,7 @@ export const Create = (): JSX.Element => {
           selectedLaunchType === "single" ? 0 : Number(formData.tokenShare),
         );
         
+        console.log("eagle updateToken result", result);
           if (!result) {
           toast.dismiss(id);
           toast.error("Failed to update token info!");

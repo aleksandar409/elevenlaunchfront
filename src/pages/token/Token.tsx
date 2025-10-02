@@ -228,7 +228,7 @@ export const TokenPage = (): JSX.Element => {
 
   useEffect(() => {
     if (addr !== undefined) {
-      // getTokenInfo()
+      getTokenInfo()
       // if (currentTab === 'Thread')
       //   getThreadInfo()
       // else
@@ -264,7 +264,7 @@ export const TokenPage = (): JSX.Element => {
       // let leftLivetimeStr = getPassedTime(result.livetime);
       // setLeftLiveTimeStr(leftLivetimeStr);
 
-      // console.log("result ==== ", result)
+      console.log("token result ==== ", result)
       setTokenInfo(result)
       setIsSingleLaunch(result.type === "single")
     }
@@ -372,6 +372,7 @@ export const TokenPage = (): JSX.Element => {
   };
 
   const onTrade = () => {
+    console.log("eagle tokenInfo = ", tokenInfo)
     if (!walletCtx) {
       toast.error('No Wallet Connected!');
       return;
