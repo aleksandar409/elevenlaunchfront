@@ -13,8 +13,15 @@ import {
     TOKEN_PROGRAM_ID,
     SPL_ACCOUNT_LAYOUT,
     InstructionType,
-    InnerSimpleV0Transaction
+    InnerSimpleV0Transaction,
+    Token
 } from '@raydium-io/raydium-sdk';
+import {
+    TOKEN_2022_PROGRAM_ID,
+    ASSOCIATED_TOKEN_PROGRAM_ID,
+    getAccount,
+    getAssociatedTokenAddressSync
+} from '@solana/spl-token';
 import * as anchor from '@project-serum/anchor';
 import { connection, Config } from "../engine/config";
 import {
@@ -59,6 +66,39 @@ export async function getWalletTokenAccounts(connection: Connection, wallet: Pub
     }));
 };
 
+export async function getTokenBalance(owner: any, mint: any) {
+    try {
+        if (mint.equals(Token.WSOL.mint)) {
+            const amount = await connection.getBalance(owner);
+            return BigInt(amount);
+        } else {
+            const ataAddress = getAssociatedTokenAddressSync(
+                mint,
+                owner,
+                true,
+                TOKEN_2022_PROGRAM_ID,
+                ASSOCIATED_TOKEN_PROGRAM_ID
+            );
+            // console.log("  ataAddress:", ataAddress);
+            if (!ataAddress) return 0;
+
+            const tokenAccountInfo = await getAccount(
+                connection,
+                ataAddress,
+                'confirmed',
+                TOKEN_2022_PROGRAM_ID
+            );
+            // console.log("  tokenAccountInfo:", tokenAccountInfo);
+            if (!tokenAccountInfo) return 0;
+
+            // console.log("  tokenAccountInfo:", tokenAccountInfo);
+            return tokenAccountInfo.amount;
+        }
+    } catch (err) {
+        console.log("tokenAccountInfo:", err);
+        return 0;
+    }
+}
 
 export const prioritizeIxs = async (connection: Connection, ixs: any[], feePayer: PublicKey) => {
     try {
@@ -149,12 +189,12 @@ const getProvider = () => {
     if ('phantom' in window) {
         // @ts-ignore
         const provider = window.phantom?.solana;
-    
+
         if (provider?.isPhantom) {
             return provider;
         }
     }
-  
+
     window.open('https://phantom.app/', '_blank');
 };
 
@@ -202,7 +242,7 @@ export const send = async (connection: Connection, walletCtx: AnchorWallet, tran
         // }
 
         transaction.recentBlockhash = (await connection.getLatestBlockhash("finalized")).blockhash;
-        
+
     }
 
     // if (transaction instanceof Transaction) {
@@ -352,7 +392,7 @@ export async function jitoSend(
     return base58.encode(signature);
 }
 
-export function getPassedTime (timestamp: number) {
+export function getPassedTime(timestamp: number) {
     let data = timestamp * 1000;
     if (timestamp < 0) {
         data = Math.abs(timestamp) * 1000;

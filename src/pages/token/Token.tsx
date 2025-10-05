@@ -1,9 +1,9 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useContext } from "react";
 import { useMedia } from "react-use";
 import { useLocation } from "react-router-dom";
 import { useAnchorWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, Transaction, PublicKey } from '@solana/web3.js'
-import { NATIVE_MINT } from '@solana/spl-token'
+import { NATIVE_MINT, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token'
 import {
   Token,
   TokenAmount,
@@ -22,6 +22,7 @@ import { getUserInfo as getUserInfoApi, getCouponInfoByCode } from "../../api/us
 import { swap } from "../../engine/swap";
 import { swapOnRaydium } from "../../engine/swapOnRaydium";
 import { getUserId } from "../../utils";
+import { getTokenBalance } from "../../engine/utils";
 import { useContract } from "../../contexts/ContractContext";
 import Button from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
@@ -38,6 +39,7 @@ import { FEE_PRE_DIV } from "../../contexts/contracts/constants";
 import { token } from "@project-serum/anchor/dist/cjs/utils";
 import { DATATYPE_LASTTRADE } from "../../engine/consts";
 import { useWebSocket } from "../../contexts/WebSocketContext";
+import { RefreshContext } from '../../contexts/RefreshContext'
 
 const ProgressTheme = {
   base: 'bg-[#141414] rounded-full',
@@ -60,7 +62,13 @@ interface ContractContextType {
   getTradingFee: () => Promise<any>;
 }
 
+const useRefresh = () => {
+  const { fast, slow } = useContext(RefreshContext)
+  return { fastRefresh: fast, slowRefresh: slow }
+}
+
 export const TokenPage = (): JSX.Element => {
+  const { slowRefresh } = useRefresh();
   // const { query } = useRouter();
   // const { addr } = query;
   const location = useLocation();
@@ -145,6 +153,9 @@ export const TokenPage = (): JSX.Element => {
   const [slippage, setSlippageValue] = useState(0.1);
   const [userInfo, setUserInfo] = useState<any>(null);
 
+  const [tokenBalance, setTokenBalance] = useState<number>(0);
+  const [solBalance, setSolBalance] = useState<number>(0);
+
   const handleButtonClick = (section: string) => {
     setVisibleSection(section);
     setActiveButton(section);
@@ -174,6 +185,19 @@ export const TokenPage = (): JSX.Element => {
   //   }, 50000)
   //   return () => clearInterval(interval);
   // }, [addr])
+
+  useEffect(() => {
+    if (addr !== undefined && walletCtx?.publicKey !== null && tokenInfo) {
+      getTokenBalance(walletCtx.publicKey, new PublicKey(addr)).then((balance) => {
+        console.log("token balance ::: ", balance)
+        setTokenBalance(Number(balance) / (10 ** TOKEN_DECIMALS));
+      });
+      getTokenBalance(walletCtx.publicKey, NATIVE_MINT).then((balance) => {
+        console.log("sol balance ::: ", balance)
+        setSolBalance(Number(balance) / LAMPORTS_PER_SOL);
+      });
+    }
+  }, [slowRefresh, addr, tokenInfo])
 
   useEffect(() => {
     if (!socket) return;
@@ -303,12 +327,12 @@ export const TokenPage = (): JSX.Element => {
     }
 
     if (currentMode === 'buy') {
-      if (tokenInfo?.solBalance < Number(amount)) {
+      if (solBalance < Number(amount)) {
         toast.error('Insufficient balance!');
         return;
       }
     } else {
-      if (tokenInfo?.tokenBalance < Number(amount)) {
+      if (tokenBalance < Number(amount)) {
         toast.error('Insufficient balance!');
         return;
       }
@@ -384,12 +408,12 @@ export const TokenPage = (): JSX.Element => {
     }
 
     if (currentMode === 'buy') {
-      if (tokenInfo?.solBalance < Number(amount)) {
+      if (solBalance < Number(amount)) {
         toast.error('Insufficient balance!');
         return;
       }
     } else {
-      if (tokenInfo?.tokenBalance < Number(amount)) {
+      if (tokenBalance < Number(amount)) {
         toast.error('Insufficient balance!');
         return;
       }
@@ -398,8 +422,8 @@ export const TokenPage = (): JSX.Element => {
     let outputAmount = calculateOutputAmount(1);
     // console.log("outputAmount === ", outputAmount);
     // console.log("created.totalTokenSupply === ", Number(created.totalTokenSupply));
-    // console.log("tokenInfo.tokenBalance === ", tokenInfo?.tokenBalance);
-    if ((Number(created.totalTokenSupply) / 10 ** TOKEN_DECIMALS / 10) < (outputAmount + tokenInfo.tokenBalance)) {
+    // console.log("tokenInfo.tokenBalance === ", tokenBalance);
+    if ((Number(created.totalTokenSupply) / 10 ** TOKEN_DECIMALS / 10) < (outputAmount + tokenBalance)) {
       setTokenResult(<div className="text-red-500">Can't hold over 10% of total tokens</div>);
     } else {
       setTokenResult(null);
@@ -629,10 +653,10 @@ export const TokenPage = (): JSX.Element => {
                   ) : (
                     <div className='flex gap-1'>
                       <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
-                      <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance / 4))}>25%</button>
-                      <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance / 2))}>50%</button>
-                      <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenInfo?.tokenBalance / 4) * 3))}>75%</button>
-                      <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance))}>100%</button>
+                      <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 4))}>25%</button>
+                      <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 2))}>50%</button>
+                      <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenBalance / 4) * 3))}>75%</button>
+                      <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
                     </div>
                   )}
                   <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>PLACE TRADE</button>
@@ -699,10 +723,10 @@ export const TokenPage = (): JSX.Element => {
                     ) : (
                       <div className='flex gap-1'>
                         <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance / 4))}>25%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance / 2))}>50%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenInfo?.tokenBalance / 4) * 3))}>75%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance))}>100%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 4))}>25%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 2))}>50%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenBalance / 4) * 3))}>75%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
                       </div>
                     )}
                     <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onTrade}>BUY</button>
@@ -1018,10 +1042,10 @@ export const TokenPage = (): JSX.Element => {
                     ) : (
                       <div className='flex gap-1'>
                         <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance / 4))}>25%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance / 2))}>50%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenInfo?.tokenBalance / 4) * 3))}>75%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance))}>100%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 4))}>25%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 2))}>50%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenBalance / 4) * 3))}>75%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
                       </div>
                     )}
                     <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>PLACE TRADE</button>
@@ -1089,10 +1113,10 @@ export const TokenPage = (): JSX.Element => {
                       ) : (
                         <div className='flex gap-1'>
                           <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance / 4))}>25%</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance / 2))}>50%</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenInfo?.tokenBalance / 4) * 3))}>75%</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenInfo?.tokenBalance))}>100%</button>
+                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 4))}>25%</button>
+                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 2))}>50%</button>
+                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenBalance / 4) * 3))}>75%</button>
+                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
                         </div>
                       )}
                       <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onTrade}>BUY</button>
@@ -1493,10 +1517,10 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
 
         if (isBuy) {
           inputTokenAmount = new TokenAmount(Token.WSOL, BigInt(Math.trunc(Number(amount) * LAMPORTS_PER_SOL)));
-          outputToken = new Token(TOKEN_PROGRAM_ID, tokenMint, TOKEN_DECIMALS);
+          outputToken = new Token(TOKEN_2022_PROGRAM_ID, tokenMint, TOKEN_DECIMALS);
         }
         else {
-          inputTokenAmount = new TokenAmount(new Token(TOKEN_PROGRAM_ID, tokenMint, TOKEN_DECIMALS),
+          inputTokenAmount = new TokenAmount(new Token(TOKEN_2022_PROGRAM_ID, tokenMint, TOKEN_DECIMALS),
             BigInt(Math.trunc(Number(amount) * (10 ** TOKEN_DECIMALS))));
           outputToken = Token.WSOL;
         }

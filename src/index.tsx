@@ -16,32 +16,35 @@ import { AllTokens } from "./pages/alltokens";
 import { AppProvider } from "./contexts/AppContext";
 import Layout from "./components/Layout/Layout";
 import { Document } from "./pages/document";
+import { RefreshContextProvider } from './contexts/RefreshContext';
 
 createRoot(document.getElementById("app") as HTMLElement).render(
     <AppProvider>
         <WalletProviders>
             <ContractContextProvider>
                 <WebSocketProvider>
-                    <StrictMode>
-                        <BrowserRouter>
-                            <Layout>
-                                <Routes>
-                                    {/* <Route path="/" element={<UnderDevelopment />} /> */}
-                                    <Route path="/" element={<Board />} />
-                                    <Route path="/board" element={<Board />} />
-                                    <Route path="/create/:id" element={<Create />} />
-                                    <Route path="/create" element={<Create />} />
-                                    <Route path="/about" element={<About />} />
-                                    <Route path="/token/:id" element={<TokenPage />} />
-                                    <Route path="/docs/:id" element={<Docs />} />
-                                    <Route path="/tokena" element={<TokenCreationPage />} />
-                                    <Route path="/awaitingtokendetail/:id" element={<AwaitingTokenDetail />} />
-                                    <Route path="/alltokens" element={<AllTokens />} />
-                                    <Route path="/docs" element={<Document />} />
-                                </Routes>
-                            </Layout>
-                        </BrowserRouter>
-                    </StrictMode>
+                    <RefreshContextProvider>
+                        <StrictMode>
+                            <BrowserRouter>
+                                <Layout>
+                                    <Routes>
+                                        {/* <Route path="/" element={<UnderDevelopment />} /> */}
+                                        <Route path="/" element={<Board />} />
+                                        <Route path="/board" element={<Board />} />
+                                        <Route path="/create/:id" element={<Create />} />
+                                        <Route path="/create" element={<Create />} />
+                                        <Route path="/about" element={<About />} />
+                                        <Route path="/token/:id" element={<TokenPage />} />
+                                        <Route path="/docs/:id" element={<Docs />} />
+                                        <Route path="/tokena" element={<TokenCreationPage />} />
+                                        <Route path="/awaitingtokendetail/:id" element={<AwaitingTokenDetail />} />
+                                        <Route path="/alltokens" element={<AllTokens />} />
+                                        <Route path="/docs" element={<Document />} />
+                                    </Routes>
+                                </Layout>
+                            </BrowserRouter>
+                        </StrictMode>
+                    </RefreshContextProvider>
                 </WebSocketProvider>
             </ContractContextProvider>
         </WalletProviders>
