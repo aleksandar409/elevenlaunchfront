@@ -1278,7 +1278,7 @@ export const TokenPage = (): JSX.Element => {
                           )}
                         </div> */}
                         {/* <div className='text-base font-bold text-white border-b border-dotted border-[#71647d] w-fit'>Crowned king of the hill on 17:19:57 15/05/2024</div> */}
-                        <div className='flex flex-col gap-3'>
+                        {/* <div className='flex flex-col gap-3'>
                           <p className='text-base font-semibold text-white'>Holder distribution</p>
                           <div className='flex flex-col gap-2 text-sm text-white/[.80]'>
                             {tokenInfo?.tokenHolderDistribution.map((item, index) => {
@@ -1290,7 +1290,7 @@ export const TokenPage = (): JSX.Element => {
                               )
                             })}
                           </div>
-                        </div>
+                        </div> */}
                       </>
                     {/* )} */}
                   </>

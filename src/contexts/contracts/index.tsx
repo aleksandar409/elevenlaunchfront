@@ -23,8 +23,6 @@ import { connection } from '../../engine/config';
 import { send } from "../../engine/utils";
 import { TOKEN_DECIMALS } from "../../engine/consts";
 import { AnchorWallet } from "@solana/wallet-adapter-react";
-import { getCouponInfoByWallet } from "../../api/user";
-
 
 const getProgram = (wallet: AnchorWallet | undefined) => {
     if (!wallet) {

@@ -6,7 +6,7 @@ import useIsMounted from '../useIsMounted';
 import { useAnchorWallet } from '@solana/wallet-adapter-react';
 import { useLogin } from '../../hooks/auth/useLogin';
 import { useLogout } from '../../hooks/auth/useLogout';
-import { getUserInfo, getCouponInfoByWallet } from '../../api/user';
+import { getUserInfo } from '../../api/user';
 import { useWallet } from '@solana/wallet-adapter-react';
 
 const Sidebar: React.FC = () => {

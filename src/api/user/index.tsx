@@ -76,11 +76,6 @@ export async function getCouponInfoByCode(code: string) {
   return result.data
 }
 
-export async function getCouponInfoByWallet(addr: string) {
-  const result = await axiosPublic.get(`/user/get_coupon_info_by_wallet?addr=${addr}`)
-  return result.data
-}
-
 export async function deleteCoupon(connectedwallet: string, id: string) {
   const result = await axiosPrivate.put('/user/delete_coupon', {connectedwallet, id})
   return result.data

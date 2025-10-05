@@ -8,7 +8,7 @@ import { useLogout } from "../hooks/auth/useLogout";
 import useIsMounted from "./useIsMounted";
 import DialogModal from "./dialogModal";
 import { useContract } from "../contexts/ContractContext";
-import { getUserInfo, getCouponInfoByWallet } from "../api/user";
+import { getUserInfo } from "../api/user";
 import Logo from "./ui/logo";
 
 export const Header = () => {
@@ -24,7 +24,6 @@ export const Header = () => {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
   const [contractOwnerAddress, setContractOwnerAddress] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isInfluencer, setIsInfluencer] = useState(false);
 
   useEffect(() => {
     const checkLogin = async () => {
@@ -52,11 +51,6 @@ export const Header = () => {
           const result = await getUserInfo(wallet?.publicKey?.toBase58());
           if (result.type === "admin" || wallet?.publicKey?.toBase58() === contractOwner.toBase58()) setIsAdmin(true);
           else setIsAdmin(false);
-
-          const influencer = await getCouponInfoByWallet(wallet?.publicKey?.toBase58());
-          // console.log("influencer === ", influencer)
-          if (!influencer.error) setIsInfluencer(true);
-          else setIsInfluencer(false);
         }
       } catch (error) {
         console.error("Error during initialization:", error);
