@@ -367,7 +367,7 @@ export const contract_createSharedLaunchTx = async (
 
     const newTx = new Transaction();
     newTx.add(ix);
-    console.log ("simulation::: \n", connection.simulateTransaction(newTx));
+    // console.log ("simulation::: \n", connection.simulateTransaction(newTx));
 
     return ix;
 };

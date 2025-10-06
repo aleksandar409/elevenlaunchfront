@@ -35,7 +35,7 @@ export const TokenCreationPage = (): JSX.Element => {
     maxBuyIn: '',
     sharedCreatorBuyIn: '',  // Renamed for clarity between single and shared
     tradingPoolPercent: 30,
-    participantsSharePercent: 70,
+    participantsShare: 70,
     autoLaunch: true,
     startDate: '',
     endDate: '',
@@ -122,8 +122,8 @@ export const TokenCreationPage = (): JSX.Element => {
       if (formData.tradingPoolPercent < 30) {
         newErrors.tradingPoolPercent = 'Trading pool must be at least 30%';
       }
-      if (formData.tradingPoolPercent + formData.participantsSharePercent !== 100) {
-        newErrors.participantsSharePercent = 'Trading pool and participants share must equal 100%';
+      if (formData.tradingPoolPercent + formData.participantsShare !== 100) {
+        newErrors.participantsShare = 'Trading pool and participants share must equal 100%';
       }
     }
     
@@ -705,14 +705,14 @@ export const TokenCreationPage = (): JSX.Element => {
                     </label>
                     <input
                       type="number"
-                      name="participantsSharePercent"
-                      value={formData.participantsSharePercent}
+                      name="participantsShare"
+                      value={formData.participantsShare}
                       onChange={handleInputChange}
                       min="0"
                       max="70"
                       className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"
                     />
-                    {errors.participantsSharePercent && <p className="text-red-400 text-xs mt-1">{errors.participantsSharePercent}</p>}
+                    {errors.participantsShare && <p className="text-red-400 text-xs mt-1">{errors.participantsShare}</p>}
                   </div>
                 </div>
 

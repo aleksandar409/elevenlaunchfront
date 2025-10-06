@@ -19,7 +19,7 @@ export const networkUrl = !isMainNet
 export const PROGRAMIDS = isMainNet ? MAINNET_PROGRAM_ID : DEVNET_PROGRAM_ID;
 export const BUNDLR_URL = isMainNet ? "https://node1.bundlr.network" : "https://devnet.bundlr.network";
 export const addLookupTableInfo = isMainNet ? LOOKUP_TABLE_CACHE : undefined;
-export const connection = new Connection(networkUrl, "confirmed");
+export const connection = new Connection(networkUrl, "finalized");
 export const makeTxVersion = TxVersion.V0; // LEGACY
 export const Config = {
     BLOCK_ENGINE_URL: "tokyo.mainnet.block-engine.jito.wtf",

@@ -39,6 +39,15 @@ export async function updateToken(
   burnLpTokens: boolean,
   tokenHold: number,
   tokenShare: number,
+  targetAmount: number,
+  tradingPoolPercent: number,
+  minBuyin: number,
+  maxBuyin: number,
+  creatorBuyinShared: number,
+  launchMode: string,
+  participantsShare: number,
+  startDate: string,
+  endDate: string
 ) {
   const result = await axiosPrivate.put(`/token/update_token`, {
     name,
@@ -65,6 +74,15 @@ export async function updateToken(
     burnLpTokens,
     tokenHold,
     tokenShare,
+    targetAmount,
+    tradingPoolPercent,
+    minBuyin,
+    maxBuyin,
+    creatorBuyinShared,
+    launchMode,
+    participantsShare,
+    startDate,
+    endDate
   });
   return result.data;
 }

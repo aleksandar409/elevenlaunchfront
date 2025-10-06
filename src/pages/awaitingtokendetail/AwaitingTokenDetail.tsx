@@ -7,10 +7,11 @@ import { getUserId } from '../../utils';
 import { getToken } from '../../api/token';
 import { useNavigate } from 'react-router-dom';
 // import { awaitingTokens } from '../data/tokens';
+import Timer from "../../components/Timer";
 
 interface TokenDetailsPageProps {
-  tokenId: number;
-  onBack: () => void;
+    tokenId: number;
+    onBack: () => void;
 }
 
 interface TokenInfo {
@@ -37,458 +38,486 @@ interface TokenInfo {
     tokenHolderDistribution: any[];
     hardcap: number;
     kingcap: number;
+
     totalsupply: number;
+    decimals: number;
+    revokeMintAuth: boolean;
+    revokeFreezeAuth: boolean;
+    revokeUpdateAuth: boolean;
+    burnLpTokens: boolean;
+
     seedStep: number;
     raydiumpoolid: string;
     complete: boolean;
-    completeDate: Date; 
+    completeDate: Date;
     type: string;
+
+    // shared launch
+    targetAmount: number;
+    tradingPoolPercent: number;
+    minBuyin: number;
+    maxBuyin: number;
+    creatorBuyinShared: number;
+    launchMode: string;
+    participantsShare: number;
+    startDate: string;
+    endDate: string;
+
+    currentRaised: number;
 }
 
 export const AwaitingTokenDetail = (): JSX.Element => {
-  const location = useLocation();
-  const addr = location.pathname.split("/")[2];
-  const walletCtx = useAnchorWallet();
-  const [amount, setAmount] = useState(0.5);
-  const [countdown, setCountdown] = useState({
-    days: 23,
-    hours: 14,
-    minutes: 37,
-    seconds: 42
-  });
-  const [token, setTokenInfo] = useState<TokenInfo | null>(null);
-  const navigate = useNavigate();
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (addr !== undefined && token === null) {
-        getTokenInfo()
-        // getThreadInfo()
-        // getTradeHistoryInfo()
-      }
-    }, 5000)
-    return () => clearInterval(interval);
-  }, [addr])
+    const location = useLocation();
+    const addr = location.pathname.split("/")[2];
+    const walletCtx = useAnchorWallet();
+    const [amount, setAmount] = useState(0.5);
 
-  const getTokenInfo = async () => {
-    const userId = getUserId()
-    const result = await getToken(addr, userId)
-    if (result) {
-    //   const selectedAmount = totalSupplyAmounts.find(amount => amount.value === result.totalsupply);
-    //   if (selectedAmount) {
-    //     setTotalSupply(selectedAmount.label);
+    const [presaleStarted, setPresaleStarted] = useState(false);
+    const [countdown, setCountdown] = useState(0);
+    const [presaleIndefinitely, setPresaleIndDefinitely] = useState(false);
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+
+    const [token, setTokenInfo] = useState<TokenInfo | null>(null);
+    console.log("awaitingtokendetail token ==== ", token)
+    const navigate = useNavigate();
+    useEffect(() => {
+        const interval = setInterval(() => {
+            if (addr !== undefined && token === null) {
+                getTokenInfo()
+                // getThreadInfo()
+                // getTradeHistoryInfo()
+            }
+        }, 10000)
+        return () => clearInterval(interval);
+    }, [addr])
+
+    const currentTime = parseInt((Date.now() / 1000).toString());
+
+    useEffect(() => {
+        if (token) {
+            if (token?.startDate !== "" && token?.endDate !== "") {
+                const startTime = new Date(token.startDate, ).getTime() / 1000;
+                const endTime = new Date(token.endDate).getTime() / 1000;
+                setStartDate(new Date(token.startDate).toUTCString());
+                setEndDate(new Date(token.endDate).toUTCString());
+                if (currentTime >= startTime) {
+                    setPresaleStarted(true);
+                    setCountdown(endTime);
+                } else {
+                    setPresaleStarted(false);
+                    setCountdown(startTime);
+                }
+                setPresaleIndDefinitely(false);
+            } else {
+                setPresaleIndDefinitely(true);
+            }
+        }
+    }, [token])
+
+    const getTokenInfo = async () => {
+        const userId = getUserId()
+        const result = await getToken(addr, userId)
+        if (result) {
+            //   const selectedAmount = totalSupplyAmounts.find(amount => amount.value === result.totalsupply);
+            //   if (selectedAmount) {
+            //     setTotalSupply(selectedAmount.label);
+            //   }
+            // let leftLivetimeStr = getPassedTime(result.livetime);
+            // setLeftLiveTimeStr(leftLivetimeStr);
+
+            // console.log("result ==== ", result)
+            setTokenInfo(result)
+            //   setIsSingleLaunch(result.type === "single")
+        }
+    }
+
+    //   const token = awaitingTokens.find(t => t.id === tokenId);
+
+    //   if (!token) {
+    //     return (
+    //       <div className="min-h-screen flex items-center justify-center">
+    //         <div className="text-center">
+    //           <h1 className="text-2xl font-bold text-white mb-4">Token not found</h1>
+    //           <button 
+    //             onClick={() => navigate('/')}
+    //             className="px-6 py-3 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-xl text-slate-900 font-bold"
+    //           >
+    //             Back to Home
+    //           </button>
+    //         </div>
+    //       </div>
+    //     );
     //   }
-      // let leftLivetimeStr = getPassedTime(result.livetime);
-      // setLeftLiveTimeStr(leftLivetimeStr);
 
-      // console.log("result ==== ", result)
-      setTokenInfo(result)
-    //   setIsSingleLaunch(result.type === "single")
-    }
-  }
+    const participants: Participant[] = [
+        { address: '7k9L...x8mN', amount: 1.5, isCreator: true, avatar: '👑' },
+        { address: '9zH2...k7Q3', amount: 0.5, avatar: 'A1' },
+        { address: '4mF8...p2L9', amount: 0.8, avatar: 'B2' },
+        { address: '6xR5...n8K4', amount: 0.3, avatar: 'C3' },
+        { address: '2tY9...m3J7', amount: 0.2, avatar: 'D4' },
+        { address: '8pU6...q5V2', amount: 0.1, avatar: 'E5' },
+        { address: '3nW7...r4B8', amount: 0.4, avatar: 'F6' },
+        { address: '5hT1...s9C6', amount: 0.2, avatar: 'G7' },
+    ];
 
-//   const token = awaitingTokens.find(t => t.id === tokenId);
-  
-//   if (!token) {
-//     return (
-//       <div className="min-h-screen flex items-center justify-center">
-//         <div className="text-center">
-//           <h1 className="text-2xl font-bold text-white mb-4">Token not found</h1>
-//           <button 
-//             onClick={() => navigate('/')}
-//             className="px-6 py-3 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-xl text-slate-900 font-bold"
-//           >
-//             Back to Home
-//           </button>
-//         </div>
-//       </div>
-//     );
-//   }
+    const currentRaised = token?.currentRaised;
+    const targetAmount = token?.targetAmount;
+    const progressPercent = (currentRaised / targetAmount) * 100;
 
-  const participants: Participant[] = [
-    { address: '7k9L...x8mN', amount: 1.5, isCreator: true, avatar: '👑' },
-    { address: '9zH2...k7Q3', amount: 0.5, avatar: 'A1' },
-    { address: '4mF8...p2L9', amount: 0.8, avatar: 'B2' },
-    { address: '6xR5...n8K4', amount: 0.3, avatar: 'C3' },
-    { address: '2tY9...m3J7', amount: 0.2, avatar: 'D4' },
-    { address: '8pU6...q5V2', amount: 0.1, avatar: 'E5' },
-    { address: '3nW7...r4B8', amount: 0.4, avatar: 'F6' },
-    { address: '5hT1...s9C6', amount: 0.2, avatar: 'G7' },
-  ];
+    const tokensReceived = (amount / targetAmount) * 400000000;
+    const platformFee = amount * 0.005;
+    const totalCost = amount + platformFee;
 
-  const currentRaised = 4.0;
-  const targetAmount = 5.5;
-  const progressPercent = (currentRaised / targetAmount) * 100;
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (amount < 0.1 || amount > 2.0) {
+            alert('Amount must be between 0.1 and 2.0 SOL');
+            return;
+        }
+        alert(`Participating with ${amount} SOL. Please confirm the transaction in your wallet.`);
+    };
 
-  // Countdown timer effect
-//   useEffect(() => {
-//     const timer = setInterval(() => {
-//       setCountdown(prev => {
-//         if (prev.seconds > 0) {
-//           return { ...prev, seconds: prev.seconds - 1 };
-//         } else if (prev.minutes > 0) {
-//           return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
-//         } else if (prev.hours > 0) {
-//           return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 };
-//         } else if (prev.days > 0) {
-//           return { ...prev, days: prev.days - 1, hours: 23, minutes: 59, seconds: 59 };
-//         }
-//         return prev;
-//       });
-//     }, 1000);
+    return (
+        <>
+            {token && (
+                <div className="min-h-screen max-w-7xl mx-auto">
+                    {/* Back Button */}
+                    <button
+                        onClick={() => navigate('/')}
+                        className="inline-flex items-center gap-2 text-cyan-400 font-medium mb-8 transition-all duration-300 hover:bg-cyan-400/10 px-4 py-2 rounded-lg hover:-translate-x-1"
+                    >
+                        <ArrowLeft size={16} />
+                        Back to Discover
+                    </button>
 
-//     return () => clearInterval(timer);
-//   }, []);
+                    {/* Token Header */}
+                    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 mb-8 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center relative overflow-hidden">
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600" />
 
-  const tokensReceived = (amount / targetAmount) * 400000000;
-  const platformFee = amount * 0.005;
-  const totalCost = amount + platformFee;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (amount < 0.1 || amount > 2.0) {
-      alert('Amount must be between 0.1 and 2.0 SOL');
-      return;
-    }
-    alert(`Participating with ${amount} SOL. Please confirm the transaction in your wallet.`);
-  };
-
-  return (
-    <>
-        {token && (
-            <div className="min-h-screen max-w-7xl mx-auto">
-                {/* Back Button */}
-                <button 
-                    onClick={() => navigate('/')}
-                    className="inline-flex items-center gap-2 text-cyan-400 font-medium mb-8 transition-all duration-300 hover:bg-cyan-400/10 px-4 py-2 rounded-lg hover:-translate-x-1"
-                >
-                    <ArrowLeft size={16} />
-                    Back to Discover
-                </button>
-
-                {/* Token Header */}
-                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 mb-8 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center relative overflow-hidden">
-                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600" />
-                    
-                    <div className="flex justify-center lg:justify-start">
-                    <div className="w-20 h-20 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-2xl flex items-center justify-center font-bold text-2xl text-slate-900 relative">
-                        <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-2xl filter blur-lg opacity-50 -z-10" />
-                        <img
-                            className="w-20 h-20 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-2xl flex items-center justify-center font-bold text-2xl text-slate-900 relative"
-                            alt="item"
-                            style={{visibility: 'visible' }}
-                            src={token.logo}
-                        />
-                    </div>
-                    </div>
-
-                    <div className="text-center lg:text-left">
-                    <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent">
-                        {token.name}
-                    </h1>
-                    <div className="text-xl text-slate-400 mb-4">${token.ticker}</div>
-                    <p className="text-slate-400 leading-relaxed">
-                        {token.desc}
-                    </p>
-                    {token.website && token.twitter && token.telegram && (
-                        <div className="flex gap-3 mt-5 justify-center lg:justify-start">
-                        <a href={token.website} className="flex items-center gap-2 text-cyan-400 px-4 py-2 border border-cyan-400/30 rounded-full text-sm transition-all duration-300 hover:bg-cyan-400/10 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-400/20">
-                            🌐 Website
-                        </a>
-                        <a href={token.twitter} className="flex items-center gap-2 text-cyan-400 px-4 py-2 border border-cyan-400/30 rounded-full text-sm transition-all duration-300 hover:bg-cyan-400/10 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-400/20">
-                            🐦 Twitter
-                        </a>
-                        <a href={token.telegram} className="flex items-center gap-2 text-cyan-400 px-4 py-2 border border-cyan-400/30 rounded-full text-sm transition-all duration-300 hover:bg-cyan-400/10 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-400/20">
-                            📱 Telegram
-                        </a>
-                        </div>
-                    )}
-                    </div>
-
-                    <div className="flex justify-center lg:justify-end">
-                    <div className="px-6 py-3 rounded-xl font-bold text-center border bg-yellow-500/10 text-yellow-400 border-yellow-500/30 shadow-lg shadow-yellow-500/20">
-                        🚀 Awaiting Launch
-                    </div>
-                    </div>
-                </div>
-
-                {/* Content Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Left Column - Progress & Details */}
-                    <div className="lg:col-span-2 space-y-8">
-                    {/* Launch Progress */}
-                    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
-                        
-                        <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
-                        🎯 Launch Progress
-                        </h3>
-
-                        {/* Countdown */}
-                        <div className="bg-yellow-500/10 border border-yellow-500 rounded-2xl p-6 text-center mb-6">
-                        <div className="text-yellow-400 font-bold mb-5 text-lg">⏰ Launch Deadline</div>
-                        <div className="flex justify-center gap-4">
-                            {Object.entries(countdown).map(([key, value]) => (
-                            <div key={key} className="countdown-unit bg-white/10 border border-white/10 rounded-xl p-5">
-                                <span className="text-2xl font-bold text-yellow-400 block">{value}</span>
-                                <div className="text-xs text-slate-400 mt-1 capitalize">{key}</div>
-                            </div>
-                            ))}
-                        </div>
-                        </div>
-
-                        {/* Launch Settings */}
-                        <div className="bg-purple-600/10 border border-purple-600 rounded-2xl p-6 mb-6">
-                        <h4 className="text-purple-400 mb-5 text-lg">🔧 Launch Configuration</h4>
-                        <div className="space-y-3">
-                            <div className="flex justify-between">
-                            <span className="text-slate-400">Launch Type:</span>
-                            <span className="text-purple-400 font-bold">Automatic when target reached</span>
-                            </div>
-                            <div className="flex justify-between">
-                            <span className="text-slate-400">Launch Start Date:</span>
-                            <span className="text-white">Dec 15, 2024 12:00 UTC</span>
-                            </div>
-                            <div className="flex justify-between">
-                            <span className="text-slate-400">Launch End Date:</span>
-                            <span className="text-white">Jan 14, 2025 12:00 UTC</span>
+                        <div className="flex justify-center lg:justify-start">
+                            <div className="w-20 h-20 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-2xl flex items-center justify-center font-bold text-2xl text-slate-900 relative">
+                                <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-2xl filter blur-lg opacity-50 -z-10" />
+                                <img
+                                    className="w-20 h-20 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-2xl flex items-center justify-center font-bold text-2xl text-slate-900 relative"
+                                    alt="item"
+                                    style={{ visibility: 'visible' }}
+                                    src={token.logo}
+                                />
                             </div>
                         </div>
-                        </div>
 
-                        {/* Progress Stats */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                        <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
-                            <span className="text-2xl font-bold text-cyan-400 block">{currentRaised} SOL</span>
-                            <div className="text-xs text-slate-400 mt-1">Raised</div>
-                        </div>
-                        <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
-                            <span className="text-2xl font-bold text-cyan-400 block">{targetAmount} SOL</span>
-                            <div className="text-xs text-slate-400 mt-1">Target</div>
-                        </div>
-                        <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
-                            <span className="text-2xl font-bold text-cyan-400 block">8</span>
-                            <div className="text-xs text-slate-400 mt-1">Participants</div>
-                        </div>
-                        <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
-                            <span className="text-2xl font-bold text-cyan-400 block">{progressPercent.toFixed(1)}%</span>
-                            <div className="text-xs text-slate-400 mt-1">Complete</div>
-                        </div>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden mb-5">
-                        <div 
-                            className="progress-fill h-full bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full transition-all duration-500"
-                            style={{ width: `${progressPercent}%` }}
-                        />
-                        </div>
-                        <div className="flex justify-between text-sm text-slate-400">
-                        <span>{currentRaised} SOL raised of {targetAmount} SOL target</span>
-                        <span>{targetAmount - currentRaised} SOL remaining</span>
-                        </div>
-                    </div>
-
-                    {/* Token Details Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {/* Token Information */}
-                        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
-                        
-                        <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
-                            📊 Token Information
-                        </h3>
-                        <div className="space-y-4">
-                            {[
-                            ['Launch Type', 'Shared Launch'],
-                            ['Total Supply', '1,000,000,000 DEFIR'],
-                            ['Decimals', '9'],
-                            ['Tokens For Presale', '400,000,000 (40%)'],
-                            ['Tokens For Liquidity', '300,000,000 (30%)'],
-                            ['Creator Allocation', '300,000,000 (30%)']
-                            ].map(([label, value]) => (
-                            <div key={label} className="flex justify-between py-3 border-b border-white/10 last:border-b-0">
-                                <span className="text-slate-400 font-medium">{label}</span>
-                                <span className="text-white font-semibold">{value}</span>
-                            </div>
-                            ))}
-                        </div>
-                        </div>
-
-                        {/* Security Features */}
-                        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
-                        
-                        <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
-                            🛡️ Security Features
-                        </h3>
-                        <div className="space-y-3">
-                            {[
-                            { enabled: true, text: 'Anti-Dump Protection (24h Release)' },
-                            { enabled: true, text: 'Sniper Protection (2% penalty)' },
-                            { enabled: true, text: 'Mint Authority Revoked' },
-                            { enabled: true, text: 'Freeze Authority Revoked' },
-                            { enabled: true, text: 'Update Authority Revoked' },
-                            { enabled: true, text: 'LP Tokens Will Be Burned' },
-                            { enabled: false, text: 'Trading Fees (0% Buy/Sell)' },
-                            ].map((feature, index) => (
-                            <div key={index} className="flex items-center gap-3">
-                                <span className={feature.enabled ? 'text-green-400' : 'text-red-400'}>
-                                {feature.enabled ? '✅' : '❌'}
-                                </span>
-                                <span className="text-slate-300">{feature.text}</span>
-                            </div>
-                            ))}
-                        </div>
-                        </div>
-                    </div>
-
-                    {/* Launch Parameters */}
-                    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
-                        
-                        <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
-                        ⚙️ Launch Parameters
-                        </h3>
-                        <div className="space-y-4">
-                        {[
-                            ['Target Amount', '5.5 SOL'],
-                            ['Min Buy Amount', '0.1 SOL'],
-                            ['Max Buy Amount', '2.0 SOL'],
-                            ['Platform Fee', '0.5% (on success only)'],
-                            ['Creator Liquidity', '1.5 SOL']
-                        ].map(([label, value]) => (
-                            <div key={label} className="flex justify-between py-3 border-b border-white/10 last:border-b-0">
-                            <span className="text-slate-400 font-medium">{label}</span>
-                            <span className="text-white font-semibold">{value}</span>
-                            </div>
-                        ))}
-                        </div>
-                    </div>
-
-                    {/* Creator & Participants */}
-                    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
-                        
-                        <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
-                        👥 Creator & Participants (9)
-                        </h3>
-                        <div className="space-y-2">
-                        {participants.map((participant, index) => (
-                            <div
-                            key={index}
-                            className={`flex justify-between items-center p-3 rounded-xl cursor-pointer transition-all duration-300 border ${
-                                participant.isCreator
-                                ? 'bg-cyan-400/10 border-cyan-400/30 hover:bg-cyan-400/15'
-                                : 'bg-white/5 border-transparent hover:bg-white/8 hover:translate-x-1 hover:border-cyan-400'
-                            }`}
-                            >
-                            <div className="flex items-center gap-3">
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-slate-900 ${
-                                participant.isCreator
-                                    ? 'bg-gradient-to-br from-cyan-400 to-purple-600 border-2 border-cyan-400'
-                                    : 'bg-gradient-to-br from-purple-600 to-cyan-400'
-                                }`}>
-                                {participant.avatar}
+                        <div className="text-center lg:text-left">
+                            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent">
+                                {token.name}
+                            </h1>
+                            <div className="text-xl text-slate-400 mb-4">${token.ticker}</div>
+                            <p className="text-slate-400 leading-relaxed">
+                                {token.desc}
+                            </p>
+                            {token.website && token.twitter && token.telegram && (
+                                <div className="flex gap-3 mt-5 justify-center lg:justify-start">
+                                    <a href={token.website} className="flex items-center gap-2 text-cyan-400 px-4 py-2 border border-cyan-400/30 rounded-full text-sm transition-all duration-300 hover:bg-cyan-400/10 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-400/20">
+                                        🌐 Website
+                                    </a>
+                                    <a href={token.twitter} className="flex items-center gap-2 text-cyan-400 px-4 py-2 border border-cyan-400/30 rounded-full text-sm transition-all duration-300 hover:bg-cyan-400/10 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-400/20">
+                                        🐦 Twitter
+                                    </a>
+                                    <a href={token.telegram} className="flex items-center gap-2 text-cyan-400 px-4 py-2 border border-cyan-400/30 rounded-full text-sm transition-all duration-300 hover:bg-cyan-400/10 hover:-translate-y-1 hover:shadow-lg hover:shadow-cyan-400/20">
+                                        📱 Telegram
+                                    </a>
                                 </div>
-                                <span className="font-mono text-slate-400">{participant.address}</span>
-                                {participant.isCreator && (
-                                <span className="bg-cyan-400/20 text-cyan-400 px-3 py-1 rounded-full text-xs font-bold">
-                                    CREATOR
-                                </span>
-                                )}
+                            )}
+                        </div>
+
+                        <div className="flex justify-center lg:justify-end">
+                            <div className="px-6 py-3 rounded-xl font-bold text-center border bg-yellow-500/10 text-yellow-400 border-yellow-500/30 shadow-lg shadow-yellow-500/20">
+                                🚀 Awaiting Launch
                             </div>
-                            <span className="text-cyan-400 font-bold">{participant.amount} SOL</span>
-                            </div>
-                        ))}
                         </div>
                     </div>
-                    </div>
 
-                    {/* Right Column - Participation */}
-                    <div className="lg:sticky lg:top-32">
-                    <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
-                        
-                        <h3 className="text-xl text-cyan-400 mb-4 flex items-center gap-2">
-                        🚀 Join Launch
-                        </h3>
-                        <p className="text-slate-400 mb-6 leading-relaxed">
-                        Participate in the shared launch by contributing to the funding target. Your funds are protected by smart contract escrow until launch completion.
-                        </p>
+                    {/* Content Grid */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        {/* Left Column - Progress & Details */}
+                        <div className="lg:col-span-2 space-y-8">
+                            {/* Launch Progress */}
+                            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
+                                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
 
-                        {/* Success Info Box */}
-                        <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4 mb-6">
-                        <div className="font-bold text-green-400 mb-2">💡 Protected Investment</div>
-                        <div className="text-sm text-slate-400 leading-relaxed">
-                            • Funds held in smart contract escrow<br />
-                            • Automatic refund if target not reached<br />
-                            • 24-hour token release protection<br />
-                            • 2% penalty on early transfers
-                        </div>
-                        </div>
+                                <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
+                                    🎯 Launch Progress
+                                </h3>
 
-                        {/* Participation Form */}
-                        <form onSubmit={handleSubmit} className="space-y-5">
-                        <div>
-                            <label className="block text-slate-400 mb-2 font-medium">Amount (SOL)</label>
-                            <input
-                            type="number"
-                            className="w-full p-4 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-cyan-400 focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 transition-all duration-300"
-                            placeholder="0.5"
-                            min="0.1"
-                            max="2.0"
-                            step="0.1"
-                            value={amount}
-                            onChange={(e) => setAmount(Number(e.target.value))}
-                            />
-                            <div className="text-xs text-slate-400 mt-1.5">
-                            Min: 0.1 SOL • Max: 2.0 SOL per wallet
+                                {/* Countdown */}
+                                <div className="bg-yellow-500/10 border border-yellow-500 rounded-2xl p-6 text-center mb-6">
+                                    <div className="text-yellow-400 font-bold mb-5 text-lg">
+                                        {
+                                            presaleStarted ? "⏰ Launch Deadline" : "⏰ Launch In"
+                                        }
+                                    </div>
+                                    <Timer timeToEnd={countdown} />
+                                </div>
+
+                                {/* Launch Settings */}
+                                <div className="bg-purple-600/10 border border-purple-600 rounded-2xl p-6 mb-6">
+                                    <h4 className="text-purple-400 mb-5 text-lg">🔧 Launch Configuration</h4>
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between">
+                                            <span className="text-slate-400">Launch Type:</span>
+                                            <span className="text-purple-400 font-bold">{token.launchMode === "auto" ? "Automatic when target reached" : "Manual"}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span className="text-slate-400">Launch Start Date:</span>
+                                            <span className="text-white">
+                                                {
+                                                    presaleIndefinitely ? "Immediately" : startDate
+                                                }
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span className="text-slate-400">Launch End Date:</span>
+                                            <span className="text-white">
+                                                {
+                                                    presaleIndefinitely ? "Indefinitely" : endDate
+                                                }
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Progress Stats */}
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                                    <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
+                                        <span className="text-2xl font-bold text-cyan-400 block">{currentRaised} SOL</span>
+                                        <div className="text-xs text-slate-400 mt-1">Raised</div>
+                                    </div>
+                                    <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
+                                        <span className="text-2xl font-bold text-cyan-400 block">{targetAmount} SOL</span>
+                                        <div className="text-xs text-slate-400 mt-1">Target</div>
+                                    </div>
+                                    <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
+                                        <span className="text-2xl font-bold text-cyan-400 block">8</span>
+                                        <div className="text-xs text-slate-400 mt-1">Participants</div>
+                                    </div>
+                                    <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
+                                        <span className="text-2xl font-bold text-cyan-400 block">{progressPercent.toFixed(1)}%</span>
+                                        <div className="text-xs text-slate-400 mt-1">Complete</div>
+                                    </div>
+                                </div>
+
+                                {/* Progress Bar */}
+                                <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden mb-5">
+                                    <div
+                                        className="progress-fill h-full bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full transition-all duration-500"
+                                        style={{ width: `${progressPercent}%` }}
+                                    />
+                                </div>
+                                <div className="flex justify-between text-sm text-slate-400">
+                                    <span>{currentRaised} SOL raised of {targetAmount} SOL target</span>
+                                    <span>{targetAmount - currentRaised} SOL remaining</span>
+                                </div>
+                            </div>
+
+                            {/* Token Details Grid */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                {/* Token Information */}
+                                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
+                                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
+
+                                    <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
+                                        📊 Token Information
+                                    </h3>
+                                    <div className="space-y-4">
+                                        {[
+                                            ['Launch Type', 'Shared Launch'],
+                                            ['Total Supply', `${token.totalsupply} ${token.ticker}`],
+                                            ['Decimals', `${token.decimals}`],
+                                            ['Tokens For Presale', '400,000,000 (40%)'],
+                                            ['Tokens For Liquidity', '300,000,000 (30%)'],
+                                            ['Creator Allocation', '300,000,000 (30%)']
+                                        ].map(([label, value]) => (
+                                            <div key={label} className="flex justify-between py-3 border-b border-white/10 last:border-b-0">
+                                                <span className="text-slate-400 font-medium">{label}</span>
+                                                <span className="text-white font-semibold">{value}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Security Features */}
+                                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
+                                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
+
+                                    <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
+                                        🛡️ Security Features
+                                    </h3>
+                                    <div className="space-y-3">
+                                        {[
+                                            { enabled: true, text: 'Anti-Dump Protection (24h Release)' },
+                                            { enabled: true, text: 'Sniper Protection (2% penalty)' },
+                                            { enabled: token.revokeMintAuth, text: 'Mint Authority Revoked' },
+                                            { enabled: token.revokeFreezeAuth, text: 'Freeze Authority Revoked' },
+                                            { enabled: token.revokeUpdateAuth, text: 'Update Authority Revoked' },
+                                            { enabled: token.burnLpTokens, text: 'LP Tokens Will Be Burned' },
+                                            { enabled: false, text: 'Trading Fees (0% Buy/Sell)' },
+                                        ].map((feature, index) => (
+                                            <div key={index} className="flex items-center gap-3">
+                                                <span className={feature.enabled ? 'text-green-400' : 'text-red-400'}>
+                                                    {feature.enabled ? '✅' : '❌'}
+                                                </span>
+                                                <span className="text-slate-300">{feature.text}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Launch Parameters */}
+                            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
+                                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
+
+                                <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
+                                    ⚙️ Launch Parameters
+                                </h3>
+                                <div className="space-y-4">
+                                    {[
+                                        ['Target Amount', `${token.targetAmount} SOL`],
+                                        ['Min Buy Amount', `${token.minBuyin} SOL`],
+                                        ['Max Buy Amount', `${token.maxBuyin} SOL`],
+                                        ['Platform Fee', '1.0% (on success only)'],
+                                        ['Creator Liquidity', '1.5 SOL']
+                                    ].map(([label, value]) => (
+                                        <div key={label} className="flex justify-between py-3 border-b border-white/10 last:border-b-0">
+                                            <span className="text-slate-400 font-medium">{label}</span>
+                                            <span className="text-white font-semibold">{value}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Creator & Participants */}
+                            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
+                                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
+
+                                <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
+                                    👥 Creator & Participants (9)
+                                </h3>
+                                <div className="space-y-2">
+                                    {participants.map((participant, index) => (
+                                        <div
+                                            key={index}
+                                            className={`flex justify-between items-center p-3 rounded-xl cursor-pointer transition-all duration-300 border ${participant.isCreator
+                                                ? 'bg-cyan-400/10 border-cyan-400/30 hover:bg-cyan-400/15'
+                                                : 'bg-white/5 border-transparent hover:bg-white/8 hover:translate-x-1 hover:border-cyan-400'
+                                                }`}
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-slate-900 ${participant.isCreator
+                                                    ? 'bg-gradient-to-br from-cyan-400 to-purple-600 border-2 border-cyan-400'
+                                                    : 'bg-gradient-to-br from-purple-600 to-cyan-400'
+                                                    }`}>
+                                                    {participant.avatar}
+                                                </div>
+                                                <span className="font-mono text-slate-400">{participant.address}</span>
+                                                {participant.isCreator && (
+                                                    <span className="bg-cyan-400/20 text-cyan-400 px-3 py-1 rounded-full text-xs font-bold">
+                                                        CREATOR
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <span className="text-cyan-400 font-bold">{participant.amount} SOL</span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </div>
 
-                        {/* Calculation Display */}
-                        <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm">
-                            <div className="flex justify-between mb-2">
-                            <span className="text-slate-400">You'll receive:</span>
-                            <span className="text-white font-bold">~{Math.floor(tokensReceived).toLocaleString()} DEFIR</span>
-                            </div>
-                            <div className="flex justify-between mb-2">
-                            <span className="text-slate-400">Platform fee (0.5%):</span>
-                            <span className="text-white">{platformFee.toFixed(4)} SOL</span>
-                            </div>
-                            <div className="flex justify-between border-t border-white/10 pt-2">
-                            <span className="text-slate-400">Total cost:</span>
-                            <span className="text-cyan-400 font-bold">{totalCost.toFixed(4)} SOL</span>
-                            </div>
-                        </div>
+                        {/* Right Column - Participation */}
+                        <div className="lg:sticky lg:top-32">
+                            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/20 hover:border-cyan-400/30">
+                                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
 
-                        <button
-                            type="submit"
-                            className="btn-ripple w-full p-4 bg-gradient-to-r from-cyan-400 to-purple-600 border-none rounded-xl text-slate-900 font-bold text-base cursor-pointer transition-all duration-300 relative overflow-hidden hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/40"
-                        >
-                            <span className="relative z-10">Participate in Launch</span>
-                        </button>
+                                <h3 className="text-xl text-cyan-400 mb-4 flex items-center gap-2">
+                                    🚀 Join Launch
+                                </h3>
+                                <p className="text-slate-400 mb-6 leading-relaxed">
+                                    Participate in the shared launch by contributing to the funding target. Your funds are protected by smart contract escrow until launch completion.
+                                </p>
 
-                        <div className="text-xs text-slate-400 text-center leading-relaxed">
-                            By participating, you agree to the smart contract terms. 
-                            Funds are secured in escrow until launch completion.
-                        </div>
-                        </form>
+                                {/* Success Info Box */}
+                                <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4 mb-6">
+                                    <div className="font-bold text-green-400 mb-2">💡 Protected Investment</div>
+                                    <div className="text-sm text-slate-400 leading-relaxed">
+                                        • Funds held in smart contract escrow<br />
+                                        • Automatic refund if target not reached<br />
+                                        • 24-hour token release protection<br />
+                                        • 2% penalty on early transfers
+                                    </div>
+                                </div>
 
-                        {/* Warning Info Box */}
-                        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 mt-6">
-                        <div className="font-bold text-yellow-400 mb-2">⚠️ Launch Conditions</div>
-                        <div className="text-xs text-slate-400 leading-relaxed">
-                            Launch triggers automatically when 5.5 SOL target is reached OR manually after end date if target is met. If target isn't reached by end date, all funds are automatically refunded.
+                                {/* Participation Form */}
+                                <form onSubmit={handleSubmit} className="space-y-5">
+                                    <div>
+                                        <label className="block text-slate-400 mb-2 font-medium">Amount (SOL)</label>
+                                        <input
+                                            type="number"
+                                            className="w-full p-4 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-cyan-400 focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 transition-all duration-300"
+                                            placeholder="0.5"
+                                            min="0.1"
+                                            max="2.0"
+                                            step="0.1"
+                                            value={amount}
+                                            onChange={(e) => setAmount(Number(e.target.value))}
+                                        />
+                                        <div className="text-xs text-slate-400 mt-1.5">
+                                            Min: 0.1 SOL • Max: 2.0 SOL per wallet
+                                        </div>
+                                    </div>
+
+                                    {/* Calculation Display */}
+                                    <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm">
+                                        <div className="flex justify-between mb-2">
+                                            <span className="text-slate-400">You'll receive:</span>
+                                            <span className="text-white font-bold">~{Math.floor(tokensReceived).toLocaleString()} DEFIR</span>
+                                        </div>
+                                        <div className="flex justify-between mb-2">
+                                            <span className="text-slate-400">Platform fee (0.5%):</span>
+                                            <span className="text-white">{platformFee.toFixed(4)} SOL</span>
+                                        </div>
+                                        <div className="flex justify-between border-t border-white/10 pt-2">
+                                            <span className="text-slate-400">Total cost:</span>
+                                            <span className="text-cyan-400 font-bold">{totalCost.toFixed(4)} SOL</span>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        className="btn-ripple w-full p-4 bg-gradient-to-r from-cyan-400 to-purple-600 border-none rounded-xl text-slate-900 font-bold text-base cursor-pointer transition-all duration-300 relative overflow-hidden hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/40"
+                                    >
+                                        <span className="relative z-10">Participate in Launch</span>
+                                    </button>
+
+                                    <div className="text-xs text-slate-400 text-center leading-relaxed">
+                                        By participating, you agree to the smart contract terms.
+                                        Funds are secured in escrow until launch completion.
+                                    </div>
+                                </form>
+
+                                {/* Warning Info Box */}
+                                <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 mt-6">
+                                    <div className="font-bold text-yellow-400 mb-2">⚠️ Launch Conditions</div>
+                                    <div className="text-xs text-slate-400 leading-relaxed">
+                                        Launch triggers automatically when {token.targetAmount} SOL target is reached OR manually after end date if target is met. If target isn't reached by end date, all funds are automatically refunded.
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        </div>
-                    </div>
                     </div>
                 </div>
-            </div>
-        )}
-    </>
-  );
+            )}
+        </>
+    );
 };
 
 export default AwaitingTokenDetail;

@@ -83,7 +83,7 @@ export const Create = (): JSX.Element => {
     creatorBuyinShared: '10.0',
     maxBuyin: '10.0',
     minBuyin: '10.0',
-    tradingPoolPercent: '10.0',
+    tradingPoolPercent: '30.0',
     targetAmount: '10.0',
     participantsShare: '10.0',
     startDate: '',
@@ -104,6 +104,8 @@ export const Create = (): JSX.Element => {
     sniperDuration: '0.0',
     launchFee: '0.0',
   });
+
+  console.log("eagle formData", typeof(formData.startDate));
 
   const vestingOptions = [
     { value: 'immediate', label: 'Immediate Release (No Protection)' },
@@ -368,6 +370,16 @@ export const Create = (): JSX.Element => {
           formData.burnLpTokens,
           Number(formData.tokenHold),
           selectedLaunchType === "single" ? 0 : Number(formData.tokenShare),
+          // shared launch
+          Number(formData.targetAmount),
+          Number(formData.tradingPoolPercent),
+          Number(formData.minBuyin),
+          Number(formData.maxBuyin),
+          Number(formData.creatorBuyinShared),
+          formData.launchMode as string,
+          Number(formData.participantsShare),
+          formData.startDate as string,
+          formData.endDate as string
         );
         
         console.log("eagle updateToken result", result);
@@ -381,9 +393,9 @@ export const Create = (): JSX.Element => {
         toast.success(`Created liquidity with token '${formData.tokenName}'`);
 
         if (selectedLaunchType === "single") {
-          navigate(`/`);
-        } else {
           navigate(`/token/${mintKeypair.publicKey.toBase58()}`);
+        } else {
+          navigate(`/awaitingtokendetail/${mintKeypair.publicKey.toBase58()}`);
         }
       // } else {
       //   const result = await createUtilityTokenRequest(
@@ -968,22 +980,22 @@ export const Create = (): JSX.Element => {
                   <h4 className="text-white font-semibold mb-4">Launch Timing (Optional)</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-white font-semibold mb-2">Start Date & Time</label>
+                      <label className="block text-white font-semibold mb-2">Start Date & Time (UTC)</label>
                       <input
                         type="datetime-local"
                         name="startDate"
                         value={formData.startDate}
-                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value + "Z" })}
                         className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       />
                     </div>
                     <div>
-                      <label className="block text-white font-semibold mb-2">End Date & Time</label>
+                      <label className="block text-white font-semibold mb-2">End Date & Time (UTC)</label>
                       <input
                         type="datetime-local"
                         name="endDate"
                         value={formData.endDate}
-                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value + "Z" })}
                         className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       />
                     </div>
