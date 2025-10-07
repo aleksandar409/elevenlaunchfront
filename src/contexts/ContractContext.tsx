@@ -33,8 +33,9 @@ interface ContractContextType {
         quoteMint: PublicKey, 
         decimals: number, 
         vault: string, 
-        pricePerSlot: number,
-        tokenPerSlot: number,
+        priceBySol: number,
+        // pricePerSlot: number,
+        // tokenPerSlot: number,
         hardcap: number,
         tokenLiq: number,
         tokenShare: number,
@@ -152,8 +153,9 @@ const ContractContextProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         quoteMint: PublicKey, 
         decimals: number, 
         vault: string, 
-        pricePerSlot: number,
-        tokenPerSlot: number,
+        priceBySol: number,
+        // pricePerSlot: number,
+        // tokenPerSlot: number,
         hardcap: number,
         tokenLiq: number,
         tokenShare: number,
@@ -163,7 +165,7 @@ const ContractContextProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setTxLoading(true);
 
         try {
-            tx = await contract_createSharedLaunchTx(walletCtx, baseToken, quoteMint, decimals, vault, pricePerSlot, tokenPerSlot, hardcap, tokenLiq, tokenShare);
+            tx = await contract_createSharedLaunchTx(walletCtx, baseToken, quoteMint, decimals, vault, priceBySol, /* pricePerSlot, tokenPerSlot, */hardcap, tokenLiq, tokenShare);
         } catch (err) {
             console.error(err);
             if (err instanceof Error) {

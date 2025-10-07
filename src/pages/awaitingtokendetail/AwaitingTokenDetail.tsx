@@ -41,6 +41,7 @@ interface TokenInfo {
 
     totalsupply: number;
     decimals: number;
+    tradingFee: number;
     revokeMintAuth: boolean;
     revokeFreezeAuth: boolean;
     revokeUpdateAuth: boolean;
@@ -60,6 +61,7 @@ interface TokenInfo {
     creatorBuyinShared: number;
     launchMode: string;
     participantsShare: number;
+    priceBySol: number;
     startDate: string;
     endDate: string;
 
@@ -70,7 +72,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
     const location = useLocation();
     const addr = location.pathname.split("/")[2];
     const walletCtx = useAnchorWallet();
-    const [amount, setAmount] = useState(0.5);
+    const [amount, setAmount] = useState(0);
 
     const [presaleStarted, setPresaleStarted] = useState(false);
     const [countdown, setCountdown] = useState(0);
@@ -97,7 +99,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
     useEffect(() => {
         if (token) {
             if (token?.startDate !== "" && token?.endDate !== "") {
-                const startTime = new Date(token.startDate, ).getTime() / 1000;
+                const startTime = new Date(token.startDate,).getTime() / 1000;
                 const endTime = new Date(token.endDate).getTime() / 1000;
                 setStartDate(new Date(token.startDate).toUTCString());
                 setEndDate(new Date(token.endDate).toUTCString());
@@ -171,8 +173,8 @@ export const AwaitingTokenDetail = (): JSX.Element => {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (amount < 0.1 || amount > 2.0) {
-            alert('Amount must be between 0.1 and 2.0 SOL');
+        if (amount < token.minBuyin || amount > token.maxBuyin) {
+            alert(`Amount must be between ${token.minBuyin} and ${token.maxBuyin} SOL`);
             return;
         }
         alert(`Participating with ${amount} SOL. Please confirm the transaction in your wallet.`);
@@ -250,14 +252,18 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                 </h3>
 
                                 {/* Countdown */}
-                                <div className="bg-yellow-500/10 border border-yellow-500 rounded-2xl p-6 text-center mb-6">
-                                    <div className="text-yellow-400 font-bold mb-5 text-lg">
-                                        {
-                                            presaleStarted ? "⏰ Launch Deadline" : "⏰ Launch In"
-                                        }
-                                    </div>
-                                    <Timer timeToEnd={countdown} />
-                                </div>
+                                {
+                                    !presaleIndefinitely && (
+                                        <div className="bg-yellow-500/10 border border-yellow-500 rounded-2xl p-6 text-center mb-6">
+                                            <div className="text-yellow-400 font-bold mb-5 text-lg">
+                                                {
+                                                    presaleStarted ? "⏰ Launch Deadline" : "⏰ Launch In"
+                                                }
+                                            </div>
+                                            <Timer timeToEnd={countdown} />
+                                        </div>
+                                    )
+                                }
 
                                 {/* Launch Settings */}
                                 <div className="bg-purple-600/10 border border-purple-600 rounded-2xl p-6 mb-6">
@@ -360,7 +366,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                             { enabled: token.revokeFreezeAuth, text: 'Freeze Authority Revoked' },
                                             { enabled: token.revokeUpdateAuth, text: 'Update Authority Revoked' },
                                             { enabled: token.burnLpTokens, text: 'LP Tokens Will Be Burned' },
-                                            { enabled: false, text: 'Trading Fees (0% Buy/Sell)' },
+                                            { enabled: token.tradingFee === 0 ? false : true, text: `Trading Fees (${token.tradingFee}% Buy/Sell)` },
                                         ].map((feature, index) => (
                                             <div key={index} className="flex items-center gap-3">
                                                 <span className={feature.enabled ? 'text-green-400' : 'text-red-400'}>
@@ -464,14 +470,12 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                             type="number"
                                             className="w-full p-4 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-cyan-400 focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/8 transition-all duration-300"
                                             placeholder="0.5"
-                                            min="0.1"
-                                            max="2.0"
                                             step="0.1"
                                             value={amount}
                                             onChange={(e) => setAmount(Number(e.target.value))}
                                         />
                                         <div className="text-xs text-slate-400 mt-1.5">
-                                            Min: 0.1 SOL • Max: 2.0 SOL per wallet
+                                            {`Min: ${token.minBuyin} SOL • Max: ${token.maxBuyin} SOL per wallet`}
                                         </div>
                                     </div>
 

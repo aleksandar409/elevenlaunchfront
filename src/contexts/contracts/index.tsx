@@ -303,8 +303,9 @@ export const contract_createSharedLaunchTx = async (
     quoteMint: PublicKey, 
     decimals: number,
     vault: string,
-    pricePerSlot: number,
-    tokenPerSlot: number,
+    priceBySol: number,
+    // pricePerSlot: number,
+    // tokenPerSlot: number,
     hardcap: number,
     tokenLiq: number,
     tokenShare: number,
@@ -336,16 +337,18 @@ export const contract_createSharedLaunchTx = async (
     }
 
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true, TOKEN_2022_PROGRAM_ID);
-    const tokenPerSlotAmount = new BN(Number(tokenPerSlot.toFixed(decimals)) * (10 ** decimals));
+    // const tokenPerSlotAmount = new BN(Number(tokenPerSlot.toFixed(decimals)) * (10 ** decimals));
     const hardcapAmount = new BN(Number(hardcap.toFixed(decimals)) * (10 ** decimals));
     const tokenLiqAmount = new BN(Number(tokenLiq.toFixed(decimals)) * (10 ** decimals));
     const tokenShareAmount = new BN(Number(tokenShare.toFixed(decimals)) * (10 ** decimals));
     const endTime = new BN(Math.floor(Date.now() + 86400 * 30 * 1000));
 
+    console.log("eagle priceBySol = ", priceBySol)
     const ix = await program.methods
         .createSharedLaunch({ 
-            pricePerSlot: new BN(pricePerSlot * LAMPORTS_PER_SOL),
-            tokenPerSlot: tokenPerSlotAmount,
+            priceBySol: new BN(priceBySol),
+            // pricePerSlot: new BN(pricePerSlot * LAMPORTS_PER_SOL),
+            // tokenPerSlot: tokenPerSlotAmount,
             hardcap: hardcapAmount,
             tokenLiq: tokenLiqAmount,
             tokenShare: tokenShareAmount,

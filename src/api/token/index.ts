@@ -25,6 +25,7 @@ export async function updateToken(
   mintAddr: string,
   totalsupply: number,
   decimals: number,
+  tradingFee: number,
   type: string,
   slotPrice: number,
   tokenPerSlot: number,
@@ -39,6 +40,7 @@ export async function updateToken(
   burnLpTokens: boolean,
   tokenHold: number,
   tokenShare: number,
+  // shared launch
   targetAmount: number,
   tradingPoolPercent: number,
   minBuyin: number,
@@ -46,6 +48,7 @@ export async function updateToken(
   creatorBuyinShared: number,
   launchMode: string,
   participantsShare: number,
+  priceBySol: number,
   startDate: string,
   endDate: string
 ) {
@@ -60,6 +63,7 @@ export async function updateToken(
     mintAddr,
     totalsupply,
     decimals,
+    tradingFee,
     type,
     slotPrice,
     tokenPerSlot,
@@ -74,6 +78,8 @@ export async function updateToken(
     burnLpTokens,
     tokenHold,
     tokenShare,
+
+    // shared launch
     targetAmount,
     tradingPoolPercent,
     minBuyin,
@@ -81,8 +87,9 @@ export async function updateToken(
     creatorBuyinShared,
     launchMode,
     participantsShare,
-    startDate,
-    endDate
+    priceBySol,
+    startDate: startDate === '' ? '' : startDate + "Z",
+    endDate: endDate === '' ? '' : endDate + "Z",
   });
   return result.data;
 }

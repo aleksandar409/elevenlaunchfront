@@ -75,6 +75,7 @@ export interface TokenCreationForm {
   totalSupply: string;
   decimals: string;
   launchType: 'shared' | 'single';
+  priceBySol: string;
   slotPrice?: string;
   numberOfSlots?: string;
   initialLiquidity?: string;

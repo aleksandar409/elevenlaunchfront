@@ -397,11 +397,7 @@ export const IDL: anchor.Idl = {
             "type": "publicKey"
           },
           {
-            "name": "pricePerSlot",
-            "type": "u64"
-          },
-          {
-            "name": "tokensPerSlot",
+            "name": "priceBySol",
             "type": "u64"
           },
           {
@@ -475,11 +471,7 @@ export const IDL: anchor.Idl = {
         "kind": "struct",
         "fields": [
           {
-            "name": "pricePerSlot",
-            "type": "u64"
-          },
-          {
-            "name": "tokensPerSlot",
+            "name": "priceBySol",
             "type": "u64"
           },
           {

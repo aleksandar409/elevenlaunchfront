@@ -3,7 +3,8 @@ import { useAnchorWallet } from "@solana/wallet-adapter-react";
 import { toast } from "react-toastify"
 import { useLocation } from "react-router-dom";
 import { VersionedTransaction, 
-    TransactionMessage, 
+    TransactionMessage,
+    LAMPORTS_PER_SOL, 
 } from '@solana/web3.js'
 import { useNavigate } from "react-router-dom";
 import { useContract } from "../../contexts/ContractContext";
@@ -66,6 +67,7 @@ export const Create = (): JSX.Element => {
     launchType: 'shared',
     slotPrice: '0.1',
     numberOfSlots: '10',
+    priceBySol: '0.0',
     initialLiquidity: '5.0',
     vestingSchedule: '24h',
     enableTransferHook: true,
@@ -80,9 +82,9 @@ export const Create = (): JSX.Element => {
     lpLockDuration: '30',
     liquidityPercentage: '50',
     launchMode: 'auto',
-    creatorBuyinShared: '10.0',
-    maxBuyin: '10.0',
-    minBuyin: '10.0',
+    creatorBuyinShared: '1',
+    maxBuyin: '1',
+    minBuyin: '0.01',
     tradingPoolPercent: '30.0',
     targetAmount: '10.0',
     participantsShare: '10.0',
@@ -104,8 +106,6 @@ export const Create = (): JSX.Element => {
     sniperDuration: '0.0',
     launchFee: '0.0',
   });
-
-  console.log("eagle formData", typeof(formData.startDate));
 
   const vestingOptions = [
     { value: 'immediate', label: 'Immediate Release (No Protection)' },
@@ -150,6 +150,19 @@ export const Create = (): JSX.Element => {
       }
     }
   }, [formData.tokenPerSlot, formData.numberOfSlots, formData.totalSupply, selectedLaunchType]);
+
+  useEffect(() => {
+    console.log("eagle formData.participantsShare = ", formData.participantsShare)
+    console.log("eagle formData.targetAmount = ", formData.targetAmount)
+    console.log("eagle formData.totalSupply = ", formData.totalSupply)
+    if (selectedLaunchType === 'shared' && formData.participantsShare && formData.targetAmount) {
+      console.log("eagle parseInt((Number(formData.targetAmount) * LAMPORTS_PER_SOL / (Number(formData.totalSupply) * Number(formData.participantsShare) / 100)).toString()).toString() = ", parseInt((Number(formData.targetAmount) * LAMPORTS_PER_SOL / (Number(formData.totalSupply) * Number(formData.participantsShare) / 100)).toString()).toString())
+      setFormData(prev => ({
+        ...prev,
+        priceBySol: parseInt((Number(formData.targetAmount) * LAMPORTS_PER_SOL / (Number(formData.totalSupply) * Number(formData.participantsShare) / 100)).toString()).toString()
+      }));
+    }
+  }, [selectedLaunchType, formData.participantsShare, formData.targetAmount, formData.totalSupply])
 
   useEffect(() => {
     const getContractOwner = async () => {
@@ -299,8 +312,9 @@ export const Create = (): JSX.Element => {
             NATIVE_MINT,
             Number(formData.decimals),
             contractOwnerAddress,
-            Number(formData.slotPrice),
-            Number(formData.tokenPerSlot),
+            Number(formData.priceBySol),
+            // Number(formData.slotPrice),
+            // Number(formData.tokenPerSlot),
             solLiquidity,
             tokenLiquidity,
             tokenShare
@@ -356,6 +370,7 @@ export const Create = (): JSX.Element => {
           mintKeypair.publicKey.toBase58(),
           Number(formData.totalSupply),
           Number(formData.decimals),
+          Number(formData.tradingFee),
           selectedLaunchType,
           selectedLaunchType === "single" ? 0 : Number(formData.slotPrice),
           selectedLaunchType === "single" ? 0 : Number(formData.tokenPerSlot),
@@ -378,6 +393,7 @@ export const Create = (): JSX.Element => {
           Number(formData.creatorBuyinShared),
           formData.launchMode as string,
           Number(formData.participantsShare),
+          Number(formData.priceBySol),
           formData.startDate as string,
           formData.endDate as string
         );
@@ -985,7 +1001,7 @@ export const Create = (): JSX.Element => {
                         type="datetime-local"
                         name="startDate"
                         value={formData.startDate}
-                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value + "Z" })}
+                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                         className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       />
                     </div>
@@ -995,7 +1011,7 @@ export const Create = (): JSX.Element => {
                         type="datetime-local"
                         name="endDate"
                         value={formData.endDate}
-                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value + "Z" })}
+                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                         className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                       />
                     </div>
