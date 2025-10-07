@@ -2,6 +2,7 @@ import React from 'react';
 import { AwaitingToken, LaunchedToken } from '../../types';
 import { calculateTrustMeter } from '../../utils/trustMeter';
 import { useNavigate } from 'react-router-dom';
+import { LAMPORTS_PER_SOL } from '@solana/web3.js';
 interface TokenCardProps {
   token: AwaitingToken | LaunchedToken;
   type: 'awaiting' | 'launched';
@@ -27,7 +28,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
       progressPercent = Math.min((awaitingToken.currentRaised ? awaitingToken.currentRaised : 0 / hiddenCap) * 100, 100);
       progressText = '∞';
     } else {
-      progressPercent = (awaitingToken.currentRaised ? awaitingToken.currentRaised : 0 / (awaitingToken.targetAmount ? awaitingToken.targetAmount as number : 1)) * 100;
+      progressPercent = ((awaitingToken.currentRaised ? awaitingToken.currentRaised / LAMPORTS_PER_SOL : 0) / (awaitingToken.targetAmount ? awaitingToken.targetAmount as number : 1)) * 100;
       progressText = `${progressPercent.toFixed(1)}%`;
     }
   }
@@ -97,7 +98,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
               </span>
             </div>
             <div className="text-base md:text-lg font-bold text-cyan-400 text-center">
-              {awaitingToken.currentRaised} SOL Raised
+              {awaitingToken.currentRaised / LAMPORTS_PER_SOL} SOL Raised
             </div>
           </div>
         )}
@@ -128,7 +129,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
               </div>
               <div>
                 <div className="text-xs text-slate-400 mb-1">Trading Tax</div>
-                <div className="text-sm md:text-base text-white font-semibold">{awaitingToken.tradingTax}%</div>
+                <div className="text-sm md:text-base text-white font-semibold">{awaitingToken.tradingFee}%</div>
               </div>
               <div>
                 <div className="text-xs text-slate-400 mb-1">Liquidity</div>

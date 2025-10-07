@@ -1,13 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { toast } from "react-toastify"
 import { AwaitingToken, Participant } from '../../types';
 import { useLocation } from 'react-router-dom';
 import { useAnchorWallet } from '@solana/wallet-adapter-react';
 import { getUserId } from '../../utils';
-import { getToken } from '../../api/token';
+import { getToken, trade } from '../../api/token';
 import { useNavigate } from 'react-router-dom';
-// import { awaitingTokens } from '../data/tokens';
+import { useContract } from "../../contexts/ContractContext";
 import Timer from "../../components/Timer";
+
+import { connection, addLookupTableInfo } from "../../engine/config";
+import {
+    VersionedTransaction,
+    TransactionMessage,
+    LAMPORTS_PER_SOL,
+} from '@solana/web3.js'
+import { send, sleep } from "../../engine/utils";
+// import { awaitingTokens } from '../data/tokens';
 
 interface TokenDetailsPageProps {
     tokenId: number;
@@ -81,8 +91,24 @@ export const AwaitingTokenDetail = (): JSX.Element => {
     const [endDate, setEndDate] = useState("");
 
     const [token, setTokenInfo] = useState<TokenInfo | null>(null);
-    console.log("awaitingtokendetail token ==== ", token)
+    // console.log("awaitingtokendetail token ==== ", token)
     const navigate = useNavigate();
+
+    const contractContext = useContract();
+
+    if (!('isContractInitialized' in contractContext)) {
+        throw new Error("Invalid contract context");
+    }
+
+    const {
+        isContractInitialized,
+        getCreatePoolTx,
+        getBuyTx,
+        getCreateSingleLaunchTx,
+        initializeContract,
+        getCreateSharedLaunchTx
+    } = contractContext;
+
     useEffect(() => {
         const interval = setInterval(() => {
             if (addr !== undefined && token === null) {
@@ -128,7 +154,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
             // let leftLivetimeStr = getPassedTime(result.livetime);
             // setLeftLiveTimeStr(leftLivetimeStr);
 
-            // console.log("result ==== ", result)
+            console.log("result ==== ", result)
             setTokenInfo(result)
             //   setIsSingleLaunch(result.type === "single")
         }
@@ -163,21 +189,102 @@ export const AwaitingTokenDetail = (): JSX.Element => {
         { address: '5hT1...s9C6', amount: 0.2, avatar: 'G7' },
     ];
 
-    const currentRaised = token?.currentRaised;
+    const currentRaised = token?.currentRaised / LAMPORTS_PER_SOL;
     const targetAmount = token?.targetAmount;
     const progressPercent = (currentRaised / targetAmount) * 100;
 
-    const tokensReceived = (amount / targetAmount) * 400000000;
-    const platformFee = amount * 0.005;
-    const totalCost = amount + platformFee;
+    const tokensReceived = token?.priceBySol ? amount * LAMPORTS_PER_SOL / token?.priceBySol : 0;
+    // const platformFee = amount * 0.005;
+    const totalCost = amount;
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (amount < token.minBuyin || amount > token.maxBuyin) {
-            alert(`Amount must be between ${token.minBuyin} and ${token.maxBuyin} SOL`);
+    const handleBuy = async () => {
+        if (!walletCtx || !walletCtx.publicKey) {
+            alert('Please connect your wallet first!');
             return;
         }
-        alert(`Participating with ${amount} SOL. Please confirm the transaction in your wallet.`);
+
+        if (amount < token.minBuyin || amount > token.maxBuyin) {
+            toast.error(`Amount must be between ${token.minBuyin} and ${token.maxBuyin} SOL`);
+            return;
+        }
+
+        let id = toast.loading(`Participating with ${amount} SOL...`);
+
+        try {
+            const isInitialized = await isContractInitialized();
+            if (!isInitialized) {
+                toast.dismiss(id);
+                toast.error('Contract not initialized yet!');
+                return;
+            }
+
+
+            let allIxs: any[] = [];
+            let createLaunchIx = await getBuyTx(
+                addr,
+                amount
+            );
+            allIxs.push(createLaunchIx);
+
+            const newIxs = allIxs;
+
+            console.log("payerKey:", walletCtx.publicKey!);
+            console.log("Instructions count:", newIxs.length);
+            console.log("Instructions:", newIxs);
+
+            // Check for undefined PublicKeys in instructions
+            newIxs.forEach((ix, index) => {
+                if (ix && ix.keys) {
+                    ix.keys.forEach((key: any, keyIndex: number) => {
+                        if (key && key.pubkey && typeof key.pubkey.toBase58 === 'function') {
+                            // Valid PublicKey
+                        } else {
+                            console.error(`Invalid PublicKey at instruction ${index}, key ${keyIndex}:`, key);
+                        }
+                    });
+                }
+            });
+
+            const blockhash = (await connection.getLatestBlockhash("finalized")).blockhash;
+            const message = new TransactionMessage({
+                payerKey: walletCtx.publicKey!,
+                instructions: newIxs,
+                recentBlockhash: blockhash,
+            }).compileToV0Message(Object.values({ ...(addLookupTableInfo ?? {}) }));
+            const transaction = new VersionedTransaction(message);
+            // transaction.sign([mintKeypair]);
+
+            const txHash = await send(connection, walletCtx, transaction);
+
+            toast.dismiss(id);
+            toast.success(`Successfully participated with ${amount} SOL`);
+
+            // await trade(
+            //     addr, 
+            //     true,
+            //     amount, // To do - cryptoprince
+            //     tokensReceived, // To do - cryptoprince
+            //     txHash!,
+            //     "",
+            //     "",
+            //     ""
+            //   );
+            // console.log("eagle updateToken result", result);
+            // if (!result) {
+            //     toast.dismiss(id);
+            //     toast.error("Failed to update token info!");
+            //     return;
+            // }
+
+        } catch (err) {
+            console.error('handleBuy err:', err);
+            toast.dismiss(id);
+            if (err instanceof Error) {
+                toast.error(err.message);
+            } else {
+                toast.error('An unknown error occurred.');
+            }
+        }
     };
 
     return (
@@ -463,7 +570,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                 </div>
 
                                 {/* Participation Form */}
-                                <form onSubmit={handleSubmit} className="space-y-5">
+                                <form className="space-y-5">
                                     <div>
                                         <label className="block text-slate-400 mb-2 font-medium">Amount (SOL)</label>
                                         <input
@@ -483,12 +590,12 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                     <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm">
                                         <div className="flex justify-between mb-2">
                                             <span className="text-slate-400">You'll receive:</span>
-                                            <span className="text-white font-bold">~{Math.floor(tokensReceived).toLocaleString()} DEFIR</span>
+                                            <span className="text-white font-bold">~{Math.floor(tokensReceived).toLocaleString()} {token.ticker}</span>
                                         </div>
-                                        <div className="flex justify-between mb-2">
+                                        {/* <div className="flex justify-between mb-2">
                                             <span className="text-slate-400">Platform fee (0.5%):</span>
                                             <span className="text-white">{platformFee.toFixed(4)} SOL</span>
-                                        </div>
+                                        </div> */}
                                         <div className="flex justify-between border-t border-white/10 pt-2">
                                             <span className="text-slate-400">Total cost:</span>
                                             <span className="text-cyan-400 font-bold">{totalCost.toFixed(4)} SOL</span>
@@ -496,7 +603,8 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                     </div>
 
                                     <button
-                                        type="submit"
+                                        type="button"
+                                        onClick={handleBuy}
                                         className="btn-ripple w-full p-4 bg-gradient-to-r from-cyan-400 to-purple-600 border-none rounded-xl text-slate-900 font-bold text-base cursor-pointer transition-all duration-300 relative overflow-hidden hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-400/40"
                                     >
                                         <span className="relative z-10">Participate in Launch</span>

@@ -294,7 +294,8 @@ export const Create = (): JSX.Element => {
             contractOwnerAddress
           );
         } else {
-          let solLiquidity = Number(formData.slotPrice) * Number(formData.numberOfSlots);
+          // let solLiquidity = Number(formData.slotPrice) * Number(formData.numberOfSlots);
+          let solLiquidity = Number(formData.targetAmount);
           
           // // Debug logging to check values
           // console.log("Debug values for shared launch:");

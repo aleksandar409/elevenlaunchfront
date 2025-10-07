@@ -24,6 +24,7 @@ export const Board = (): JSX.Element => {
   const {socket} = useWebSocket();
   const [launchedTokenList, setLaunchedTokenList] = useState<any[]>([]);
   const [awaitingTokenList, setAwaitingTokenList] = useState<any[]>([]);
+  console.log("eagle awaitingTokenList = ", awaitingTokenList);
   const searchTokenName = useRef<HTMLInputElement | null>(null);
   const [sortSelected, setSortSelected] = useState(sortType[1]);
   const [orderSelected, setOrderSelected] = useState(orderType[0]);

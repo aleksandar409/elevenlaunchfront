@@ -21,7 +21,7 @@ export interface AwaitingToken extends Token {
   liquidityStatus: 'burned' | 'locked_6mo' | 'locked_3mo' | 'none';
   mintAuthority: 'revoked' | 'active';
   freezeAuthority: 'revoked' | 'active';
-  tradingTax: number;
+  tradingFee: number;
   targetAmount: string | number;
   currentRaised: number;
   participants: number;

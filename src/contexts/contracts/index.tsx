@@ -338,7 +338,7 @@ export const contract_createSharedLaunchTx = async (
 
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true, TOKEN_2022_PROGRAM_ID);
     // const tokenPerSlotAmount = new BN(Number(tokenPerSlot.toFixed(decimals)) * (10 ** decimals));
-    const hardcapAmount = new BN(Number(hardcap.toFixed(decimals)) * (10 ** decimals));
+    const hardcapAmount = new BN(Number(hardcap.toFixed(decimals)) * LAMPORTS_PER_SOL);
     const tokenLiqAmount = new BN(Number(tokenLiq.toFixed(decimals)) * (10 ** decimals));
     const tokenShareAmount = new BN(Number(tokenShare.toFixed(decimals)) * (10 ** decimals));
     const endTime = new BN(Math.floor(Date.now() + 86400 * 30 * 1000));
@@ -380,7 +380,7 @@ export const contract_buyTx = async (walletCtx: AnchorWallet | undefined, baseTo
         console.error("Invalid wallet");
         throw new WalletNotConnectedError();
     }
-    // console.log("contract_buyTx ::: ", "walletCtx = ", walletCtx.publicKey.toBase58(), "baseToken = ", baseToken, "solAmount = ", solAmount);
+    console.log("contract_buyTx ::: ", "walletCtx = ", walletCtx.publicKey.toBase58(), "baseToken = ", baseToken, "solAmount = ", solAmount);
 
     const buyer = walletCtx.publicKey;
     const program = getProgram(walletCtx);
