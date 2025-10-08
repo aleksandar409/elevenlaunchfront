@@ -5,7 +5,7 @@ import { AwaitingToken, Participant } from '../../types';
 import { useLocation } from 'react-router-dom';
 import { useAnchorWallet } from '@solana/wallet-adapter-react';
 import { getUserId } from '../../utils';
-import { getToken, trade } from '../../api/token';
+import { getToken, trade, getBuyers } from '../../api/token';
 import { useNavigate } from 'react-router-dom';
 import { useContract } from "../../contexts/ContractContext";
 import Timer from "../../components/Timer";
@@ -91,7 +91,9 @@ export const AwaitingTokenDetail = (): JSX.Element => {
     const [endDate, setEndDate] = useState("");
 
     const [token, setTokenInfo] = useState<TokenInfo | null>(null);
-    // console.log("awaitingtokendetail token ==== ", token)
+    const [buyers, setBuyersInfo] = useState<any[]>([]);
+    console.log("awaitingtokendetail token ==== ", token)
+    console.log("awaitingtokendetail buyers ==== ", buyers)
     const navigate = useNavigate();
 
     const contractContext = useContract();
@@ -113,6 +115,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
         const interval = setInterval(() => {
             if (addr !== undefined && token === null) {
                 getTokenInfo()
+                getBuyersInfo()
                 // getThreadInfo()
                 // getTradeHistoryInfo()
             }
@@ -154,9 +157,15 @@ export const AwaitingTokenDetail = (): JSX.Element => {
             // let leftLivetimeStr = getPassedTime(result.livetime);
             // setLeftLiveTimeStr(leftLivetimeStr);
 
-            console.log("result ==== ", result)
             setTokenInfo(result)
             //   setIsSingleLaunch(result.type === "single")
+        }
+    }
+
+    const getBuyersInfo = async () => {
+        const result = await getBuyers(addr)
+        if (result) {
+            setBuyersInfo(result)
         }
     }
 
@@ -178,16 +187,13 @@ export const AwaitingTokenDetail = (): JSX.Element => {
     //     );
     //   }
 
-    const participants: Participant[] = [
-        { address: '7k9L...x8mN', amount: 1.5, isCreator: true, avatar: '👑' },
-        { address: '9zH2...k7Q3', amount: 0.5, avatar: 'A1' },
-        { address: '4mF8...p2L9', amount: 0.8, avatar: 'B2' },
-        { address: '6xR5...n8K4', amount: 0.3, avatar: 'C3' },
-        { address: '2tY9...m3J7', amount: 0.2, avatar: 'D4' },
-        { address: '8pU6...q5V2', amount: 0.1, avatar: 'E5' },
-        { address: '3nW7...r4B8', amount: 0.4, avatar: 'F6' },
-        { address: '5hT1...s9C6', amount: 0.2, avatar: 'G7' },
-    ];
+    // Use buyers data from API instead of hardcoded participants
+    const participants: Participant[] = buyers.map((buyer, index) => ({
+        address: buyer.walletAddr ? `${buyer.walletAddr.slice(0, 4)}...${buyer.walletAddr.slice(-4)}` : `Buyer${index + 1}`,
+        amount: buyer.totalSolDeposited || 0,
+        isCreator: buyer.isCreator || false,
+        avatar: buyer.avatar || buyer.username?.charAt(0)?.toUpperCase() || String.fromCharCode(65 + index) // A, B, C, etc.
+    }));
 
     const currentRaised = token?.currentRaised / LAMPORTS_PER_SOL;
     const targetAmount = token?.targetAmount;
@@ -217,7 +223,6 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                 toast.error('Contract not initialized yet!');
                 return;
             }
-
 
             let allIxs: any[] = [];
             let createLaunchIx = await getBuyTx(
@@ -259,16 +264,16 @@ export const AwaitingTokenDetail = (): JSX.Element => {
             toast.dismiss(id);
             toast.success(`Successfully participated with ${amount} SOL`);
 
-            // await trade(
-            //     addr, 
-            //     true,
-            //     amount, // To do - cryptoprince
-            //     tokensReceived, // To do - cryptoprince
-            //     txHash!,
-            //     "",
-            //     "",
-            //     ""
-            //   );
+            await trade(
+                addr,
+                true,
+                amount, // To do - cryptoprince
+                tokensReceived, // To do - cryptoprince
+                txHash!,
+                "",
+                "",
+                ""
+            );
             // console.log("eagle updateToken result", result);
             // if (!result) {
             //     toast.dismiss(id);
@@ -410,7 +415,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                         <div className="text-xs text-slate-400 mt-1">Target</div>
                                     </div>
                                     <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
-                                        <span className="text-2xl font-bold text-cyan-400 block">8</span>
+                                        <span className="text-2xl font-bold text-cyan-400 block">{buyers.length}</span>
                                         <div className="text-xs text-slate-400 mt-1">Participants</div>
                                     </div>
                                     <div className="bg-white/5 p-5 rounded-xl text-center border border-white/10 transition-all duration-300 hover:bg-white/8 hover:border-cyan-400">
@@ -514,7 +519,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transform scale-x-0 hover:scale-x-100 transition-transform duration-300" />
 
                                 <h3 className="text-xl text-cyan-400 mb-6 flex items-center gap-2">
-                                    👥 Creator & Participants (9)
+                                    👥 Creator & Participants ({buyers.length})
                                 </h3>
                                 <div className="space-y-2">
                                     {participants.map((participant, index) => (

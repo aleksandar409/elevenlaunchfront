@@ -175,6 +175,11 @@ export async function trade(mintAddr: string, isBuy: boolean, baseAmount: number
   return result.data;
 }
 
+export async function getBuyers(mintAddr: string) {
+  const result = await axiosPublic.get(`/token/get_buyers?mintAddr=${mintAddr}`)
+  return result.data
+}
+
 export async function getTradeHistory(mintAddr: string) {
   const result = await axiosPublic.get(`/token/get_trade_hist?mintAddr=${mintAddr}`)
   return result.data
