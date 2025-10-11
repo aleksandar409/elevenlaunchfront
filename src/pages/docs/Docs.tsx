@@ -3,12 +3,23 @@ import { Card, CardContent } from "../../components/ui/card";
 import { Header } from "../../components/Header";
 // import { Footer } from "../../components/Footer";
 
+interface DocData {
+  title: string;
+  lastUpdated: string;
+  introduction: string[];
+  sections: Array<{
+    title: string;
+    points?: string[];
+  }>;
+  contact: string;
+}
+
 export const Docs = (): JSX.Element => {
   // const location = useLocation();
   // const id = location.pathname.split("docs/")[1];
   const { id } = useParams();
 
-  const privacyPolicyData = {
+  const privacyPolicyData: DocData = {
     title: "Privacy Policy",
     lastUpdated: "Last Updated: 20 April 2025",
     introduction: [
@@ -71,7 +82,7 @@ export const Docs = (): JSX.Element => {
       "Contact Us: For any privacy-related inquiries, please contact: support@launcheleven.com",
   };
 
-  const tosData = {
+  const tosData: DocData = {
     title: "Terms of Service",
     lastUpdated: "Last Updated: 20 April 2025",
     introduction: [
@@ -127,7 +138,7 @@ export const Docs = (): JSX.Element => {
     contact: "Contact Us: Questions about these Terms? Email: support@launcheleven.com",
   };
 
-  const feesData = {
+  const feesData: DocData = {
     title: "Fees Policy",
     lastUpdated: "Last Updated: 20 April 2025",
     introduction: [
@@ -161,7 +172,7 @@ export const Docs = (): JSX.Element => {
     contact: "Questions? Email us at support@launcheleven.com for any clarification on our fees.",
   };
 
-  const riskData = {
+  const riskData: DocData = {
     title: "Risk Disclosure Statement",
     lastUpdated: "Last Updated: 20 April 2025",
     introduction: [
@@ -228,7 +239,7 @@ export const Docs = (): JSX.Element => {
         {/* <div className="absolute bottom-0 left-0 w-[150px] md:w-[450px] h-[150px] md:h-[450px] rounded-[324.87px] rotate-[-6.23deg] blur-[150px] [background:linear-gradient(133deg,rgba(220,0,211,1)_54%,rgba(12,250,245,1)_100%)]" />
         <div className="absolute top-0 right-0 w-[150px] md:w-[450px] h-[150px] md:h-[450px] rounded-[324.87px] rotate-[-6.23deg] blur-[150px] [background:linear-gradient(133deg,rgba(220,0,211,1)_54%,rgba(12,250,245,1)_100%)]" /> */}
 
-        <Header />
+        {/* <Header /> */}
 
         <div className="relative z-10 px-5 md:px-14">
         <Card className="bg-transparent border-none shadow-none">

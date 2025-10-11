@@ -125,10 +125,10 @@ export const AwaitingTokenDetail = (): JSX.Element => {
         }
     }, [slowRefresh, addr, token])
 
-    const currentTime = parseInt((Date.now() / 1000).toString());
-
+    
     useEffect(() => {
         if (token) {
+            const currentTime = parseInt((Date.now() / 1000).toString());
             if (token?.startDate !== "" && token?.endDate !== "") {
                 const startTime = new Date(token.startDate,).getTime() / 1000;
                 const endTime = new Date(token.endDate).getTime() / 1000;
@@ -220,6 +220,25 @@ export const AwaitingTokenDetail = (): JSX.Element => {
 
         if (amount < token.minBuyin || amount > token.maxBuyin) {
             toast.error(`Amount must be between ${token.minBuyin} and ${token.maxBuyin} SOL`);
+            return;
+        }
+
+        if (token.startDate !== "" && token.endDate !== "") {
+            const currentTime = parseInt((Date.now() / 1000).toString());
+            const startTime = new Date(token.startDate,).getTime() / 1000;
+            const endTime = new Date(token.endDate).getTime() / 1000;
+            if (currentTime < startTime) {
+                toast.error('Presale is not started yet!');
+                return;
+            }
+            if (currentTime > endTime) {
+                toast.error('Presale is over!');
+                return;
+            }
+        }
+
+        if (token.currentRaised >= token.targetAmount) {
+            toast.error('Target amount reached!');
             return;
         }
 

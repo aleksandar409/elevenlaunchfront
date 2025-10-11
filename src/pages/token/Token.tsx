@@ -481,7 +481,7 @@ export const TokenPage = (): JSX.Element => {
     <div className="min-h-screen bg-[#100425] flex flex-col justify-center w-full">
       <div className="w-full mx-auto relative min-h-screen px-2">
         {/* Header with Logo and Connect Wallet */}
-        <Header />
+        {/* <Header /> */}
         {/* Background gradient */}
         {/* <div className="fixed w-[650px] h-[650px] top-[476px] right-0 md:right-[50px] rounded-[324.87px] rotate-[-6.23deg] blur-[350px] [background:linear-gradient(133deg,rgba(220,0,211,1)_54%,rgba(12,250,245,1)_100%)] opacity-50 md:opacity-100" /> */}
         <div className="fixed w-[650px] h-[650px] bottom-0 right-0 md:right-[50px] rounded-[324.87px] rotate-[-6.23deg] blur-[150px] [background:linear-gradient(133deg,rgba(220,0,211,1)_54%,rgba(12,250,245,1)_100%)] opacity-50 md:opacity-100" />
