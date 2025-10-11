@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { toast } from "react-toastify"
 import { AwaitingToken, Participant } from '../../types';
@@ -9,6 +9,7 @@ import { getToken, trade, getBuyers } from '../../api/token';
 import { useNavigate } from 'react-router-dom';
 import { useContract } from "../../contexts/ContractContext";
 import Timer from "../../components/Timer";
+import { RefreshContext } from '../../contexts/RefreshContext'
 
 import { connection, addLookupTableInfo } from "../../engine/config";
 import {
@@ -78,7 +79,13 @@ interface TokenInfo {
     currentRaised: number;
 }
 
+const useRefresh = () => {
+    const { fast, slow } = useContext(RefreshContext)
+    return { fastRefresh: fast, slowRefresh: slow }
+}
+
 export const AwaitingTokenDetail = (): JSX.Element => {
+    const { slowRefresh } = useRefresh();
     const location = useLocation();
     const addr = location.pathname.split("/")[2];
     const walletCtx = useAnchorWallet();
@@ -112,16 +119,11 @@ export const AwaitingTokenDetail = (): JSX.Element => {
     } = contractContext;
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            if (addr !== undefined && token === null) {
-                getTokenInfo()
-                getBuyersInfo()
-                // getThreadInfo()
-                // getTradeHistoryInfo()
-            }
-        }, 10000)
-        return () => clearInterval(interval);
-    }, [addr])
+        if (addr !== undefined && token === null) {
+            getTokenInfo()
+            getBuyersInfo()
+        }
+    }, [slowRefresh, addr, token])
 
     const currentTime = parseInt((Date.now() / 1000).toString());
 
@@ -209,6 +211,13 @@ export const AwaitingTokenDetail = (): JSX.Element => {
             return;
         }
 
+        // Check if user is authenticated
+        const userId = getUserId();
+        if (!userId) {
+            toast.error('Please log in to participate in the launch!');
+            return;
+        }
+
         if (amount < token.minBuyin || amount > token.maxBuyin) {
             toast.error(`Amount must be between ${token.minBuyin} and ${token.maxBuyin} SOL`);
             return;
@@ -264,22 +273,36 @@ export const AwaitingTokenDetail = (): JSX.Element => {
             toast.dismiss(id);
             toast.success(`Successfully participated with ${amount} SOL`);
 
-            await trade(
-                addr,
-                true,
-                amount, // To do - cryptoprince
-                tokensReceived, // To do - cryptoprince
-                txHash!,
-                "",
-                "",
-                ""
-            );
-            // console.log("eagle updateToken result", result);
-            // if (!result) {
-            //     toast.dismiss(id);
-            //     toast.error("Failed to update token info!");
-            //     return;
-            // }
+            try {
+                await trade(
+                    addr,
+                    true,
+                    amount, // To do - cryptoprince
+                    tokensReceived, // To do - cryptoprince
+                    txHash!,
+                    "",
+                    "",
+                    ""
+                );
+
+                // Refresh token and buyers data after successful trade
+                await getTokenInfo();
+                await getBuyersInfo();
+
+            } catch (tradeErr: any) {
+                console.error('Trade API error:', tradeErr);
+                if (tradeErr.response?.status === 403) {
+                    toast.error('Authentication failed. Please log in again.');
+                    // Optionally redirect to login page
+                    // navigate('/auth');
+                } else if (tradeErr.response?.status === 401) {
+                    toast.error('Session expired. Please log in again.');
+                    // Optionally redirect to login page
+                    // navigate('/auth');
+                } else {
+                    toast.error('Failed to record trade. Please contact support if this persists.');
+                }
+            }
 
         } catch (err) {
             console.error('handleBuy err:', err);
@@ -433,7 +456,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                 </div>
                                 <div className="flex justify-between text-sm text-slate-400">
                                     <span>{currentRaised} SOL raised of {targetAmount} SOL target</span>
-                                    <span>{targetAmount - currentRaised} SOL remaining</span>
+                                    <span>{(targetAmount - currentRaised).toFixed(2)} SOL remaining</span>
                                 </div>
                             </div>
 

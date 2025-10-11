@@ -173,7 +173,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
       <div className="flex justify-between items-center pt-4 md:pt-5 border-t border-white/10">
         <div className="flex items-center gap-2 md:gap-2.5">
           <span className="text-lg md:text-xl font-bold text-white">
-            {isAwaiting ? `${awaitingToken.currentRaised} SOL` : launchedToken.price}
+            {isAwaiting ? `${awaitingToken.currentRaised / LAMPORTS_PER_SOL} SOL` : launchedToken.price}
           </span>
         </div>
         <button className={`px-4 md:px-6 py-2 md:py-2.5 bg-gradient-to-r from-cyan-400 to-purple-600 border-none rounded-xl text-slate-900 font-bold cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/40 text-sm md:text-base ${

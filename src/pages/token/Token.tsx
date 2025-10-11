@@ -68,7 +68,7 @@ const useRefresh = () => {
 }
 
 export const TokenPage = (): JSX.Element => {
-  const { slowRefresh } = useRefresh();
+  const { fastRefresh } = useRefresh();
   // const { query } = useRouter();
   // const { addr } = query;
   const location = useLocation();
@@ -197,7 +197,7 @@ export const TokenPage = (): JSX.Element => {
         setSolBalance(Number(balance) / LAMPORTS_PER_SOL);
       });
     }
-  }, [slowRefresh, addr, tokenInfo])
+  }, [fastRefresh, addr, tokenInfo])
 
   useEffect(() => {
     if (!socket) return;
