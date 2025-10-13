@@ -539,7 +539,7 @@ export const Create = (): JSX.Element => {
               'Instant launch with your liquidity',
               'Complete control over token distribution',
               'Immediate trading on all DEXs',
-              'Optional sniper protection'
+              // 'Optional sniper protection'
             ].map((feature) => (
               <div key={feature} className="flex items-center gap-2 md:gap-3 text-xs md:text-sm">
                 <span className="text-green-400">✅</span>

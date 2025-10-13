@@ -493,9 +493,9 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                             ['Launch Type', 'Shared Launch'],
                                             ['Total Supply', `${token.totalsupply} ${token.ticker}`],
                                             ['Decimals', `${token.decimals}`],
-                                            ['Tokens For Presale', '400,000,000 (40%)'],
-                                            ['Tokens For Liquidity', '300,000,000 (30%)'],
-                                            ['Creator Allocation', '300,000,000 (30%)']
+                                            ['Tokens For Presale', `${parseInt((token.totalsupply * token.participantsShare / 100).toString())} (${token.participantsShare}%)`],
+                                            ['Tokens For Liquidity', `${parseInt((token.totalsupply * token.tradingPoolPercent / 100).toString())} (${token.tradingPoolPercent}%)`],
+                                            ['Creator Allocation', `${parseInt((token.totalsupply * (100 - token.participantsShare - token.tradingPoolPercent) / 100).toString())} (${100 - token.participantsShare - token.tradingPoolPercent}%)`]
                                         ].map(([label, value]) => (
                                             <div key={label} className="flex justify-between py-3 border-b border-white/10 last:border-b-0">
                                                 <span className="text-slate-400 font-medium">{label}</span>
@@ -515,7 +515,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                     <div className="space-y-3">
                                         {[
                                             { enabled: true, text: 'Anti-Dump Protection (24h Release)' },
-                                            { enabled: true, text: 'Sniper Protection (2% penalty)' },
+                                            // { enabled: true, text: 'Sniper Protection (2% penalty)' },
                                             { enabled: token.revokeMintAuth, text: 'Mint Authority Revoked' },
                                             { enabled: token.revokeFreezeAuth, text: 'Freeze Authority Revoked' },
                                             { enabled: token.revokeUpdateAuth, text: 'Update Authority Revoked' },

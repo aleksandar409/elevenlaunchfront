@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, useContext } from "react";
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useMedia } from "react-use";
 import { useLocation } from "react-router-dom";
 import { useAnchorWallet } from "@solana/wallet-adapter-react";
@@ -69,13 +71,14 @@ const useRefresh = () => {
 
 export const TokenPage = (): JSX.Element => {
   const { fastRefresh } = useRefresh();
+  const navigate = useNavigate();
   // const { query } = useRouter();
   // const { addr } = query;
   const location = useLocation();
   const addr = location.pathname.split("/")[2];
 
   const walletCtx = useAnchorWallet();
-  const {socket} = useWebSocket();
+  const { socket } = useWebSocket();
   const { isPoolComplete: isPoolCompleted, getUserInfo, isPoolCreated, getTradingFee } = useContract() as ContractContextType;
   const [setShow, setSetShow] = useState(false);
 
@@ -121,7 +124,7 @@ export const TokenPage = (): JSX.Element => {
     seedStep: number;
     raydiumpoolid: string;
     complete: boolean;
-    completeDate: Date; 
+    completeDate: Date;
     type: string;
   }
 
@@ -297,7 +300,7 @@ export const TokenPage = (): JSX.Element => {
   const getUserTradeInfo = async () => {
     const userInfo = await getUserInfo(addr);
     if (userInfo) {
-      setUserTradeSol(Number(userInfo.buyQuoteAmount)/LAMPORTS_PER_SOL);
+      setUserTradeSol(Number(userInfo.buyQuoteAmount) / LAMPORTS_PER_SOL);
     }
   }
 
@@ -478,7 +481,15 @@ export const TokenPage = (): JSX.Element => {
   }
 
   return (
-    <div className="min-h-screen bg-[#100425] flex flex-col justify-center w-full">
+    <div className="min-h-screen flex flex-col justify-center w-full">
+      {/* Back Button */}
+      <button
+        onClick={() => navigate('/')}
+        className="w-fit inline-flex items-center gap-2 text-cyan-400 font-medium mb-8 transition-all duration-300 hover:bg-cyan-400/10 px-4 py-2 rounded-lg hover:-translate-x-1"
+      >
+        <ArrowLeft size={16} />
+        Back to Discover
+      </button>
       <div className="w-full mx-auto relative min-h-screen px-2">
         {/* Header with Logo and Connect Wallet */}
         {/* <Header /> */}
@@ -603,7 +614,7 @@ export const TokenPage = (): JSX.Element => {
                 copy
               </button>
             </div>
-            { isPoolComplete || isSingleLaunch ? (
+            {isPoolComplete || isSingleLaunch ? (
               <div className="flex flex-col p-4 border-[#71647d] border-1 bg-[#544464] rounded-xl m-3">
                 <div className='flex gap-2'>
                   <div className='relative w-full'>
@@ -677,60 +688,60 @@ export const TokenPage = (): JSX.Element => {
                   </div>
                 </div>*/}
                 {/* { tokenInfo?.livetime >= 0 ? ( */}
-                  <div className='flex flex-col gap-3 pt-6'>
-                    <div className='flex flex-row-reverse'>
-                      {/* <button type='button' className={clsx('bg-[#262634] rounded-full px-4 py-[10px] text-sm text-white', currentMode === 'buy' ? 'visible' : 'invisible')} onClick={() => {
+                <div className='flex flex-col gap-3 pt-6'>
+                  <div className='flex flex-row-reverse'>
+                    {/* <button type='button' className={clsx('bg-[#262634] rounded-full px-4 py-[10px] text-sm text-white', currentMode === 'buy' ? 'visible' : 'invisible')} onClick={() => {
                       if (currentCoin === 'sol')
                         setCurrentCoin(tokenInfo?.ticker)
                       else
                         setCurrentCoin('sol')
                     }}>switch to {currentCoin === 'sol' ? tokenInfo?.ticker : 'SOL'}</button> */}
-                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setIsSlippageDialogOpen(true)}>Set max slippage</button>
-                    </div>
-                    <div className='relative'>
-                      <input value={amount} onChange={onChangeAmount} type='number' className='border-gray-200 border-2 text-white p-2 w-full bg-transparent rounded placeholder-white' placeholder='0.0' />
-                      {currentMode === 'buy' ? (
-                        <div className='absolute right-8 inset-y-4 flex items-center gap-[10px]'>
-                          <p className='text-sm text-white uppercase'>{currentCoin === 'sol' ? 'SOL' : tokenInfo?.ticker}</p>
-                          <img
-                            className='rounded-full'
-                            src={currentCoin === 'sol' ? '/sol.png' : tokenInfo?.logo}
-                            width={34}
-                            height={34}
-                            alt="sol"
-                          />
-                        </div>
-                      ) : (
-                        <div className='absolute right-8 inset-y-4 flex items-center gap-[10px]'>
-                          <p className='text-sm text-white uppercase'>{tokenInfo?.ticker}</p>
-                          <img
-                            className='rounded-full'
-                            src={tokenInfo?.logo}
-                            width={34}
-                            height={34}
-                            alt="coin"
-                          />
-                        </div>
-                      )}
-                    </div>
+                    <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setIsSlippageDialogOpen(true)}>Set max slippage</button>
+                  </div>
+                  <div className='relative'>
+                    <input value={amount} onChange={onChangeAmount} type='number' className='border-gray-200 border-2 text-white p-2 w-full bg-transparent rounded placeholder-white' placeholder='0.0' />
                     {currentMode === 'buy' ? (
-                      <div className='flex gap-1'>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('1')}>1 SOL</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('5')}>5 SOL</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('10')}>10 SOL</button>
+                      <div className='absolute right-8 inset-y-4 flex items-center gap-[10px]'>
+                        <p className='text-sm text-white uppercase'>{currentCoin === 'sol' ? 'SOL' : tokenInfo?.ticker}</p>
+                        <img
+                          className='rounded-full'
+                          src={currentCoin === 'sol' ? '/sol.png' : tokenInfo?.logo}
+                          width={34}
+                          height={34}
+                          alt="sol"
+                        />
                       </div>
                     ) : (
-                      <div className='flex gap-1'>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 4))}>25%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 2))}>50%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenBalance / 4) * 3))}>75%</button>
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
+                      <div className='absolute right-8 inset-y-4 flex items-center gap-[10px]'>
+                        <p className='text-sm text-white uppercase'>{tokenInfo?.ticker}</p>
+                        <img
+                          className='rounded-full'
+                          src={tokenInfo?.logo}
+                          width={34}
+                          height={34}
+                          alt="coin"
+                        />
                       </div>
                     )}
-                    <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onTrade}>BUY</button>
                   </div>
+                  {currentMode === 'buy' ? (
+                    <div className='flex gap-1'>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('1')}>1 SOL</button>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('5')}>5 SOL</button>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('10')}>10 SOL</button>
+                    </div>
+                  ) : (
+                    <div className='flex gap-1'>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 4))}>25%</button>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 2))}>50%</button>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenBalance / 4) * 3))}>75%</button>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
+                    </div>
+                  )}
+                  <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onTrade}>BUY</button>
+                </div>
                 {/* ) : (
                   <div className='flex flex-col gap-3 pt-6'>
                     <div className="text-white text-sm">Claim {userTradeSol} SOL available</div>
@@ -738,7 +749,7 @@ export const TokenPage = (): JSX.Element => {
                   </div>
                 )} */}
               </div>
-            ) }
+            )}
           </div>
 
           <div className='z-10 flex flex-col w-full'>
@@ -768,7 +779,7 @@ export const TokenPage = (): JSX.Element => {
                 <button type='button' className={clsx('text-base w-[120px] h-[35px] rounded-md text-black', currentTab === 'Thread' ? 'bg-[#32ee80] font-bold' : 'bg-green-300')} onClick={() => setCurrentTab('Thread')}>Comments</button>
                 <button type='button' className={clsx('text-base w-[120px] h-[35px] rounded-md text-black', currentTab === 'Trades' ? 'bg-[#32ee80] font-bold' : 'bg-green-300')} onClick={() => setCurrentTab('Trades')}>Transactions</button>
               </div> */}
-              { setShow && 
+              {setShow &&
                 <>
                   {(currentTab === 'Thread' && isLargeScreen) || (visibleSection === 'buy-sell' && !isLargeScreen) ? (
                     <div className='flex flex-col gap-4'>
@@ -799,7 +810,7 @@ export const TokenPage = (): JSX.Element => {
                                 <span className='font-bold'>{`${tokenInfo?.name} (${tokenInfo?.ticker})`}</span>
                                 <span className='text-[#808080]' style={{ overflowWrap: 'anywhere' }}>{tokenInfo?.desc}</span>
                               </p>
-                              
+
                               <img
                                 src="/favicon-32x32.png"
                                 width={24}
@@ -975,7 +986,7 @@ export const TokenPage = (): JSX.Element => {
                   )}
                 </>
               }
-              
+
             </div>
           </div>
           {(visibleSection === 'information' || isLargeScreen) && (
@@ -995,7 +1006,7 @@ export const TokenPage = (): JSX.Element => {
                       <button type="button" className={clsx('rounded-md text-base text-center py-2 uppercase w-full border', currentMode === 'sell' ? 'bg-red-400 text-black font-bold' : 'bg-transparent text-[#808080]')} onClick={() => setCurrentMode('sell')}>sell</button>
                     </div>
                   </div>
-                
+
                   <div className='hidden sm:flex flex-col gap-3 pt-6'>
                     <div className='flex flex-row-reverse'>
                       {/* <button type='button' className={clsx('bg-[#262634] rounded-full px-4 py-[10px] text-sm text-white', currentMode === 'buy' ? 'visible' : 'invisible')} onClick={() => {
@@ -1065,62 +1076,62 @@ export const TokenPage = (): JSX.Element => {
                       <button type="button" className={clsx('rounded-md text-base text-center py-2 uppercase w-full border', currentMode === 'sell' ? 'bg-red-400 text-black font-bold' : 'bg-transparent text-[#808080]')} onClick={() => setCurrentMode('sell')}>sell</button>
                     </div>
                   </div> */}
-                  
+
                   {/* { tokenInfo?.livetime >= 0 ? ( */}
-                    <div className='hidden sm:flex flex-col gap-3 pt-6'>
-                      <div className='flex flex-row-reverse'>
-                        {/* <button type='button' className={clsx('bg-[#262634] rounded-full px-4 py-[10px] text-sm text-white', currentMode === 'buy' ? 'visible' : 'invisible')} onClick={() => {
+                  <div className='hidden sm:flex flex-col gap-3 pt-6'>
+                    <div className='flex flex-row-reverse'>
+                      {/* <button type='button' className={clsx('bg-[#262634] rounded-full px-4 py-[10px] text-sm text-white', currentMode === 'buy' ? 'visible' : 'invisible')} onClick={() => {
                         if (currentCoin === 'sol')
                           setCurrentCoin(tokenInfo?.ticker)
                         else
                           setCurrentCoin('sol')
                       }}>switch to {currentCoin === 'sol' ? tokenInfo?.ticker : 'SOL'}</button> */}
-                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setIsSlippageDialogOpen(true)}>Set max slippage</button>
-                      </div>
-                      <div className='relative'>
-                        <input value={amount} onChange={onChangeAmount} type='number' className='border-[#71647d] border-1 text-white p-2 w-full bg-[#544464] rounded placeholder-white' placeholder='0.0' />
-                        {currentMode === 'buy' ? (
-                          <div className='absolute right-8 inset-y-4 flex items-center gap-[10px]'>
-                            <p className='text-sm text-white uppercase'>{currentCoin === 'sol' ? 'SOL' : tokenInfo?.ticker}</p>
-                            <img
-                              className='rounded-full'
-                              src={currentCoin === 'sol' ? '/sol.png' : tokenInfo?.logo}
-                              width={34}
-                              height={34}
-                              alt="sol"
-                            />
-                          </div>
-                        ) : (
-                          <div className='absolute right-8 inset-y-4 flex items-center gap-[10px]'>
-                            <p className='text-sm text-white uppercase'>{tokenInfo?.ticker}</p>
-                            <img
-                              className='rounded-full'
-                              src={tokenInfo?.logo}
-                              width={34}
-                              height={34}
-                              alt="coin"
-                            />
-                          </div>
-                        )}
-                      </div>
+                      <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setIsSlippageDialogOpen(true)}>Set max slippage</button>
+                    </div>
+                    <div className='relative'>
+                      <input value={amount} onChange={onChangeAmount} type='number' className='border-[#71647d] border-1 text-white p-2 w-full bg-[#544464] rounded placeholder-white' placeholder='0.0' />
                       {currentMode === 'buy' ? (
-                        <div className='flex gap-1'>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('1')}>1 SOL</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('5')}>5 SOL</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('10')}>10 SOL</button>
+                        <div className='absolute right-8 inset-y-4 flex items-center gap-[10px]'>
+                          <p className='text-sm text-white uppercase'>{currentCoin === 'sol' ? 'SOL' : tokenInfo?.ticker}</p>
+                          <img
+                            className='rounded-full'
+                            src={currentCoin === 'sol' ? '/sol.png' : tokenInfo?.logo}
+                            width={34}
+                            height={34}
+                            alt="sol"
+                          />
                         </div>
                       ) : (
-                        <div className='flex gap-1'>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 4))}>25%</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 2))}>50%</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenBalance / 4) * 3))}>75%</button>
-                          <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
+                        <div className='absolute right-8 inset-y-4 flex items-center gap-[10px]'>
+                          <p className='text-sm text-white uppercase'>{tokenInfo?.ticker}</p>
+                          <img
+                            className='rounded-full'
+                            src={tokenInfo?.logo}
+                            width={34}
+                            height={34}
+                            alt="coin"
+                          />
                         </div>
                       )}
-                      <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onTrade}>BUY</button>
                     </div>
+                    {currentMode === 'buy' ? (
+                      <div className='flex gap-1'>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('1')}>1 SOL</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('5')}>5 SOL</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('10')}>10 SOL</button>
+                      </div>
+                    ) : (
+                      <div className='flex gap-1'>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount('0')}>reset</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 4))}>25%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance / 2))}>50%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String((tokenBalance / 4) * 3))}>75%</button>
+                        <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
+                      </div>
+                    )}
+                    <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onTrade}>BUY</button>
+                  </div>
                   {/* ) : (
                     <div className='hidden sm:flex flex-col gap-3 pt-6'>
                       <div className="text-white text-sm">Claim {userTradeSol} SOL available</div>
@@ -1129,7 +1140,7 @@ export const TokenPage = (): JSX.Element => {
                   )} */}
                 </div>
               )}
-              
+
               <div className='flex justify-center gap-14 py-5 mx-auto border-b-2 border-[#71647d] w-full'>
                 {tokenInfo?.twitter && (
                   <a href={`${tokenInfo?.twitter}`} target='_blank' className='flex justify-center items-center gap-2'>
@@ -1234,7 +1245,7 @@ export const TokenPage = (): JSX.Element => {
                           )}
                         </div>
                       </TooltipProvider> */}
-                      
+
                       <p className="text-sm text-white">Total supply: <span className='text-[#808080]'>{totalSupply}</span></p>
                       {/* <p className='text-sm text-white'>Market cap: <span className='text-[#808080]'>{((tokenInfo?.marketCap || 0) / 1000).toFixed(2)}k</span></p> */}
                       {/* <p className='text-sm text-white'>Market cap: <span className='text-[#808080]'>${tokenInfo?.marketCap.toFixed(2)}</span></p> */}
@@ -1242,7 +1253,7 @@ export const TokenPage = (): JSX.Element => {
                     </div>
                   </div>
                 </div>
-                { tokenInfo?.complete ? (
+                {tokenInfo?.complete ? (
                   <div className='flex flex-col gap-2'>
                     <p className='text-xl text-green-300 font-medium'>Raydium Pool Seeded on</p>
                     <p className='text-xl text-green-300 font-medium'>{format(new Date(tokenInfo.completeDate), "MM/dd/yyyy, HH:mm:ss")}</p>
@@ -1250,18 +1261,18 @@ export const TokenPage = (): JSX.Element => {
                 ) : (
                   <>
                     {/* { tokenInfo?.livetime >= 0 && ( */}
-                      <>
-                        {/* <div className='flex flex-col gap-2'>
+                    <>
+                      {/* <div className='flex flex-col gap-2'>
                           <p className='text-sm text-white font-medium'>bonding curve progress: {tokenInfo?.bondingCurveProgress.toFixed(1)}%</p>
                           <ProgressBar value={tokenInfo?.bondingCurveProgress} className="h-2" />
                         </div> */}
-                        {/* <p className='text-xs font-medium text-[#808080]'>
+                      {/* <p className='text-xs font-medium text-[#808080]'>
                           when the market cap reaches ${tokenInfo?.hardcap?.toFixed(0)} all the liquidity from the bonding curve will be deposited into Raydium and burned. progression increases as the price goes up.
                           <br />
                           <br />
                           there are {(isPoolComplete || isSingleLaunch) ? 0 : (tokenInfo?.tokensAvailableForSale !== null ? tokenInfo?.tokensAvailableForSale.toFixed(0) : '751,404,142')} tokens still available for sale in the bonding curve and there is {(isPoolComplete || isSingleLaunch) ? 0 : (tokenInfo?.realQuoteReserve !== null ? tokenInfo?.realQuoteReserve.toFixed(4) : '1,213')} SOL in the bonding curve.
                         </p> */}
-                        {/* <div className='flex flex-col gap-2'>
+                      {/* <div className='flex flex-col gap-2'>
                           {tokenInfo?.crownDate ? (
                             <>
                               <p className='text-base text-[#ffff00] font-medium'>Crowned Moon Ruler on</p>
@@ -1277,8 +1288,8 @@ export const TokenPage = (): JSX.Element => {
                             </>
                           )}
                         </div> */}
-                        {/* <div className='text-base font-bold text-white border-b border-dotted border-[#71647d] w-fit'>Crowned king of the hill on 17:19:57 15/05/2024</div> */}
-                        {/* <div className='flex flex-col gap-3'>
+                      {/* <div className='text-base font-bold text-white border-b border-dotted border-[#71647d] w-fit'>Crowned king of the hill on 17:19:57 15/05/2024</div> */}
+                      {/* <div className='flex flex-col gap-3'>
                           <p className='text-base font-semibold text-white'>Holder distribution</p>
                           <div className='flex flex-col gap-2 text-sm text-white/[.80]'>
                             {tokenInfo?.tokenHolderDistribution.map((item, index) => {
@@ -1291,7 +1302,7 @@ export const TokenPage = (): JSX.Element => {
                             })}
                           </div>
                         </div> */}
-                      </>
+                    </>
                     {/* )} */}
                   </>
                 )}
@@ -1381,7 +1392,7 @@ function PostDialog({
     <Transition appear show={isPostDialogOpen}>
       <Dialog as="div" className='relative z-30 focus:outline-none' onClose={() => setIsPostDialogOpen(false)}>
         <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{backgroundColor: 'rgba(38, 38, 52, 0.8)'}}>
+          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{ backgroundColor: 'rgba(38, 38, 52, 0.8)' }}>
             <TransitionChild
               enter="ease-out duration-300"
               enterFrom="opacity-0 transform-[scale(95%)]"
@@ -1398,7 +1409,7 @@ function PostDialog({
                       value={comment}
                       className="w-full h-[160px] rounded-md px-6 py-4 border border-[#7F678D] text-white text-base resize-none"
                       placeholder='Comment'
-                      style={{backgroundColor: 'rgba(134, 139, 147, 0.35)'}}
+                      style={{ backgroundColor: 'rgba(134, 139, 147, 0.35)' }}
                       onChange={commentInputChange}
                     />
                   </div>
@@ -1418,7 +1429,7 @@ function PostDialog({
                           }
                         }} />
                       </label>
-                      <input type="text" className="w-full h-[69px] rounded-md px-6 border border-[#7F678D] text-white text-base" style={{backgroundColor: 'rgba(134, 139, 147, 0.35)'}} placeholder='Choose Image' value={imageName} disabled />
+                      <input type="text" className="w-full h-[69px] rounded-md px-6 border border-[#7F678D] text-white text-base" style={{ backgroundColor: 'rgba(134, 139, 147, 0.35)' }} placeholder='Choose Image' value={imageName} disabled />
                     </div>
                   </div>
                   <div className='flex flex-col gap-3 items-center'>
@@ -1440,13 +1451,13 @@ function PostDialog({
   )
 }
 
-function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticker, amount, isBuy, created, tradingFee, tokenResult, calculateOutputAmount, couponResult, setCouponResult, userInfo, isSingleLaunch }: { 
-  isTradeDialogOpen: boolean; 
-  setIsTradeDialogOpen: (value: boolean) => void; 
-  tokenMint: string; 
-  ticker: string; 
-  amount: string; 
-  isBuy: boolean; 
+function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticker, amount, isBuy, created, tradingFee, tokenResult, calculateOutputAmount, couponResult, setCouponResult, userInfo, isSingleLaunch }: {
+  isTradeDialogOpen: boolean;
+  setIsTradeDialogOpen: (value: boolean) => void;
+  tokenMint: string;
+  ticker: string;
+  amount: string;
+  isBuy: boolean;
   created: any;
   tradingFee: number;
   tokenResult: any;
@@ -1587,7 +1598,7 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
         tx = new Transaction().add(await getBuyTx(tokenMint, Number(amount)));
       else
         tx = new Transaction().add(await getSellTx(tokenMint, Number(amount)));
-      
+
       const txHash = await send(connection, walletCtx, tx);
       toast.dismiss(id);
       if (txHash === "") {
@@ -1639,7 +1650,7 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
     <Transition appear show={isTradeDialogOpen}>
       <Dialog as="div" className='relative z-30 focus:outline-none' onClose={() => setIsTradeDialogOpen(false)}>
         <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{backgroundColor: 'rgba(38, 38, 52, 0.8)'}}>
+          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{ backgroundColor: 'rgba(38, 38, 52, 0.8)' }}>
             <TransitionChild
               enter="ease-out duration-300"
               enterFrom="opacity-0 transform-[scale(95%)]"
@@ -1658,7 +1669,7 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
                         value={comment}
                         className="w-full h-[120px] rounded-md px-4 py-4 border border-[#7F678D] text-white text-base resize-none"
                         placeholder='Comment'
-                        style={{backgroundColor: 'rgba(134, 139, 147, 0.35)'}}
+                        style={{ backgroundColor: 'rgba(134, 139, 147, 0.35)' }}
                         onChange={commentInputChange}
                       />
                     </div>
@@ -1669,10 +1680,10 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
                           value={couponcode}
                           className="w-full h-9 px-4 border rounded-md border-[#7F678D] text-white text-base resize-none"
                           placeholder='code'
-                          style={{backgroundColor: 'rgba(134, 139, 147, 0.35)'}}
+                          style={{ backgroundColor: 'rgba(134, 139, 147, 0.35)' }}
                           onChange={couponCodeInputChange}
                         />
-                        <button type="button" className="bg-green-400 rounded-md px-2 w-[100px] text-base text-black font-bold" onClick={() => {checkCouponCode()}}>Check</button>
+                        <button type="button" className="bg-green-400 rounded-md px-2 w-[100px] text-base text-black font-bold" onClick={() => { checkCouponCode() }}>Check</button>
                       </div>
                       {couponResult}
                     </div>
@@ -1706,7 +1717,7 @@ function SlippageDialog({ isSlippageDialogOpen, setIsSlippageDialogOpen, slippag
     <Transition appear show={isSlippageDialogOpen}>
       <Dialog as="div" className='relative z-30 focus:outline-none' onClose={() => setIsSlippageDialogOpen(false)}>
         <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{backgroundColor: 'rgba(38, 38, 52, 0.8)'}}>
+          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{ backgroundColor: 'rgba(38, 38, 52, 0.8)' }}>
             <TransitionChild
               enter="ease-out duration-300"
               enterFrom="opacity-0 transform-[scale(95%)]"
@@ -1724,9 +1735,9 @@ function SlippageDialog({ isSlippageDialogOpen, setIsSlippageDialogOpen, slippag
                         value={slippage}
                         type='number'
                         className="w-full h-[48px] rounded-md px-6 py-2 border border-[#7F678D] text-white text-lg resize-none"
-                        style={{backgroundColor: 'rgba(134, 139, 147, 0.35)'}}
+                        style={{ backgroundColor: 'rgba(134, 139, 147, 0.35)' }}
                         onChange={slippageInputChange}
-                       />
+                      />
                     </div>
                     <p className='text-xl text-white'>This is the maximum amount of slippage you are willing to accept when placing trades</p>
                   </div>
@@ -1744,7 +1755,7 @@ function SlippageDialog({ isSlippageDialogOpen, setIsSlippageDialogOpen, slippag
   )
 }
 
-function ClaimDialog({ isClaimDialogOpen, setIsClaimDialogOpen, tokenMint, ticker, claimable, created}: { 
+function ClaimDialog({ isClaimDialogOpen, setIsClaimDialogOpen, tokenMint, ticker, claimable, created }: {
   isClaimDialogOpen: boolean;
   setIsClaimDialogOpen: (value: boolean) => void;
   tokenMint: string;
@@ -1774,7 +1785,7 @@ function ClaimDialog({ isClaimDialogOpen, setIsClaimDialogOpen, tokenMint, ticke
 
     try {
       const tx = new Transaction().add(await getClaimTx(tokenMint));
-      
+
       // const txHash = import.meta.env.VITE_PUBLIC_IS_MAINNET === "true" ? await jitoSend(connection, tx, walletCtx, parseFloat(Config.JITO_FEE)) : await send(connection, walletCtx, tx);
       const txHash = await send(connection, walletCtx, tx);
       toast.dismiss(id);
@@ -1825,7 +1836,7 @@ function ClaimDialog({ isClaimDialogOpen, setIsClaimDialogOpen, tokenMint, ticke
     <Transition appear show={isClaimDialogOpen}>
       <Dialog as="div" className='relative z-30 focus:outline-none' onClose={() => setIsClaimDialogOpen(false)}>
         <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{backgroundColor: 'rgba(38, 38, 52, 0.8)'}}>
+          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{ backgroundColor: 'rgba(38, 38, 52, 0.8)' }}>
             <TransitionChild
               enter="ease-out duration-300"
               enterFrom="opacity-0 transform-[scale(95%)]"
