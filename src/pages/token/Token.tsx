@@ -130,6 +130,7 @@ export const TokenPage = (): JSX.Element => {
 
   const [tokenInfo, setTokenInfo] = useState<TokenInfo | null>(null);
   const [userTradeSol, setUserTradeSol] = useState<number>(0);
+  const [userClaimable, setUserClaimable] = useState<number>(0);
   const [currentCoin, setCurrentCoin] = useState('sol')
   const [threadData, setThreadData] = useState<any[] | null>(null);
   const [tradeHistory, setTradeHistory] = useState<any[] | null>(null);
@@ -192,11 +193,11 @@ export const TokenPage = (): JSX.Element => {
   useEffect(() => {
     if (addr !== undefined && walletCtx?.publicKey !== null && tokenInfo) {
       getTokenBalance(walletCtx.publicKey, new PublicKey(addr)).then((balance) => {
-        console.log("token balance ::: ", balance)
+        // console.log("token balance ::: ", balance)
         setTokenBalance(Number(balance) / (10 ** TOKEN_DECIMALS));
       });
       getTokenBalance(walletCtx.publicKey, NATIVE_MINT).then((balance) => {
-        console.log("sol balance ::: ", balance)
+        // console.log("sol balance ::: ", balance)
         setSolBalance(Number(balance) / LAMPORTS_PER_SOL);
       });
     }
@@ -230,7 +231,7 @@ export const TokenPage = (): JSX.Element => {
     const fetchUserInfo = async () => {
       if (walletCtx?.publicKey !== null) {
         checkCompleted()
-        // getUserTradeInfo()
+        getUserTradeInfo()
 
         // const userInfo = await getUserInfoApi(walletCtx?.publicKey?.toBase58());
         // console.log("user::::", userInfo);
@@ -245,6 +246,12 @@ export const TokenPage = (): JSX.Element => {
     fetchUserInfo();
 
   }, [walletCtx])
+
+  useEffect(() => {
+    if (walletCtx?.publicKey !== null) {
+      getUserTradeInfo()
+    }
+  }, [isClaimDialogOpen, walletCtx])
 
   useEffect(() => {
     setIsMobile(below600)
@@ -299,8 +306,9 @@ export const TokenPage = (): JSX.Element => {
 
   const getUserTradeInfo = async () => {
     const userInfo = await getUserInfo(addr);
+    console.log("user info ==== ", Number(userInfo.slot))
     if (userInfo) {
-      setUserTradeSol(Number(userInfo.buyQuoteAmount) / LAMPORTS_PER_SOL);
+      setUserClaimable(Number(userInfo.slot));
     }
   }
 
@@ -495,7 +503,7 @@ export const TokenPage = (): JSX.Element => {
         {/* <Header /> */}
         {/* Background gradient */}
         {/* <div className="fixed w-[650px] h-[650px] top-[476px] right-0 md:right-[50px] rounded-[324.87px] rotate-[-6.23deg] blur-[350px] [background:linear-gradient(133deg,rgba(220,0,211,1)_54%,rgba(12,250,245,1)_100%)] opacity-50 md:opacity-100" /> */}
-        <div className="fixed w-[650px] h-[650px] bottom-0 right-0 md:right-[50px] rounded-[324.87px] rotate-[-6.23deg] blur-[150px] [background:linear-gradient(133deg,rgba(220,0,211,1)_54%,rgba(12,250,245,1)_100%)] opacity-50 md:opacity-100" />
+        {/* <div className="fixed w-[650px] h-[650px] bottom-0 right-0 md:right-[50px] rounded-[324.87px] rotate-[-6.23deg] blur-[150px] [background:linear-gradient(133deg,rgba(220,0,211,1)_54%,rgba(12,250,245,1)_100%)] opacity-50 md:opacity-100" /> */}
 
         <div className={`section ${(visibleSection === 'buy-sell' || isLargeScreen) ? 'active' : 'hidden'} flex justify-between py-2 ml-2 items-center`}>
           <div className='flex flex-row w-full gap-4 max-sm:hidden px-0 sm:px-10'>
@@ -670,7 +678,15 @@ export const TokenPage = (): JSX.Element => {
                       <button type='button' className='bg-[#262634] px-3 sm:px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
                     </div>
                   )}
-                  <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>PLACE TRADE</button>
+                  <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>
+                    PLACE TRADE
+                  </button>
+                  {
+                    userClaimable > 0 &&
+                    <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onClaim}>
+                      Claim Tokens
+                    </button>
+                  }
                   <div className='flex gap-2 w-fit mb-2'>
                     <p className='text-green-300 text-xl'>Trade on</p>
                     <a href={`https://raydium.io/swap/?inputMint=${addr}&outputMint=sol`} target='_blank' className='text-xl font-medium underline text-green-500'>Raydium</a>
@@ -1059,7 +1075,15 @@ export const TokenPage = (): JSX.Element => {
                         <button type='button' className='bg-[#262634] px-4 py-1 rounded-md text-sm text-white' onClick={() => setAmount(String(tokenBalance))}>100%</button>
                       </div>
                     )}
-                    <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>PLACE TRADE</button>
+                    <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>
+                      PLACE TRADE
+                    </button>
+                    {
+                      userClaimable > 0 &&
+                      <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onClaim}>
+                        Claim Tokens
+                      </button>
+                    }
                     <div className='flex gap-2 w-fit mb-2'>
                       <p className='text-green-300 text-xl'>Trade on</p>
                       <a href={`https://raydium.io/swap/?inputMint=${addr}&outputMint=sol`} target='_blank' className='text-xl font-medium underline text-green-500'>Raydium</a>
@@ -1334,7 +1358,7 @@ export const TokenPage = (): JSX.Element => {
           <PostDialog isPostDialogOpen={isPostDialogOpen} setIsPostDialogOpen={setIsPostDialogOpen} handleReply={handleReply} mentionReplyId={mentionReplyId} handleMentionReply={handleMentionReply} />
           <TradeDialog isTradeDialogOpen={isTradeDialogOpen} setIsTradeDialogOpen={setIsTradeDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} amount={amount} isBuy={currentMode === 'buy'} created={created} tradingFee={tradingFee} tokenResult={tokenResult} calculateOutputAmount={calculateOutputAmount} couponResult={couponResult} setCouponResult={setCouponResult} userInfo={userInfo} isSingleLaunch={isSingleLaunch} />
           <SlippageDialog isSlippageDialogOpen={isSlippageDialogOpen} setIsSlippageDialogOpen={setIsSlippageDialogOpen} slippage={slippage} setSlippageValue={setSlippageValue} />
-          <ClaimDialog isClaimDialogOpen={isClaimDialogOpen} setIsClaimDialogOpen={setIsClaimDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} claimable={userTradeSol} created={created} />
+          <ClaimDialog isClaimDialogOpen={isClaimDialogOpen} setIsClaimDialogOpen={setIsClaimDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} claimable={userClaimable} created={created} />
         </section>
 
         {/* <div className="pb-20 sm:pb-0">
@@ -1646,6 +1670,13 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
     }
   };
 
+  const onClaimTokens = async () => {
+    if (!walletCtx) {
+      toast.error('No Wallet Connected!');
+      return;
+    }
+  };
+
   return (
     <Transition appear show={isTradeDialogOpen}>
       <Dialog as="div" className='relative z-30 focus:outline-none' onClose={() => setIsTradeDialogOpen(false)}>
@@ -1693,7 +1724,11 @@ function TradeDialog({ isTradeDialogOpen, setIsTradeDialogOpen, tokenMint, ticke
                   </div>
                   <div className='flex flex-col gap-3 items-center'>
                     {tokenResult === null && (
-                      <button type='button' className='bg-green-400 rounded-md w-full h-[50px] text-xl text-black font-bold' onClick={onTrade}>Place Trade</button>
+                      <>
+                        <button type='button' className='bg-green-400 rounded-md w-full h-[50px] text-xl text-black font-bold' onClick={onTrade}>
+                          Place Trade
+                        </button>
+                      </>
                     )}
                     <button type='button' className='rounded-md h-[50px] text-xl text-white hover:font-bold' onClick={() => setIsTradeDialogOpen(false)}>[Cancel]</button>
                   </div>
@@ -1849,7 +1884,7 @@ function ClaimDialog({ isClaimDialogOpen, setIsClaimDialogOpen, tokenMint, ticke
                 <DialogPanel className="flex flex-col gap-10 p-10 w-full max-w-xl rounded-xl bg-[#262634] border-none backdrop-blur-2xl">
                   <div className='flex flex-col gap-6'>
                     <p className='text-xl text-white'>
-                      You will claim {claimable} SOL
+                      You will claim {claimable} {ticker}
                     </p>
                   </div>
                   <div className='flex flex-col gap-3 items-center'>

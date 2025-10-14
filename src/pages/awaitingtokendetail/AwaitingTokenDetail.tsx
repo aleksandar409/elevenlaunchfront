@@ -237,7 +237,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
             }
         }
 
-        if (token.currentRaised >= token.targetAmount) {
+        if (token.currentRaised / LAMPORTS_PER_SOL >= token.targetAmount) {
             toast.error('Target amount reached!');
             return;
         }
@@ -292,36 +292,38 @@ export const AwaitingTokenDetail = (): JSX.Element => {
             toast.dismiss(id);
             toast.success(`Successfully participated with ${amount} SOL`);
 
-            try {
-                await trade(
-                    addr,
-                    true,
-                    amount, // To do - cryptoprince
-                    tokensReceived, // To do - cryptoprince
-                    txHash!,
-                    "",
-                    "",
-                    ""
-                );
+            await getTokenInfo();
+            await getBuyersInfo();
+            // try {
+            //     await trade(
+            //         addr,
+            //         true,
+            //         amount, // To do - cryptoprince
+            //         tokensReceived, // To do - cryptoprince
+            //         txHash!,
+            //         "",
+            //         "",
+            //         ""
+            //     );
 
-                // Refresh token and buyers data after successful trade
-                await getTokenInfo();
-                await getBuyersInfo();
+            //     // Refresh token and buyers data after successful trade
+            //     await getTokenInfo();
+            //     await getBuyersInfo();
 
-            } catch (tradeErr: any) {
-                console.error('Trade API error:', tradeErr);
-                if (tradeErr.response?.status === 403) {
-                    toast.error('Authentication failed. Please log in again.');
-                    // Optionally redirect to login page
-                    // navigate('/auth');
-                } else if (tradeErr.response?.status === 401) {
-                    toast.error('Session expired. Please log in again.');
-                    // Optionally redirect to login page
-                    // navigate('/auth');
-                } else {
-                    toast.error('Failed to record trade. Please contact support if this persists.');
-                }
-            }
+            // } catch (tradeErr: any) {
+            //     console.error('Trade API error:', tradeErr);
+            //     if (tradeErr.response?.status === 403) {
+            //         toast.error('Authentication failed. Please log in again.');
+            //         // Optionally redirect to login page
+            //         // navigate('/auth');
+            //     } else if (tradeErr.response?.status === 401) {
+            //         toast.error('Session expired. Please log in again.');
+            //         // Optionally redirect to login page
+            //         // navigate('/auth');
+            //     } else {
+            //         toast.error('Failed to record trade. Please contact support if this persists.');
+            //     }
+            // }
 
         } catch (err) {
             console.error('handleBuy err:', err);
