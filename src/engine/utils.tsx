@@ -245,11 +245,11 @@ export const send = async (connection: Connection, walletCtx: AnchorWallet, tran
 
     }
 
-    if (transaction instanceof Transaction) {
-        console.log('transaction on send 1:', await connection.simulateTransaction(transaction));
-    } else if (transaction instanceof VersionedTransaction) {
-        console.log('transaction on send 2:', await connection.simulateTransaction(transaction));
-    }
+    // if (transaction instanceof Transaction) {
+    //     console.log('transaction on send 1:', await connection.simulateTransaction(transaction));
+    // } else if (transaction instanceof VersionedTransaction) {
+    //     console.log('transaction on send 2:', await connection.simulateTransaction(transaction));
+    // }
 
     try {
         const txHash = await sendTransaction(connection, walletCtx, transaction);
