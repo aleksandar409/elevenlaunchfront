@@ -40,6 +40,7 @@ export async function updateToken(
   burnLpTokens: boolean,
   tokenHold: number,
   tokenShare: number,
+  feeDestination: string,
   // shared launch
   targetAmount: number,
   tradingPoolPercent: number,
@@ -78,7 +79,7 @@ export async function updateToken(
     burnLpTokens,
     tokenHold,
     tokenShare,
-
+    feeDestination,
     // shared launch
     targetAmount,
     tradingPoolPercent,

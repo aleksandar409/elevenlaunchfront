@@ -4,8 +4,21 @@ import { ArrowLeft } from 'lucide-react';
 import { useMedia } from "react-use";
 import { useLocation } from "react-router-dom";
 import { useAnchorWallet } from "@solana/wallet-adapter-react";
-import { LAMPORTS_PER_SOL, Transaction, PublicKey } from '@solana/web3.js'
-import { NATIVE_MINT, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token'
+import { LAMPORTS_PER_SOL, Transaction, PublicKey, VersionedTransaction, TransactionMessage } from '@solana/web3.js'
+import {
+  NATIVE_MINT,
+  TOKEN_2022_PROGRAM_ID,
+  getMint,
+  getTransferFeeConfig,
+  unpackAccount,
+  getTransferFeeAmount,
+  withdrawWithheldTokensFromAccounts,
+  createWithdrawWithheldTokensFromAccountsInstruction,
+  createAssociatedTokenAccountIdempotent,
+  createAssociatedTokenAccountIdempotentInstruction,
+  getAssociatedTokenAddressSync,
+  ASSOCIATED_TOKEN_PROGRAM_ID
+} from '@solana/spl-token'
 import {
   Token,
   TokenAmount,
@@ -33,7 +46,7 @@ import { Header } from "../../components/Header";
 import { TOKEN_DECIMALS } from "../../engine/consts";
 import { Config } from "../../engine/config";
 import { send, jitoSend, getPassedTime } from "../../engine/utils";
-import { connection } from "../../engine/config";
+import { connection, addLookupTableInfo } from "../../engine/config";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/ui/tooltip";
 import { getUserInfoKey } from "../../contexts/contracts/keys";
 // import { Footer } from "../../components/Footer";
@@ -93,6 +106,7 @@ export const TokenPage = (): JSX.Element => {
   const [isTradeDialogOpen, setIsTradeDialogOpen] = useState(false)
   const [isSlippageDialogOpen, setIsSlippageDialogOpen] = useState(false)
   const [isClaimDialogOpen, setIsClaimDialogOpen] = useState(false)
+  const [isWithdrawFeeDialogOpen, setIsWithdrawFeeDialogOpen] = useState(false)
   const [currentMode, setCurrentMode] = useState('buy')
   const [currentTab, setCurrentTab] = useState('Thread')
   const [amount, setAmount] = useState<string | ''>('');
@@ -121,6 +135,8 @@ export const TokenPage = (): JSX.Element => {
     hardcap: number;
     kingcap: number;
     totalsupply: number;
+    decimals: number;
+    feeDestination: string;
     seedStep: number;
     raydiumpoolid: string;
     complete: boolean;
@@ -160,6 +176,8 @@ export const TokenPage = (): JSX.Element => {
   const [tokenBalance, setTokenBalance] = useState<number>(0);
   const [solBalance, setSolBalance] = useState<number>(0);
 
+  const [withdrawAuth, setWithdrawAuth] = useState<string | null>(null);
+
   const handleButtonClick = (section: string) => {
     setVisibleSection(section);
     setActiveButton(section);
@@ -192,11 +210,11 @@ export const TokenPage = (): JSX.Element => {
 
   useEffect(() => {
     if (addr !== undefined && walletCtx?.publicKey !== null && tokenInfo) {
-      getTokenBalance(walletCtx.publicKey, new PublicKey(addr)).then((balance) => {
+      getTokenBalance(walletCtx?.publicKey, new PublicKey(addr)).then((balance) => {
         // console.log("token balance ::: ", balance)
         setTokenBalance(Number(balance) / (10 ** TOKEN_DECIMALS));
       });
-      getTokenBalance(walletCtx.publicKey, NATIVE_MINT).then((balance) => {
+      getTokenBalance(walletCtx?.publicKey, NATIVE_MINT).then((balance) => {
         // console.log("sol balance ::: ", balance)
         setSolBalance(Number(balance) / LAMPORTS_PER_SOL);
       });
@@ -243,8 +261,19 @@ export const TokenPage = (): JSX.Element => {
         // }
       }
     }
-    fetchUserInfo();
 
+    const fetchMintInfo = async () => {
+      const mintInfo = await getMint(connection, new PublicKey(addr), 'confirmed', TOKEN_2022_PROGRAM_ID);
+      const tfc = getTransferFeeConfig(mintInfo);
+      const auth = tfc?.withdrawWithheldAuthority;
+      console.log("auth = ", auth?.toBase58());
+      console.log("walletCtx = ", walletCtx?.publicKey?.toBase58());
+      console.log("walletCtx === auth = ", walletCtx?.publicKey?.toBase58() === auth?.toBase58());
+      setWithdrawAuth(auth?.toBase58());
+    }
+
+    fetchUserInfo();
+    fetchMintInfo();
   }, [walletCtx])
 
   useEffect(() => {
@@ -450,6 +479,14 @@ export const TokenPage = (): JSX.Element => {
     }
 
     setIsClaimDialogOpen(true);
+  };
+
+  const onWithdrawFee = () => {
+    if (!walletCtx) {
+      toast.error('No Wallet Connected!');
+      return;
+    }
+    setIsWithdrawFeeDialogOpen(true);
   };
 
   const handleReply = async (comment: string, imageFile: File | null) => {
@@ -687,9 +724,12 @@ export const TokenPage = (): JSX.Element => {
                       Claim Tokens
                     </button>
                   }
-                  <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>
+                  {
+                    walletCtx?.publicKey?.toBase58() === withdrawAuth &&
+                    <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onWithdrawFee}>
                       Withdraw Fees
                     </button>
+                  }
                   <div className='flex gap-2 w-fit mb-2'>
                     <p className='text-green-300 text-xl'>Trade on</p>
                     <a href={`https://raydium.io/swap/?inputMint=${addr}&outputMint=sol`} target='_blank' className='text-xl font-medium underline text-green-500'>Raydium</a>
@@ -1087,9 +1127,12 @@ export const TokenPage = (): JSX.Element => {
                         Claim Tokens
                       </button>
                     }
-                    <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>
-                      Withdraw Fees
-                    </button>
+                    {
+                      walletCtx?.publicKey?.toBase58() === withdrawAuth &&
+                      <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={onWithdrawFee}>
+                        Withdraw Fees
+                      </button>
+                    }
                     <div className='flex gap-2 w-fit mb-2'>
                       <p className='text-green-300 text-xl'>Trade on</p>
                       <a href={`https://raydium.io/swap/?inputMint=${addr}&outputMint=sol`} target='_blank' className='text-xl font-medium underline text-green-500'>Raydium</a>
@@ -1365,6 +1408,7 @@ export const TokenPage = (): JSX.Element => {
           <TradeDialog isTradeDialogOpen={isTradeDialogOpen} setIsTradeDialogOpen={setIsTradeDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} amount={amount} isBuy={currentMode === 'buy'} created={created} tradingFee={tradingFee} tokenResult={tokenResult} calculateOutputAmount={calculateOutputAmount} couponResult={couponResult} setCouponResult={setCouponResult} userInfo={userInfo} isSingleLaunch={isSingleLaunch} />
           <SlippageDialog isSlippageDialogOpen={isSlippageDialogOpen} setIsSlippageDialogOpen={setIsSlippageDialogOpen} slippage={slippage} setSlippageValue={setSlippageValue} />
           <ClaimDialog isClaimDialogOpen={isClaimDialogOpen} setIsClaimDialogOpen={setIsClaimDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} claimable={userClaimable} created={created} />
+          <WithdrawFeeDialog isWithdrawFeeDialogOpen={isWithdrawFeeDialogOpen} setIsWithdrawFeeDialogOpen={setIsWithdrawFeeDialogOpen} tokenMint={addr} ticker={tokenInfo?.ticker || ''} decimals={tokenInfo?.decimals || 6} feeDestination={tokenInfo?.feeDestination} />
         </section>
 
         {/* <div className="pb-20 sm:pb-0">
@@ -1896,6 +1940,192 @@ function ClaimDialog({ isClaimDialogOpen, setIsClaimDialogOpen, tokenMint, ticke
                   <div className='flex flex-col gap-3 items-center'>
                     <button type='button' className='bg-green-400 rounded-md w-full h-[50px] text-xl text-black font-bold' onClick={onClaim}>CLAIM</button>
                     <button type='button' className='rounded-md h-[50px] text-xl text-white hover:font-bold' onClick={() => setIsClaimDialogOpen(false)}>[Cancel]</button>
+                  </div>
+                </DialogPanel>
+              </div>
+            </TransitionChild>
+          </div>
+        </div>
+      </Dialog>
+    </Transition>
+  )
+}
+
+function WithdrawFeeDialog({ isWithdrawFeeDialogOpen, setIsWithdrawFeeDialogOpen, tokenMint, ticker, decimals, feeDestination }: {
+  isWithdrawFeeDialogOpen: boolean;
+  setIsWithdrawFeeDialogOpen: (value: boolean) => void;
+  tokenMint: string;
+  ticker: string;
+  decimals: number;
+  feeDestination: string;
+}) {
+  console.log("feeDestination = ", feeDestination);
+  const walletCtx = useAnchorWallet();
+
+  const [totalFeeAmount, setTotalFeeAmount] = useState<number>(0);
+  const [accountsToWithdrawFrom, setAccountsToWithdrawFrom] = useState<PublicKey[]>([]);
+
+  useEffect(() => {
+    console.log("isWithdrawFeeDialogOpen = ", isWithdrawFeeDialogOpen);
+    console.log("tokenMint = ", new PublicKey(tokenMint));
+    const fetchWithdrawFeeInfo = async () => {
+      console.log("fetchWithdrawFeeInfo");
+      const allAccounts = await connection.getProgramAccounts(TOKEN_2022_PROGRAM_ID, {
+        commitment: 'confirmed',
+        filters: [
+          {
+            memcmp: {
+              offset: 0,
+              bytes: new PublicKey(tokenMint).toString(),
+            },
+          },
+        ],
+      });
+      console.log("allAccounts = ", allAccounts);
+
+      const accountsToWithdrawFrom: PublicKey[] = [];
+      let totalFeeAmount = 0;
+      for (const accountInfo of allAccounts) {
+        const account = unpackAccount(accountInfo.pubkey, accountInfo.account, TOKEN_2022_PROGRAM_ID);
+        const transferFeeAmount = getTransferFeeAmount(account);
+        totalFeeAmount += Number(transferFeeAmount?.withheldAmount);
+        if (transferFeeAmount !== null && transferFeeAmount.withheldAmount > BigInt(0)) {
+          console.log("accountInfo.pubkey = ", accountInfo.pubkey.toBase58());
+          accountsToWithdrawFrom.push(accountInfo.pubkey);
+        }
+      }
+      console.log("accountsToWithdrawFrom = ", accountsToWithdrawFrom);
+      console.log("totalFeeAmount = ", totalFeeAmount);
+      setTotalFeeAmount(Number(totalFeeAmount) / (10 ** decimals));
+      setAccountsToWithdrawFrom(accountsToWithdrawFrom);
+    }
+
+    if (isWithdrawFeeDialogOpen) {
+      fetchWithdrawFeeInfo();
+    }
+  }, [isWithdrawFeeDialogOpen]);
+
+  const onWithdrawFee = async () => {
+    if (!walletCtx) {
+      toast.error('No Wallet Connected!');
+      return;
+    }
+
+    if (totalFeeAmount === 0) {
+      toast.error('No fee to withdraw!');
+      return;
+    }
+
+    if (accountsToWithdrawFrom.length === 0) {
+      toast.error('No accounts to withdraw from!');
+      return;
+    }
+
+    const id = toast.loading(`Withdrawing ${ticker}...`);
+
+    try {
+      let allIxs: any[] = [];
+      const associatedToken = getAssociatedTokenAddressSync(
+        new PublicKey(tokenMint), 
+        feeDestination === 'creator' ? walletCtx.publicKey : new PublicKey('11111111111111111111111111111111'), 
+        true, 
+        TOKEN_2022_PROGRAM_ID
+      );
+
+      console.log("associatedToken = ", associatedToken.toBase58());
+
+      const ixs0 = [
+        createAssociatedTokenAccountIdempotentInstruction(
+          walletCtx.publicKey,
+          associatedToken,
+          feeDestination === 'creator' ? walletCtx.publicKey : new PublicKey('11111111111111111111111111111111'),
+          new PublicKey(tokenMint),
+          TOKEN_2022_PROGRAM_ID
+        )
+      ]
+      allIxs = [...allIxs, ...ixs0];
+
+      const ixs = [
+        createWithdrawWithheldTokensFromAccountsInstruction(
+          new PublicKey(tokenMint),
+          associatedToken,
+          walletCtx.publicKey,
+          [],
+          accountsToWithdrawFrom
+        )
+      ]
+      allIxs = [...allIxs, ...ixs];
+
+      const newIxs = allIxs;
+      newIxs.forEach((ix, index) => {
+        if (ix && ix.keys) {
+          ix.keys.forEach((key: any, keyIndex: number) => {
+            if (key && key.pubkey && typeof key.pubkey.toBase58 === 'function') {
+              // Valid PublicKey
+            } else {
+              console.error(`Invalid PublicKey at instruction ${index}, key ${keyIndex}:`, key);
+            }
+          });
+        }
+      });
+
+      const blockhash = (await connection.getLatestBlockhash("finalized")).blockhash;
+      const message = new TransactionMessage({
+        payerKey: walletCtx.publicKey!,
+        instructions: newIxs,
+        recentBlockhash: blockhash,
+      }).compileToV0Message(Object.values({ ...(addLookupTableInfo ?? {}) }));
+      const transaction = new VersionedTransaction(message);
+      // transaction.sign([mintKeypair]);
+
+      const txHash = await send(connection, walletCtx, transaction);
+      toast.dismiss(id);
+      if (txHash === "") {
+        toast.error('Withdraw failed!');
+        return;
+      }
+
+      // console.log('tokenAmount:', tokenAmount);
+      toast.success('Withdraw complete!');
+
+      setIsWithdrawFeeDialogOpen(false);
+    } catch (err) {
+      console.error(err);
+      toast.dismiss(id);
+      if (err instanceof Error) {
+        toast.error(err.message);
+      } else {
+        toast.error('An unknown error occurred.');
+      }
+    }
+  };
+
+  return (
+    <Transition appear show={isWithdrawFeeDialogOpen}>
+      <Dialog as="div" className='relative z-30 focus:outline-none' onClose={() => setIsWithdrawFeeDialogOpen(false)}>
+        <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center p-4 backdrop-blur-sm" style={{ backgroundColor: 'rgba(38, 38, 52, 0.8)' }}>
+            <TransitionChild
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 transform-[scale(95%)]"
+              enterTo="opacity-100 transform-[scale(100%)]"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 transform-[scale(100%)]"
+              leaveTo="opacity-0 transform-[scale(95%)]"
+            >
+              <div className="p-[1px] relative w-full max-w-xl bg-gradient-to-b from-[#DC00D3] to-[#0CFAF5] rounded-xl">
+                <DialogPanel className="flex flex-col gap-10 p-10 w-full max-w-xl rounded-xl bg-[#262634] border-none backdrop-blur-2xl">
+                  <div className='flex flex-col gap-6'>
+                    <p className='text-xl text-white'>
+                      You will withdraw {totalFeeAmount} {ticker}
+                    </p>
+                    <p className='text-xl text-white'>
+                      {feeDestination === 'creator' ? 'This fee will be sent to the creator wallet' : 'This fee will be burned'}
+                    </p>
+                  </div>
+                  <div className='flex flex-col gap-3 items-center'>
+                    <button type='button' className='bg-green-400 rounded-md w-full h-[50px] text-xl text-black font-bold' onClick={onWithdrawFee}>WITHDRAW FEE</button>
+                    <button type='button' className='rounded-md h-[50px] text-xl text-white hover:font-bold' onClick={() => setIsWithdrawFeeDialogOpen(false)}>[Cancel]</button>
                   </div>
                 </DialogPanel>
               </div>

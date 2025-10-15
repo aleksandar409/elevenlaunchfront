@@ -96,7 +96,7 @@ export const Create = (): JSX.Element => {
     refundDestination: '',
     refundLaunchFees: true,
     afterSniperFee: '0.0',
-    feeDestination: '',
+    feeDestination: 'creator',
     enableSniperProtection: true,
     releaseInterval: '0.0',
     releasePercentage: '0.0',
@@ -380,6 +380,7 @@ export const Create = (): JSX.Element => {
           formData.burnLpTokens,
           Number(formData.tokenHold),
           selectedLaunchType === "single" ? 0 : Number(formData.tokenShare),
+          formData.feeDestination as string,
           // shared launch
           Number(formData.targetAmount),
           Number(formData.tradingPoolPercent),
@@ -1288,7 +1289,7 @@ export const Create = (): JSX.Element => {
                   options={[
                     { value: "creator", label: "Creator Wallet" },
                     { value: "burn", label: "Burn Address (Remove from circulation)" },
-                    { value: "liquidity", label: "Liquidity Pool (Price stability)" }
+                    // { value: "liquidity", label: "Liquidity Pool (Price stability)" }
                   ]}
                 />
               </div>
