@@ -687,6 +687,9 @@ export const TokenPage = (): JSX.Element => {
                       Claim Tokens
                     </button>
                   }
+                  <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>
+                      Withdraw Fees
+                    </button>
                   <div className='flex gap-2 w-fit mb-2'>
                     <p className='text-green-300 text-xl'>Trade on</p>
                     <a href={`https://raydium.io/swap/?inputMint=${addr}&outputMint=sol`} target='_blank' className='text-xl font-medium underline text-green-500'>Raydium</a>
@@ -1084,6 +1087,9 @@ export const TokenPage = (): JSX.Element => {
                         Claim Tokens
                       </button>
                     }
+                    <button type='button' className="bg-green-400 rounded-md py-2 text-black text-base font-bold mt-2" onClick={() => onTradeRaydium(tokenInfo?.ticker, amount, currentMode, slippage)}>
+                      Withdraw Fees
+                    </button>
                     <div className='flex gap-2 w-fit mb-2'>
                       <p className='text-green-300 text-xl'>Trade on</p>
                       <a href={`https://raydium.io/swap/?inputMint=${addr}&outputMint=sol`} target='_blank' className='text-xl font-medium underline text-green-500'>Raydium</a>

@@ -132,24 +132,24 @@ export const Create = (): JSX.Element => {
   };
 
   // Calculate Token Share percentage automatically based on Tokens Per Slot and Number of Slots
-  useEffect(() => {
-    if (selectedLaunchType === 'shared' && formData.tokenPerSlot && formData.numberOfSlots && formData.totalSupply) {
-      const tokensPerSlot = Number(formData.tokenPerSlot);
-      const numberOfSlots = Number(formData.numberOfSlots);
-      const totalSupply = Number(formData.totalSupply);
+  // useEffect(() => {
+  //   if (selectedLaunchType === 'shared' && formData.tokenPerSlot && formData.numberOfSlots && formData.totalSupply) {
+  //     const tokensPerSlot = Number(formData.tokenPerSlot);
+  //     const numberOfSlots = Number(formData.numberOfSlots);
+  //     const totalSupply = Number(formData.totalSupply);
       
-      if (tokensPerSlot > 0 && numberOfSlots > 0 && totalSupply > 0) {
-        const totalTokensForSlots = tokensPerSlot * numberOfSlots;
-        const tokenSharePercentage = (totalTokensForSlots / totalSupply) * 100;
+  //     if (tokensPerSlot > 0 && numberOfSlots > 0 && totalSupply > 0) {
+  //       const totalTokensForSlots = tokensPerSlot * numberOfSlots;
+  //       const tokenSharePercentage = (totalTokensForSlots / totalSupply) * 100;
         
-        // Update the tokenShare value automatically
-        setFormData(prev => ({
-          ...prev,
-          tokenShare: tokenSharePercentage.toFixed(2)
-        }));
-      }
-    }
-  }, [formData.tokenPerSlot, formData.numberOfSlots, formData.totalSupply, selectedLaunchType]);
+  //       // Update the tokenShare value automatically
+  //       setFormData(prev => ({
+  //         ...prev,
+  //         tokenShare: tokenSharePercentage.toFixed(2)
+  //       }));
+  //     }
+  //   }
+  // }, [formData.tokenPerSlot, formData.numberOfSlots, formData.totalSupply, selectedLaunchType]);
 
   useEffect(() => {
     console.log("eagle formData.participantsShare = ", formData.participantsShare)
@@ -259,19 +259,13 @@ export const Create = (): JSX.Element => {
         let tokenHold = Number(formData.tokenHold) * Number(formData.totalSupply) / 100;
         
         // For shared launches, calculate tokenShare directly from the values
-        let tokenShare;
-        if (selectedLaunchType === "shared") {
-          // Calculate tokenShare directly: tokens per slot * number of slots
-          tokenShare = Number(formData.tokenPerSlot) * Number(formData.numberOfSlots);
-        } else {
-          // For single launches, use the percentage-based calculation
-          tokenShare = Number(formData.tokenShare) * Number(formData.totalSupply) / 100;
-        }
         let tokenLiquidity;
+        let tokenShare;
         if (selectedLaunchType === "single") {
           tokenLiquidity = Number(formData.totalSupply) * Number(formData.liquidityPercentage) / 100;
         } else {
-          tokenLiquidity = Number(formData.totalSupply) - tokenHold - tokenShare;
+          tokenLiquidity = Number(formData.totalSupply) * Number(formData.tradingPoolPercent) / 100;
+          tokenShare = Number(formData.participantsShare) * Number(formData.totalSupply) / 100;
         }
         let createLaunchIx;
 
@@ -297,16 +291,16 @@ export const Create = (): JSX.Element => {
           // let solLiquidity = Number(formData.slotPrice) * Number(formData.numberOfSlots);
           let solLiquidity = Number(formData.targetAmount);
           
-          // // Debug logging to check values
-          // console.log("Debug values for shared launch:");
-          // console.log("slotPrice:", formData.slotPrice);
-          // console.log("numberOfSlots:", formData.numberOfSlots);
-          // console.log("tokenPerSlot:", formData.tokenPerSlot);
-          // console.log("tokenShare (percentage):", formData.tokenShare);
-          // console.log("tokenShare (absolute tokens):", tokenShare);
-          // console.log("solLiquidity:", solLiquidity);
-          // console.log("tokenLiquidity:", tokenLiquidity);
-          // console.log("totalSupply:", formData.totalSupply);
+          // Debug logging to check values
+          console.log("Debug values for shared launch:");
+          console.log("slotPrice:", formData.slotPrice);
+          console.log("numberOfSlots:", formData.numberOfSlots);
+          console.log("tokenPerSlot:", formData.tokenPerSlot);
+          console.log("tokenShare (percentage):", formData.tokenShare);
+          console.log("tokenShare (absolute tokens):", tokenShare);
+          console.log("solLiquidity:", solLiquidity);
+          console.log("tokenLiquidity:", tokenLiquidity);
+          console.log("totalSupply:", formData.totalSupply);
           
           createLaunchIx = await getCreateSharedLaunchTx (
             mintKeypair.publicKey.toBase58(),
@@ -915,7 +909,7 @@ export const Create = (): JSX.Element => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-white font-semibold mb-2">
                       Min Buy-in (SOL) <span className="text-red-400">*</span>
@@ -948,7 +942,7 @@ export const Create = (): JSX.Element => {
                       required
                     />
                   </div>
-                  <div>
+                  {/* <div>
                     <label className="block text-white font-semibold mb-2">Creator (your) Buy-in (SOL)</label>
                     <input
                       type="number"
@@ -960,7 +954,7 @@ export const Create = (): JSX.Element => {
                       placeholder="0.0"
                       className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                     />
-                  </div>
+                  </div> */}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
