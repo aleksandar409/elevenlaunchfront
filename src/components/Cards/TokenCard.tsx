@@ -148,7 +148,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
             </>
           ) : (
             <>
-              <div>
+              {/* <div>
                 <div className="text-xs text-slate-400 mb-1">Market Cap</div>
                 <div className="text-sm md:text-base text-white font-semibold">{launchedToken.marketCap}</div>
               </div>
@@ -159,7 +159,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
               <div>
                 <div className="text-xs text-slate-400 mb-1">Holders</div>
                 <div className="text-sm md:text-base text-white font-semibold">{launchedToken.holders}</div>
-              </div>
+              </div> */}
               <div>
                 <div className="text-xs text-slate-400 mb-1">&nbsp;</div>
                 <div className="text-sm md:text-base text-white font-semibold">&nbsp;</div>

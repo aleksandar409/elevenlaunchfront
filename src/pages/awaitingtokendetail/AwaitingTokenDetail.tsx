@@ -427,7 +427,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                     <div className="space-y-3">
                                         <div className="flex justify-between">
                                             <span className="text-slate-400">Launch Type:</span>
-                                            <span className="text-purple-400 font-bold">{token.launchMode === "auto" ? "Automatic when target reached" : "Manual"}</span>
+                                            <span className="text-purple-400 font-bold">{token.launchMode === "target" ? "Automatic when target reached" : "Time reached"}</span>
                                         </div>
                                         <div className="flex justify-between">
                                             <span className="text-slate-400">Launch Start Date:</span>

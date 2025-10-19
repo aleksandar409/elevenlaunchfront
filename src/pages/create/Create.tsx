@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { useAnchorWallet } from "@solana/wallet-adapter-react";
 import { toast } from "react-toastify"
 import { useLocation } from "react-router-dom";
-import { VersionedTransaction, 
-    TransactionMessage,
-    LAMPORTS_PER_SOL, 
+import {
+  VersionedTransaction,
+  TransactionMessage,
+  LAMPORTS_PER_SOL,
 } from '@solana/web3.js'
 import { useNavigate } from "react-router-dom";
 import { useContract } from "../../contexts/ContractContext";
@@ -36,8 +37,8 @@ export const Create = (): JSX.Element => {
   }
 
   const {
-    isContractInitialized, 
-    getCreatePoolTx, 
+    isContractInitialized,
+    getCreatePoolTx,
     getBuyTx,
     getCreateSingleLaunchTx,
     initializeContract,
@@ -81,7 +82,7 @@ export const Create = (): JSX.Element => {
     tokenPerSlot: '100000',
     lpLockDuration: '30',
     liquidityPercentage: '50',
-    launchMode: 'auto',
+    launchMode: 'target',
     creatorBuyinShared: '1',
     maxBuyin: '1',
     minBuyin: '0.01',
@@ -137,11 +138,11 @@ export const Create = (): JSX.Element => {
   //     const tokensPerSlot = Number(formData.tokenPerSlot);
   //     const numberOfSlots = Number(formData.numberOfSlots);
   //     const totalSupply = Number(formData.totalSupply);
-      
+
   //     if (tokensPerSlot > 0 && numberOfSlots > 0 && totalSupply > 0) {
   //       const totalTokensForSlots = tokensPerSlot * numberOfSlots;
   //       const tokenSharePercentage = (totalTokensForSlots / totalSupply) * 100;
-        
+
   //       // Update the tokenShare value automatically
   //       setFormData(prev => ({
   //         ...prev,
@@ -232,7 +233,7 @@ export const Create = (): JSX.Element => {
       toast.error('No description!')
       return
     }
-  
+
     let id;
     if (selectedLaunchType === "single") {
       id = toast.loading(`Creating single launch token...`);
@@ -251,164 +252,164 @@ export const Create = (): JSX.Element => {
       let allIxs: any[] = [];
 
       // if (selectedLaunchType === "single") {
-        const { mintKeypair, imageUrl, createIxs } = await createToken(walletCtx, formData);
-        allIxs = [...allIxs, ...createIxs];
+      const { mintKeypair, imageUrl, createIxs } = await createToken(walletCtx, formData);
+      allIxs = [...allIxs, ...createIxs];
 
-        // const createPoolIx = await getCreatePoolTx(mintKeypair.publicKey.toBase58(), Number(formData.totalSupply), NATIVE_MINT, 0.0015, 86400, 0, 0, 0, 0, false);
-        // allIxs.push(createPoolIx);
-        let tokenHold = Number(formData.tokenHold) * Number(formData.totalSupply) / 100;
-        
-        // For shared launches, calculate tokenShare directly from the values
-        let tokenLiquidity;
-        let tokenShare;
-        if (selectedLaunchType === "single") {
-          tokenLiquidity = Number(formData.totalSupply) * Number(formData.liquidityPercentage) / 100;
-        } else {
-          tokenLiquidity = Number(formData.totalSupply) * Number(formData.tradingPoolPercent) / 100;
-          tokenShare = Number(formData.participantsShare) * Number(formData.totalSupply) / 100;
-        }
-        let createLaunchIx;
+      // const createPoolIx = await getCreatePoolTx(mintKeypair.publicKey.toBase58(), Number(formData.totalSupply), NATIVE_MINT, 0.0015, 86400, 0, 0, 0, 0, false);
+      // allIxs.push(createPoolIx);
+      let tokenHold = Number(formData.tokenHold) * Number(formData.totalSupply) / 100;
 
-        if (selectedLaunchType === "single") {
-          // Debug logging to check values
-          console.log("Debug values for single launch:");
-          console.log("solLiquidity:", Number(formData.initialLiquidity));
-          console.log("tokenLiquidity:", tokenLiquidity);
-          console.log("mintKeypair:", mintKeypair.publicKey.toBase58());
-          console.log("NATIVE_MINT:", NATIVE_MINT);
-          console.log("formData.decimals:", Number(formData.decimals));
-          console.log("contractOwnerAddress:", contractOwnerAddress);
+      // For shared launches, calculate tokenShare directly from the values
+      let tokenLiquidity;
+      let tokenShare;
+      if (selectedLaunchType === "single") {
+        tokenLiquidity = Number(formData.totalSupply) * Number(formData.liquidityPercentage) / 100;
+      } else {
+        tokenLiquidity = Number(formData.totalSupply) * Number(formData.tradingPoolPercent) / 100;
+        tokenShare = Number(formData.participantsShare) * Number(formData.totalSupply) / 100;
+      }
+      let createLaunchIx;
 
-          createLaunchIx = await getCreateSingleLaunchTx (
-            Number(formData.initialLiquidity),
-            tokenLiquidity,
-            mintKeypair.publicKey.toBase58(),
-            NATIVE_MINT,
-            Number(formData.decimals),
-            contractOwnerAddress
-          );
-        } else {
-          // let solLiquidity = Number(formData.slotPrice) * Number(formData.numberOfSlots);
-          let solLiquidity = Number(formData.targetAmount);
-          
-          // Debug logging to check values
-          console.log("Debug values for shared launch:");
-          console.log("slotPrice:", formData.slotPrice);
-          console.log("numberOfSlots:", formData.numberOfSlots);
-          console.log("tokenPerSlot:", formData.tokenPerSlot);
-          console.log("tokenShare (percentage):", formData.tokenShare);
-          console.log("tokenShare (absolute tokens):", tokenShare);
-          console.log("solLiquidity:", solLiquidity);
-          console.log("tokenLiquidity:", tokenLiquidity);
-          console.log("totalSupply:", formData.totalSupply);
-          
-          createLaunchIx = await getCreateSharedLaunchTx (
-            mintKeypair.publicKey.toBase58(),
-            NATIVE_MINT,
-            Number(formData.decimals),
-            contractOwnerAddress,
-            Number(formData.priceBySol),
-            // Number(formData.slotPrice),
-            // Number(formData.tokenPerSlot),
-            solLiquidity,
-            tokenLiquidity,
-            tokenShare
-          );
-        }
-        allIxs.push(createLaunchIx);
+      if (selectedLaunchType === "single") {
+        // Debug logging to check values
+        console.log("Debug values for single launch:");
+        console.log("solLiquidity:", Number(formData.initialLiquidity));
+        console.log("tokenLiquidity:", tokenLiquidity);
+        console.log("mintKeypair:", mintKeypair.publicKey.toBase58());
+        console.log("NATIVE_MINT:", NATIVE_MINT);
+        console.log("formData.decimals:", Number(formData.decimals));
+        console.log("contractOwnerAddress:", contractOwnerAddress);
 
-        // if (Number(amount) > 0) {
-        //   const buyIx = await getBuyTx(mintKeypair.publicKey.toBase58(), Number(amount), null, 0, 0);
-        //   allIxs.push(buyIx);
-        // }
-
-        const newIxs = allIxs;
-
-        console.log("payerKey:", walletCtx.publicKey!);
-        console.log("Instructions count:", newIxs.length);
-        console.log("Instructions:", newIxs);
-        
-        // Check for undefined PublicKeys in instructions
-        newIxs.forEach((ix, index) => {
-          if (ix && ix.keys) {
-            ix.keys.forEach((key: any, keyIndex: number) => {
-              if (key && key.pubkey && typeof key.pubkey.toBase58 === 'function') {
-                // Valid PublicKey
-              } else {
-                console.error(`Invalid PublicKey at instruction ${index}, key ${keyIndex}:`, key);
-              }
-            });
-          }
-        });
-        
-        const blockhash = (await connection.getLatestBlockhash("finalized")).blockhash;
-        const message = new TransactionMessage({
-          payerKey: walletCtx.publicKey!, 
-          instructions: newIxs, 
-          recentBlockhash: blockhash, 
-        }).compileToV0Message(Object.values({ ...(addLookupTableInfo ?? {}) }));
-        const transaction = new VersionedTransaction(message);
-        transaction.sign([mintKeypair]);
-
-        const txHash = await send(connection, walletCtx, transaction);
-
-        await sleep(1000);
-        console.log("eagle updateToken");
-        const result = await updateToken(
-          formData.tokenName,
-          formData.tokenTicker,
-          formData.tokenDescription,
-          imageUrl,
-          formData.tokenTwitter,
-          formData.tokenTelegram,
-          formData.tokenWebsite,
+        createLaunchIx = await getCreateSingleLaunchTx(
+          Number(formData.initialLiquidity),
+          tokenLiquidity,
           mintKeypair.publicKey.toBase58(),
-          Number(formData.totalSupply),
+          NATIVE_MINT,
           Number(formData.decimals),
-          Number(formData.tradingFee),
-          selectedLaunchType,
-          selectedLaunchType === "single" ? 0 : Number(formData.slotPrice),
-          selectedLaunchType === "single" ? 0 : Number(formData.tokenPerSlot),
-          selectedLaunchType === "single" ? 0 : Number(formData.numberOfSlots),
-          selectedLaunchType === "single" ? Number(formData.initialLiquidity) : Number(formData.slotPrice) * Number(formData.numberOfSlots),
-          selectedLaunchType === "single" ? '' : formData.vestingSchedule,
-          selectedLaunchType === "single" ? false : formData.enableTransferHook,
-          selectedLaunchType === "single" ? false : formData.requireStaking,
-          formData.revokeMintAuth,
-          formData.revokeFreezeAuth,
-          formData.revokeUpdateAuth,
-          formData.burnLpTokens,
-          Number(formData.tokenHold),
-          selectedLaunchType === "single" ? 0 : Number(formData.tokenShare),
-          formData.feeDestination as string,
-          // shared launch
-          Number(formData.targetAmount),
-          Number(formData.tradingPoolPercent),
-          Number(formData.minBuyin),
-          Number(formData.maxBuyin),
-          Number(formData.creatorBuyinShared),
-          formData.launchMode as string,
-          Number(formData.participantsShare),
-          Number(formData.priceBySol),
-          formData.startDate as string,
-          formData.endDate as string
+          contractOwnerAddress
         );
-        
-        console.log("eagle updateToken result", result);
-          if (!result) {
-          toast.dismiss(id);
-          toast.error("Failed to update token info!");
-          return;
-        }
+      } else {
+        // let solLiquidity = Number(formData.slotPrice) * Number(formData.numberOfSlots);
+        let solLiquidity = Number(formData.targetAmount);
 
+        // Debug logging to check values
+        console.log("Debug values for shared launch:");
+        console.log("slotPrice:", formData.slotPrice);
+        console.log("numberOfSlots:", formData.numberOfSlots);
+        console.log("tokenPerSlot:", formData.tokenPerSlot);
+        console.log("tokenShare (percentage):", formData.tokenShare);
+        console.log("tokenShare (absolute tokens):", tokenShare);
+        console.log("solLiquidity:", solLiquidity);
+        console.log("tokenLiquidity:", tokenLiquidity);
+        console.log("totalSupply:", formData.totalSupply);
+
+        createLaunchIx = await getCreateSharedLaunchTx(
+          mintKeypair.publicKey.toBase58(),
+          NATIVE_MINT,
+          Number(formData.decimals),
+          contractOwnerAddress,
+          Number(formData.priceBySol),
+          // Number(formData.slotPrice),
+          // Number(formData.tokenPerSlot),
+          solLiquidity,
+          tokenLiquidity,
+          tokenShare
+        );
+      }
+      allIxs.push(createLaunchIx);
+
+      // if (Number(amount) > 0) {
+      //   const buyIx = await getBuyTx(mintKeypair.publicKey.toBase58(), Number(amount), null, 0, 0);
+      //   allIxs.push(buyIx);
+      // }
+
+      const newIxs = allIxs;
+
+      console.log("payerKey:", walletCtx.publicKey!);
+      console.log("Instructions count:", newIxs.length);
+      console.log("Instructions:", newIxs);
+
+      // Check for undefined PublicKeys in instructions
+      newIxs.forEach((ix, index) => {
+        if (ix && ix.keys) {
+          ix.keys.forEach((key: any, keyIndex: number) => {
+            if (key && key.pubkey && typeof key.pubkey.toBase58 === 'function') {
+              // Valid PublicKey
+            } else {
+              console.error(`Invalid PublicKey at instruction ${index}, key ${keyIndex}:`, key);
+            }
+          });
+        }
+      });
+
+      const blockhash = (await connection.getLatestBlockhash("finalized")).blockhash;
+      const message = new TransactionMessage({
+        payerKey: walletCtx.publicKey!,
+        instructions: newIxs,
+        recentBlockhash: blockhash,
+      }).compileToV0Message(Object.values({ ...(addLookupTableInfo ?? {}) }));
+      const transaction = new VersionedTransaction(message);
+      transaction.sign([mintKeypair]);
+
+      const txHash = await send(connection, walletCtx, transaction);
+
+      await sleep(1000);
+      console.log("eagle updateToken");
+      const result = await updateToken(
+        formData.tokenName,
+        formData.tokenTicker,
+        formData.tokenDescription,
+        imageUrl,
+        formData.tokenTwitter,
+        formData.tokenTelegram,
+        formData.tokenWebsite,
+        mintKeypair.publicKey.toBase58(),
+        Number(formData.totalSupply),
+        Number(formData.decimals),
+        Number(formData.tradingFee),
+        selectedLaunchType,
+        selectedLaunchType === "single" ? 0 : Number(formData.slotPrice),
+        selectedLaunchType === "single" ? 0 : Number(formData.tokenPerSlot),
+        selectedLaunchType === "single" ? 0 : Number(formData.numberOfSlots),
+        selectedLaunchType === "single" ? Number(formData.initialLiquidity) : Number(formData.slotPrice) * Number(formData.numberOfSlots),
+        selectedLaunchType === "single" ? '' : formData.vestingSchedule,
+        selectedLaunchType === "single" ? false : formData.enableTransferHook,
+        selectedLaunchType === "single" ? false : formData.requireStaking,
+        formData.revokeMintAuth,
+        formData.revokeFreezeAuth,
+        formData.revokeUpdateAuth,
+        formData.burnLpTokens,
+        Number(formData.tokenHold),
+        selectedLaunchType === "single" ? 0 : Number(formData.tokenShare),
+        formData.feeDestination as string,
+        // shared launch
+        Number(formData.targetAmount),
+        Number(formData.tradingPoolPercent),
+        Number(formData.minBuyin),
+        Number(formData.maxBuyin),
+        Number(formData.creatorBuyinShared),
+        formData.launchMode as string,
+        Number(formData.participantsShare),
+        Number(formData.priceBySol),
+        formData.startDate as string,
+        formData.endDate as string
+      );
+
+      console.log("eagle updateToken result", result);
+      if (!result) {
         toast.dismiss(id);
-        toast.success(`Created liquidity with token '${formData.tokenName}'`);
+        toast.error("Failed to update token info!");
+        return;
+      }
 
-        if (selectedLaunchType === "single") {
-          navigate(`/token/${mintKeypair.publicKey.toBase58()}`);
-        } else {
-          navigate(`/awaitingtokendetail/${mintKeypair.publicKey.toBase58()}`);
-        }
+      toast.dismiss(id);
+      toast.success(`Created liquidity with token '${formData.tokenName}'`);
+
+      if (selectedLaunchType === "single") {
+        navigate(`/token/${mintKeypair.publicKey.toBase58()}`);
+      } else {
+        navigate(`/awaitingtokendetail/${mintKeypair.publicKey.toBase58()}`);
+      }
       // } else {
       //   const result = await createUtilityTokenRequest(
       //     formData.tokenName,
@@ -442,7 +443,7 @@ export const Create = (): JSX.Element => {
       // configSummary += `• Description: ${formData.tokenDescription.substring(0, 50)}${formData.tokenDescription.length > 50 ? '...' : ''}\n`;
       // configSummary += `• Total Supply: ${parseInt(formData.totalSupply).toLocaleString()} tokens\n`;
       // configSummary += `• Decimals: ${formData.decimals}\n\n`;
-      
+
       // if (formData.tokenWebsite || formData.tokenTwitter || formData.tokenTelegram) {
       //   configSummary += `🔗 Social Links:\n`;
       //   if (formData.tokenWebsite) configSummary += `• Website: ${formData.tokenWebsite}\n`;
@@ -459,7 +460,7 @@ export const Create = (): JSX.Element => {
       //   configSummary += `• Creation Fee: 0.005 SOL (~$1) - cheapest anywhere!\n`;
       //   configSummary += `• No additional fees\n\n`;
       // }
-      
+
       // configSummary += `🔒 Security Configuration:\n`;
       // configSummary += `• Mint Authority: ${formData.revokeMintAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
       // configSummary += `• Freeze Authority: ${formData.revokeFreezeAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
@@ -467,7 +468,7 @@ export const Create = (): JSX.Element => {
       // configSummary += `• LP Tokens: ${formData.burnLpTokens ? '✅ Will be burned (Secure)' : '⚠️ Will NOT be burned (Risky)'}\n\n`;
 
       // alert(configSummary);
-      
+
       // Reset form and go back to discover
       setShowForm(false);
       setSelectedLaunchType(null);
@@ -490,9 +491,9 @@ export const Create = (): JSX.Element => {
 
       {/* Header */}
       <div className="text-center mb-8 md:mb-10 py-6 md:py-10">
-        <h1 
+        <h1
           className="text-3xl md:text-5xl font-black mb-4 bg-gradient-to-r from-[#00ffcc] via-[#7b3ff2] to-[#ff3366] bg-clip-text text-transparent"
-          style={{ 
+          style={{
             backgroundSize: '200% auto',
             animation: 'gradient-shift 3s ease infinite'
           }}
@@ -506,29 +507,27 @@ export const Create = (): JSX.Element => {
 
       {/* Launch Type Selection - Always Visible */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 mb-8 md:mb-10">
-        <div 
-          className={`bg-white/3 backdrop-blur-xl border rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${
-            selectedLaunchType === 'single' 
-              ? 'border-[#00ffcc] shadow-2xl shadow-cyan-400/30' 
+        <div
+          className={`bg-white/3 backdrop-blur-xl border rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${selectedLaunchType === 'single'
+              ? 'border-[#00ffcc] shadow-2xl shadow-cyan-400/30'
               : 'border-white/30 hover:border-[#00ffcc]/50 hover:-translate-y-2 hover:shadow-xl hover:shadow-cyan-400/20'
-          }`}
+            }`}
           onClick={() => selectLaunchType('single')}
         >
-          <div className={`absolute -inset-0.5 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl transition-opacity duration-300 -z-10 ${
-            selectedLaunchType === 'single' ? 'opacity-100' : 'opacity-0'
-          }`} />
-          
+          <div className={`absolute -inset-0.5 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl transition-opacity duration-300 -z-10 ${selectedLaunchType === 'single' ? 'opacity-100' : 'opacity-0'
+            }`} />
+
           <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-5">
             <div className="w-12 h-12 md:w-15 md:h-15 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl flex items-center justify-center text-2xl md:text-3xl">
               ⚡
             </div>
             <h3 className="text-xl md:text-2xl font-bold text-white">Single Launch</h3>
           </div>
-          
+
           <p className="text-sm md:text-base text-gray-300 mb-4 md:mb-5">
             Launch immediately with your own liquidity. Full control, instant deployment.
           </p>
-          
+
           <div className="space-y-2 md:space-y-3 mb-4 md:mb-6">
             {[
               'Instant launch with your liquidity',
@@ -542,35 +541,33 @@ export const Create = (): JSX.Element => {
               </div>
             ))}
           </div>
-          
+
           <div className="bg-cyan-400/10 border border-cyan-400/30 rounded-xl p-3 md:p-4 text-center font-bold text-[#00ffcc] text-sm md:text-base">
             Platform Fee: 0.005 SOL (~$1)
           </div>
         </div>
 
-        <div 
-          className={`bg-white/3 backdrop-blur-xl border rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${
-            selectedLaunchType === 'shared' 
-              ? 'border-[#00ffcc] shadow-2xl shadow-cyan-400/30' 
+        <div
+          className={`bg-white/3 backdrop-blur-xl border rounded-2xl p-4 md:p-8 cursor-pointer transition-all duration-300 relative overflow-hidden ${selectedLaunchType === 'shared'
+              ? 'border-[#00ffcc] shadow-2xl shadow-cyan-400/30'
               : 'border-white/30 hover:border-[#00ffcc]/50 hover:-translate-y-2 hover:shadow-xl hover:shadow-cyan-400/20'
-          }`}
+            }`}
           onClick={() => selectLaunchType('shared')}
         >
-          <div className={`absolute -inset-0.5 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl transition-opacity duration-300 -z-10 ${
-            selectedLaunchType === 'shared' ? 'opacity-100' : 'opacity-0'
-          }`} />
-          
+          <div className={`absolute -inset-0.5 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl transition-opacity duration-300 -z-10 ${selectedLaunchType === 'shared' ? 'opacity-100' : 'opacity-0'
+            }`} />
+
           <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-5">
             <div className="w-12 h-12 md:w-15 md:h-15 bg-gradient-to-br from-[#00ffcc] to-[#7b3ff2] rounded-2xl flex items-center justify-center text-2xl md:text-3xl">
               🤝
             </div>
             <h3 className="text-xl md:text-2xl font-bold text-white">Shared Launch</h3>
           </div>
-          
+
           <p className="text-sm md:text-base text-gray-300 mb-4 md:mb-5">
             Community-funded launch with early backers. Built-in anti-dump protection.
           </p>
-          
+
           <div className="space-y-2 md:space-y-3 mb-4 md:mb-6">
             {[
               'Community-funded liquidity pool',
@@ -584,7 +581,7 @@ export const Create = (): JSX.Element => {
               </div>
             ))}
           </div>
-          
+
           <div className="bg-cyan-400/10 border border-cyan-400/30 rounded-xl p-3 md:p-4 text-center font-bold text-[#00ffcc] text-sm md:text-base">
             Platform Fee: 1% of total raised (only on success)
           </div>
@@ -597,7 +594,7 @@ export const Create = (): JSX.Element => {
           {/* Basic Token Information */}
           <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-4 md:p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
-            
+
             <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 flex items-center gap-3">
               🏷️ Basic Token Information
             </h2>
@@ -620,7 +617,7 @@ export const Create = (): JSX.Element => {
                 />
                 <p className="text-xs text-gray-500 mt-1">Maximum 32 characters</p>
               </div>
-              
+
               <div>
                 <label className="block text-white font-semibold mb-2">
                   Token Symbol <span className="text-red-400">*</span>
@@ -688,7 +685,7 @@ export const Create = (): JSX.Element => {
                     className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-white font-semibold mb-2">Twitter/X</label>
                   <input
@@ -714,7 +711,7 @@ export const Create = (): JSX.Element => {
                     className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white placeholder-gray-500 transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-white font-semibold mb-2">Discord</label>
                   <input
@@ -733,7 +730,7 @@ export const Create = (): JSX.Element => {
           {/* SPL Token Configuration */}
           <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
-            
+
             <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
               ⚙️ SPL Token Configuration
             </h2>
@@ -755,7 +752,7 @@ export const Create = (): JSX.Element => {
                 />
                 <p className="text-xs text-gray-500 mt-1">Total number of tokens to create</p>
               </div>
-              
+
               <div>
                 <FormSelect
                   label="Decimals"
@@ -828,7 +825,7 @@ export const Create = (): JSX.Element => {
           {/* Launch Configuration */}
           <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
-            
+
             <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
               🚀 Launch Configuration
             </h2>
@@ -966,8 +963,9 @@ export const Create = (): JSX.Element => {
                       value={String(formData.launchMode)}
                       onChange={(value) => setFormData({ ...formData, launchMode: value })}
                       options={[
-                        { value: "auto", label: "Auto-launch when target is reached" },
-                        { value: "manual", label: "Manual launch (button press required)" }
+                        { value: "target", label: "Auto-launch when target is reached" },
+                        // { value: "manual", label: "Manual launch (button press required)" }
+                        { value: "time", label: "Right after end date and time" }
                       ]}
                     />
                   </div>
@@ -989,7 +987,12 @@ export const Create = (): JSX.Element => {
 
                 {/* Launch Timing */}
                 <div>
-                  <h4 className="text-white font-semibold mb-4">Launch Timing (Optional)</h4>
+                  <h4 className="text-white font-semibold mb-4">
+                    Participation Timing
+                    {
+                      formData.launchMode === 'target' ? ' (Optional)' : <span className="text-red-400"> *</span>
+                    }
+                  </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <label className="block text-white font-semibold mb-2">Start Date & Time (UTC)</label>
@@ -1022,7 +1025,7 @@ export const Create = (): JSX.Element => {
           {selectedLaunchType === 'shared' && (
             <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
-              
+
               <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
                 🛡️ Anti-Dump Protection
               </h2>
@@ -1242,7 +1245,7 @@ export const Create = (): JSX.Element => {
           {/* Trading Fees */}
           <div className="bg-white/3 backdrop-blur-xl border border-white/30 rounded-3xl p-8 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2]" />
-            
+
             <h2 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
               💰 Trading Fees
             </h2>
@@ -1278,7 +1281,7 @@ export const Create = (): JSX.Element => {
                 <p className="text-xs text-gray-500 mt-1">Fee applied to both buy and sell transactions</p>
               </div>
             )}
-            
+
             {formData.enableTradingFees && (
               <div className="mt-6">
                 <FormSelect
@@ -1302,8 +1305,8 @@ export const Create = (): JSX.Element => {
               {selectedLaunchType === 'single' ? '0.005 SOL' : '1%'}
             </div>
             <div className="text-gray-400 text-sm">
-              {selectedLaunchType === 'single' 
-                ? 'Platform fee for Single Launch (~$1)' 
+              {selectedLaunchType === 'single'
+                ? 'Platform fee for Single Launch (~$1)'
                 : 'Platform fee from total raised (only on successful launch)'
               }
             </div>
@@ -1311,13 +1314,13 @@ export const Create = (): JSX.Element => {
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center">
-            <button 
+            <button
               onClick={() => navigate('/')}
               className="px-6 md:px-8 py-3 md:py-4 bg-transparent border-2 border-[#00ffcc] rounded-2xl text-[#00ffcc] font-bold transition-all duration-300 hover:bg-cyan-400/10 hover:shadow-lg hover:shadow-cyan-400/30 text-sm md:text-base"
             >
               ← Back
             </button>
-            <button 
+            <button
               onClick={handleCreateCoin}
               disabled={!formData.tokenName || !formData.tokenTicker}
               className="px-6 md:px-8 py-3 md:py-4 bg-gradient-to-r from-[#00ffcc] to-[#7b3ff2] rounded-2xl text-[#0a0a0f] font-bold transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-cyan-400/40 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
