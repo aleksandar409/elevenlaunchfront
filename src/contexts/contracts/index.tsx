@@ -267,13 +267,6 @@ export const contract_createSingleLaunchTx = async (
 
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, vaultKey, true, TOKEN_2022_PROGRAM_ID);
 
-    console.log("eagle creator = ", creator.toBase58())
-    console.log("eagle mainState = ", mainStateKey.toBase58())
-    console.log("eagle vaultKey = ", vaultKey.toBase58())
-    console.log("eagle baseMint = ", baseMint.toBase58())
-    console.log("eagle creatorBaseAta = ", creatorBaseAta.toBase58())
-    console.log("eagle reserverBaseAta = ", reserverBaseAta.toBase58())
-
     const ix = await program.methods
         .createSingleLaunch({ solLiquidity: solLiquidityAmount, tokenLiquidity: tokenLiquidityAmount })
         .accounts({
@@ -343,7 +336,6 @@ export const contract_createSharedLaunchTx = async (
     const tokenShareAmount = new BN(Number(tokenShare.toFixed(decimals)) * (10 ** decimals));
     const endTime = new BN(Math.floor(Date.now() + 86400 * 30 * 1000));
 
-    console.log("eagle priceBySol = ", priceBySol)
     const ix = await program.methods
         .createSharedLaunch({ 
             priceBySol: new BN(priceBySol),
@@ -380,7 +372,7 @@ export const contract_buyTx = async (walletCtx: AnchorWallet | undefined, baseTo
         console.error("Invalid wallet");
         throw new WalletNotConnectedError();
     }
-    console.log("contract_buyTx ::: ", "walletCtx = ", walletCtx.publicKey.toBase58(), "baseToken = ", baseToken, "solAmount = ", solAmount);
+    // console.log("contract_buyTx ::: ", "walletCtx = ", walletCtx.publicKey.toBase58(), "baseToken = ", baseToken, "solAmount = ", solAmount);
 
     const buyer = walletCtx.publicKey;
     const program = getProgram(walletCtx);

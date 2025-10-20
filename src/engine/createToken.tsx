@@ -91,7 +91,7 @@ const createMetadata = async (
     updateAuthority: PublicKey,
     tokenMetadata: TokenMetadata
 ) => {
-    console.log(`Creating metadata with mint ${mint}...`);
+    // console.log(`Creating metadata with mint ${mint}...`);
 
     try {
         // transaction to create metadata account
@@ -204,8 +204,6 @@ export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreatio
         const {imageUrl, metadataUri} = await uploadMetadataOnPinata(
             formData
         );
-        console.log('imageUrl:', imageUrl);
-        console.log('metadataUri:', metadataUri);
 
         // on-chain metadata format
         const tokenMetadata = {
@@ -216,7 +214,6 @@ export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreatio
             uri: metadataUri,
             additionalMetadata: [] as (readonly [string, string])[]
         };
-        console.log('tokenMetadata:', tokenMetadata);
 
         /* Step 2 - Create mint (feeAuthority disabled) */
         const { ixs: createMintIxs } = await createMint(
@@ -231,8 +228,6 @@ export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreatio
             tokenMetadata
         );
         createIxs.push(...createMintIxs);
-        console.log('  mint instructions:', createMintIxs);
-        console.log('  mint:', mintKeypair.publicKey.toBase58());
 
         // Create metadata
         const createMetadataIx = await createMetadata(
@@ -251,15 +246,15 @@ export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreatio
             Number(formData.decimals)
         );
         createIxs = [...createIxs, ...mintIxs];
-        console.log('  mint token instructions:', mintIxs);
-        console.log('  minted tokens to owner');
+        // console.log('  mint token instructions:', mintIxs);
+        // console.log('  minted tokens to owner');
 
         if (formData.revokeMintAuth) {
             /* Step 4 - Revoke mintAuthority */
             const revokeIx = await revokeMintAuthority(mintKeypair.publicKey, walletCtx.publicKey);
             createIxs.push(revokeIx);
-            console.log('  revoke mint authority instruction:', revokeIx);
-            console.log('  revoked mintAuthority');
+            // console.log('  revoke mint authority instruction:', revokeIx);
+            // console.log('  revoked mintAuthority');
         }
 
         if (formData.revokeUpdateAuth) {
@@ -269,8 +264,8 @@ export const createToken = async(walletCtx: AnchorWallet, formData: TokenCreatio
             // console.log('  revoked updateAuthority');
         }
 
-        console.log('  Final createIxs count:', createIxs.length);
-        console.log('  Final createIxs:', createIxs);
+        // console.log('  Final createIxs count:', createIxs.length);
+        // console.log('  Final createIxs:', createIxs);
         return { mintKeypair, imageUrl, createIxs };
     } catch (err) {
         console.error(`Failed to create token: ${err}`);

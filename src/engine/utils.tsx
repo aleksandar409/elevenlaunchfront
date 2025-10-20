@@ -95,7 +95,7 @@ export async function getTokenBalance(owner: any, mint: any) {
             return tokenAccountInfo.amount;
         }
     } catch (err) {
-        console.log("tokenAccountInfo:", err);
+        // console.log("tokenAccountInfo:", err);
         return 0;
     }
 }

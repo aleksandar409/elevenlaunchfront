@@ -99,8 +99,8 @@ export const AwaitingTokenDetail = (): JSX.Element => {
 
     const [token, setTokenInfo] = useState<TokenInfo | null>(null);
     const [buyers, setBuyersInfo] = useState<any[]>([]);
-    console.log("awaitingtokendetail token ==== ", token)
-    console.log("awaitingtokendetail buyers ==== ", buyers)
+    // console.log("awaitingtokendetail token ==== ", token)
+    // console.log("awaitingtokendetail buyers ==== ", buyers)
     const navigate = useNavigate();
 
     const contractContext = useContract();
@@ -261,9 +261,9 @@ export const AwaitingTokenDetail = (): JSX.Element => {
 
             const newIxs = allIxs;
 
-            console.log("payerKey:", walletCtx.publicKey!);
-            console.log("Instructions count:", newIxs.length);
-            console.log("Instructions:", newIxs);
+            // console.log("payerKey:", walletCtx.publicKey!);
+            // console.log("Instructions count:", newIxs.length);
+            // console.log("Instructions:", newIxs);
 
             // Check for undefined PublicKeys in instructions
             newIxs.forEach((ix, index) => {

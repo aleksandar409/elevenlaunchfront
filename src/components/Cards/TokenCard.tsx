@@ -10,7 +10,7 @@ interface TokenCardProps {
 }
 
 export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) => {
-  console.log("token", token);
+  // console.log("token", token);
   const isAwaiting = type === 'awaiting';
   const awaitingToken = token as AwaitingToken;
   const launchedToken = token as LaunchedToken;

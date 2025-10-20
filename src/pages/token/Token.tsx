@@ -266,9 +266,6 @@ export const TokenPage = (): JSX.Element => {
       const mintInfo = await getMint(connection, new PublicKey(addr), 'confirmed', TOKEN_2022_PROGRAM_ID);
       const tfc = getTransferFeeConfig(mintInfo);
       const auth = tfc?.withdrawWithheldAuthority;
-      console.log("auth = ", auth?.toBase58());
-      console.log("walletCtx = ", walletCtx?.publicKey?.toBase58());
-      console.log("walletCtx === auth = ", walletCtx?.publicKey?.toBase58() === auth?.toBase58());
       setWithdrawAuth(auth?.toBase58());
     }
 
@@ -327,7 +324,7 @@ export const TokenPage = (): JSX.Element => {
       // let leftLivetimeStr = getPassedTime(result.livetime);
       // setLeftLiveTimeStr(leftLivetimeStr);
 
-      console.log("token result ==== ", result)
+      // console.log("token result ==== ", result)
       setTokenInfo(result)
       setIsSingleLaunch(result.type === "single")
     }
@@ -335,7 +332,7 @@ export const TokenPage = (): JSX.Element => {
 
   const getUserTradeInfo = async () => {
     const userInfo = await getUserInfo(addr);
-    console.log("user info ==== ", Number(userInfo.slot))
+    // console.log("user info ==== ", Number(userInfo.slot))
     if (userInfo) {
       setUserClaimable(Number(userInfo.slot));
     }
@@ -436,7 +433,6 @@ export const TokenPage = (): JSX.Element => {
   };
 
   const onTrade = () => {
-    console.log("eagle tokenInfo = ", tokenInfo)
     if (!walletCtx) {
       toast.error('No Wallet Connected!');
       return;
@@ -1959,17 +1955,17 @@ function WithdrawFeeDialog({ isWithdrawFeeDialogOpen, setIsWithdrawFeeDialogOpen
   decimals: number;
   feeDestination: string;
 }) {
-  console.log("feeDestination = ", feeDestination);
+  // console.log("feeDestination = ", feeDestination);
   const walletCtx = useAnchorWallet();
 
   const [totalFeeAmount, setTotalFeeAmount] = useState<number>(0);
   const [accountsToWithdrawFrom, setAccountsToWithdrawFrom] = useState<PublicKey[]>([]);
 
   useEffect(() => {
-    console.log("isWithdrawFeeDialogOpen = ", isWithdrawFeeDialogOpen);
-    console.log("tokenMint = ", new PublicKey(tokenMint));
+    // console.log("isWithdrawFeeDialogOpen = ", isWithdrawFeeDialogOpen);
+    // console.log("tokenMint = ", new PublicKey(tokenMint));
     const fetchWithdrawFeeInfo = async () => {
-      console.log("fetchWithdrawFeeInfo");
+      // console.log("fetchWithdrawFeeInfo");
       const allAccounts = await connection.getProgramAccounts(TOKEN_2022_PROGRAM_ID, {
         commitment: 'confirmed',
         filters: [
@@ -1981,7 +1977,7 @@ function WithdrawFeeDialog({ isWithdrawFeeDialogOpen, setIsWithdrawFeeDialogOpen
           },
         ],
       });
-      console.log("allAccounts = ", allAccounts);
+      // console.log("allAccounts = ", allAccounts);
 
       const accountsToWithdrawFrom: PublicKey[] = [];
       let totalFeeAmount = 0;
@@ -1990,12 +1986,12 @@ function WithdrawFeeDialog({ isWithdrawFeeDialogOpen, setIsWithdrawFeeDialogOpen
         const transferFeeAmount = getTransferFeeAmount(account);
         totalFeeAmount += Number(transferFeeAmount?.withheldAmount);
         if (transferFeeAmount !== null && transferFeeAmount.withheldAmount > BigInt(0)) {
-          console.log("accountInfo.pubkey = ", accountInfo.pubkey.toBase58());
+          // console.log("accountInfo.pubkey = ", accountInfo.pubkey.toBase58());
           accountsToWithdrawFrom.push(accountInfo.pubkey);
         }
       }
-      console.log("accountsToWithdrawFrom = ", accountsToWithdrawFrom);
-      console.log("totalFeeAmount = ", totalFeeAmount);
+      // console.log("accountsToWithdrawFrom = ", accountsToWithdrawFrom);
+      // console.log("totalFeeAmount = ", totalFeeAmount);
       setTotalFeeAmount(Number(totalFeeAmount) / (10 ** decimals));
       setAccountsToWithdrawFrom(accountsToWithdrawFrom);
     }
@@ -2032,7 +2028,7 @@ function WithdrawFeeDialog({ isWithdrawFeeDialogOpen, setIsWithdrawFeeDialogOpen
         TOKEN_2022_PROGRAM_ID
       );
 
-      console.log("associatedToken = ", associatedToken.toBase58());
+      // console.log("associatedToken = ", associatedToken.toBase58());
 
       const ixs0 = [
         createAssociatedTokenAccountIdempotentInstruction(

@@ -170,11 +170,7 @@ export const Create = (): JSX.Element => {
   // }, [formData.tokenPerSlot, formData.numberOfSlots, formData.totalSupply, selectedLaunchType]);
 
   useEffect(() => {
-    console.log("eagle formData.participantsShare = ", formData.participantsShare)
-    console.log("eagle formData.targetAmount = ", formData.targetAmount)
-    console.log("eagle formData.totalSupply = ", formData.totalSupply)
     if (selectedLaunchType === 'shared' && formData.participantsShare && formData.targetAmount) {
-      console.log("eagle parseInt((Number(formData.targetAmount) * LAMPORTS_PER_SOL / (Number(formData.totalSupply) * Number(formData.participantsShare) / 100)).toString()).toString() = ", parseInt((Number(formData.targetAmount) * LAMPORTS_PER_SOL / (Number(formData.totalSupply) * Number(formData.participantsShare) / 100)).toString()).toString())
       setFormData(prev => ({
         ...prev,
         priceBySol: parseInt((Number(formData.targetAmount) * LAMPORTS_PER_SOL / (Number(formData.totalSupply) * Number(formData.participantsShare) / 100)).toString()).toString()
@@ -305,13 +301,13 @@ export const Create = (): JSX.Element => {
 
       if (selectedLaunchType === "single") {
         // Debug logging to check values
-        console.log("Debug values for single launch:");
-        console.log("solLiquidity:", Number(formData.initialLiquidity));
-        console.log("tokenLiquidity:", tokenLiquidity);
-        console.log("mintKeypair:", mintKeypair.publicKey.toBase58());
-        console.log("NATIVE_MINT:", NATIVE_MINT);
-        console.log("formData.decimals:", Number(formData.decimals));
-        console.log("contractOwnerAddress:", contractOwnerAddress);
+        // console.log("Debug values for single launch:");
+        // console.log("solLiquidity:", Number(formData.initialLiquidity));
+        // console.log("tokenLiquidity:", tokenLiquidity);
+        // console.log("mintKeypair:", mintKeypair.publicKey.toBase58());
+        // console.log("NATIVE_MINT:", NATIVE_MINT);
+        // console.log("formData.decimals:", Number(formData.decimals));
+        // console.log("contractOwnerAddress:", contractOwnerAddress);
 
         createLaunchIx = await getCreateSingleLaunchTx(
           Number(formData.initialLiquidity),
@@ -324,17 +320,6 @@ export const Create = (): JSX.Element => {
       } else {
         // let solLiquidity = Number(formData.slotPrice) * Number(formData.numberOfSlots);
         let solLiquidity = Number(formData.targetAmount);
-
-        // Debug logging to check values
-        console.log("Debug values for shared launch:");
-        console.log("slotPrice:", formData.slotPrice);
-        console.log("numberOfSlots:", formData.numberOfSlots);
-        console.log("tokenPerSlot:", formData.tokenPerSlot);
-        console.log("tokenShare (percentage):", formData.tokenShare);
-        console.log("tokenShare (absolute tokens):", tokenShare);
-        console.log("solLiquidity:", solLiquidity);
-        console.log("tokenLiquidity:", tokenLiquidity);
-        console.log("totalSupply:", formData.totalSupply);
 
         createLaunchIx = await getCreateSharedLaunchTx(
           mintKeypair.publicKey.toBase58(),
@@ -357,10 +342,6 @@ export const Create = (): JSX.Element => {
       // }
 
       const newIxs = allIxs;
-
-      console.log("payerKey:", walletCtx.publicKey!);
-      console.log("Instructions count:", newIxs.length);
-      console.log("Instructions:", newIxs);
 
       // Check for undefined PublicKeys in instructions
       newIxs.forEach((ix, index) => {
@@ -387,7 +368,6 @@ export const Create = (): JSX.Element => {
       const txHash = await send(connection, walletCtx, transaction);
 
       await sleep(1000);
-      console.log("eagle updateToken");
       const result = await updateToken(
         formData.tokenName,
         formData.tokenTicker,
@@ -428,7 +408,6 @@ export const Create = (): JSX.Element => {
         formData.endDate as string
       );
 
-      console.log("eagle updateToken result", result);
       if (!result) {
         toast.dismiss(id);
         toast.error("Failed to update token info!");
