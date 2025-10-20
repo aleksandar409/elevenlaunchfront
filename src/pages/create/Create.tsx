@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useAnchorWallet } from "@solana/wallet-adapter-react";
 import { toast } from "react-toastify"
 import { useLocation } from "react-router-dom";
@@ -23,9 +23,17 @@ import FormSelect from '../../components/Forms/FormSelect';
 import FormCheckbox from '../../components/Forms/FormCheckbox';
 import { TokenCreationForm } from '../../types';
 import BackButton from "../../components/ui/backButton";
+import { RefreshContext } from '../../contexts/RefreshContext';
+import { getTokenBalance } from "../../engine/utils";
+
+const useRefresh = () => {
+  const { fast, slow } = useContext(RefreshContext)
+  return { fastRefresh: fast, slowRefresh: slow }
+}
 
 export const Create = (): JSX.Element => {
   const location = useLocation();
+  const { fastRefresh } = useRefresh();
   const uploadimgurl = import.meta.env.VITE_PUBLIC_IMG_UPLOAD_URL;
 
   const walletCtx = useAnchorWallet();
@@ -49,6 +57,7 @@ export const Create = (): JSX.Element => {
 
   const [selectedLaunchType, setSelectedLaunchType] = useState<'shared' | 'single' | null>(null);
   const [userInfo, setUserInfo] = useState<any>(null);
+  const [solBalance, setSolBalance] = useState<number>(0);
   const [contractOwnerAddress, setContractOwnerAddress] = useState<string | null>(null);
 
   const [showForm, setShowForm] = useState(false);
@@ -131,6 +140,14 @@ export const Create = (): JSX.Element => {
     setFormData({ ...formData, launchType: type });
     setShowForm(true);
   };
+
+  useEffect(() => {
+    if (walletCtx?.publicKey !== null) {
+      getTokenBalance(walletCtx?.publicKey, NATIVE_MINT).then((balance) => {
+        setSolBalance(Number(balance) / LAMPORTS_PER_SOL);
+      });
+    }
+  }, [fastRefresh])
 
   // Calculate Token Share percentage automatically based on Tokens Per Slot and Number of Slots
   // useEffect(() => {
@@ -231,6 +248,22 @@ export const Create = (): JSX.Element => {
     }
     if (!formData.tokenDescription) {
       toast.error('No description!')
+      return
+    }
+    if (selectedLaunchType === "single" && parseFloat(formData.initialLiquidity) < 0.1) {
+      toast.error('Initial liquidity must be greater than 0.1 SOL!')
+      return
+    }
+    if (selectedLaunchType === "single" && parseFloat(formData.initialLiquidity) > solBalance) {
+      toast.error('Insufficient SOL balance! You have ' + solBalance + ' SOL, but you need ' + parseFloat(formData.initialLiquidity) + ' SOL to add to liquidity pool.')
+      return
+    }
+    if (formData.launchMode === 'time' && !formData.startDate) {
+      toast.error('No start date!')
+      return
+    }
+    if (formData.launchMode === 'time' && !formData.endDate) {
+      toast.error('No end date!')
       return
     }
 
@@ -637,7 +670,7 @@ export const Create = (): JSX.Element => {
             </div>
 
             <div className="mt-6">
-              <label className="block text-white font-semibold mb-2">Token Image</label>
+              <label className="block text-white font-semibold mb-2">Token Image <span className="text-red-400">*</span></label>
               <input
                 type="file"
                 name="tokenImage"
@@ -657,7 +690,7 @@ export const Create = (): JSX.Element => {
             </div>
 
             <div className="mt-6">
-              <label className="block text-white font-semibold mb-2">Description</label>
+              <label className="block text-white font-semibold mb-2">Description <span className="text-red-400">*</span></label>
               <textarea
                 name="tokenDescription"
                 value={formData.tokenDescription}
@@ -854,18 +887,18 @@ export const Create = (): JSX.Element => {
                 </div>
 
                 <div>
-                  <label className="block text-white font-semibold mb-2">Creator (your) Buy-in (SOL)</label>
+                  <label className="block text-white font-semibold mb-2">SOL for Initial Liquidity Pool <span className="text-red-400">*</span></label>
                   <input
                     type="number"
                     name="creatorBuyinSingle"
                     value={formData.initialLiquidity}
                     onChange={(e) => setFormData({ ...formData, initialLiquidity: e.target.value })}
-                    min="0"
+                    min="0.1"
                     step="0.1"
                     placeholder="0.0"
                     className="w-full p-4 bg-white/5 border border-white/30 rounded-xl text-white transition-all duration-300 focus:border-[#00ffcc] focus:shadow-lg focus:shadow-cyan-400/20 focus:bg-white/30"
                   />
-                  <p className="text-xs text-gray-500 mt-1">Optional. Amount of SOL you want to invest in your own token</p>
+                  <p className="text-xs text-gray-500 mt-1">Required. Amount of SOL you want to add to liquidity pool. Minimum 0.1 SOL</p>
                 </div>
               </div>
             )}

@@ -179,7 +179,7 @@ export const TokenCard: React.FC<TokenCardProps> = ({ token, type, onClick }) =>
         <button className={`px-4 md:px-6 py-2 md:py-2.5 bg-gradient-to-r from-cyan-400 to-purple-600 border-none rounded-xl text-slate-900 font-bold cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/40 text-sm md:text-base ${
           trustMeter?.class === 'grade-b' ? 'from-yellow-500 to-orange-500' :
           trustMeter?.class === 'grade-c' ? 'from-orange-500 to-red-500' :
-          trustMeter?.class === 'grade-d' ? 'from-red-500 to-red-700' : ''
+          trustMeter?.class === 'grade-d' ? 'from-cyan-400 to-purple-600' : ''
         }`}>
           {isAwaiting ? 'Participate' : 'Trade'}
         </button>
