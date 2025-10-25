@@ -132,7 +132,7 @@ export const Create = (): JSX.Element => {
     { value: '3', label: '3 decimals' },
     { value: '6', label: '6 decimals (Standard)' },
     { value: '9', label: '9 decimals (Recommended)' },
-    { value: '18', label: '18 decimals (Ethereum style)' },
+    // { value: '18', label: '18 decimals (Ethereum style)' },
   ];
 
   const selectLaunchType = (type: 'shared' | 'single') => {
@@ -776,7 +776,7 @@ export const Create = (): JSX.Element => {
                     { value: "3", label: "3 decimals" },
                     { value: "6", label: "6 decimals (Standard)" },
                     { value: "9", label: "9 decimals (Recommended)" },
-                    { value: "18", label: "18 decimals (Ethereum style)" }
+                    // { value: "18", label: "18 decimals (Ethereum style)" }
                   ]}
                   required
                 />

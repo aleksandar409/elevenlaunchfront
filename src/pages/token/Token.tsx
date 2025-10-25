@@ -212,7 +212,7 @@ export const TokenPage = (): JSX.Element => {
     if (addr !== undefined && walletCtx?.publicKey !== null && tokenInfo) {
       getTokenBalance(walletCtx?.publicKey, new PublicKey(addr)).then((balance) => {
         // console.log("token balance ::: ", balance)
-        setTokenBalance(Number(balance) / (10 ** TOKEN_DECIMALS));
+        setTokenBalance(Number(balance) / (10 ** tokenInfo?.decimals));
       });
       getTokenBalance(walletCtx?.publicKey, NATIVE_MINT).then((balance) => {
         // console.log("sol balance ::: ", balance)
@@ -392,7 +392,7 @@ export const TokenPage = (): JSX.Element => {
       }
       else {
         inputMint = addr;
-        inputMintAmount = new BN(Math.trunc(Number(amount) * (10 ** TOKEN_DECIMALS)));
+        inputMintAmount = new BN(Math.trunc(Number(amount) * (10 ** tokenInfo?.decimals)));
       }
       // console.log("inputMint === ", inputMint, ", inputMintAmount === ", inputMintAmount.toString(), ", amount === ", amount, ", mode === ", mode, ", isBuy === ", isBuy);
       // console.log("tokenInfo.raydiumpoolid === ", tokenInfo.raydiumpoolid);
@@ -459,7 +459,7 @@ export const TokenPage = (): JSX.Element => {
     // console.log("outputAmount === ", outputAmount);
     // console.log("created.totalTokenSupply === ", Number(created.totalTokenSupply));
     // console.log("tokenInfo.tokenBalance === ", tokenBalance);
-    if ((Number(created.totalTokenSupply) / 10 ** TOKEN_DECIMALS / 10) < (outputAmount + tokenBalance)) {
+    if ((Number(created.totalTokenSupply) / 10 ** tokenInfo?.decimals / 10) < (outputAmount + tokenBalance)) {
       setTokenResult(<div className="text-red-500">Can't hold over 10% of total tokens</div>);
     } else {
       setTokenResult(null);
@@ -517,7 +517,7 @@ export const TokenPage = (): JSX.Element => {
 
   const calculateOutputAmount = (percent: number) => {
     // console.log("created === ", created);
-    const outputTokenAmount = Math.trunc((Number(amount) * (Number(created.realBaseReserves) + Number(created.virtBaseReserves)) / 10 ** TOKEN_DECIMALS) / ((Number(created.virtQuoteReserves) + Number(created.realQuoteReserves)) / LAMPORTS_PER_SOL + Number(amount)));
+    const outputTokenAmount = Math.trunc((Number(amount) * (Number(created.realBaseReserves) + Number(created.virtBaseReserves)) / 10 ** tokenInfo?.decimals) / ((Number(created.virtQuoteReserves) + Number(created.realQuoteReserves)) / LAMPORTS_PER_SOL + Number(amount)));
     return outputTokenAmount * percent;
   }
 

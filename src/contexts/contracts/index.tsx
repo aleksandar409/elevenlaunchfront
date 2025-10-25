@@ -262,8 +262,43 @@ export const contract_createSingleLaunchTx = async (
         throw new Error("Invalid vaultKey: must be a PublicKey");
     }
 
-    const solLiquidityAmount = new BN(Number(solLiquidity.toFixed(9)) * (10 ** 9));
-    const tokenLiquidityAmount = new BN(Number(tokenLiquidity.toFixed(decimals)) * (10 ** decimals));
+    console.log("solLiquidity:", solLiquidity, typeof solLiquidity);
+    console.log("tokenLiquidity:", tokenLiquidity, typeof tokenLiquidity);
+    console.log("decimals:", decimals, typeof decimals);
+    
+    // Debug the calculation steps
+    const solFixed = solLiquidity.toFixed(9);
+    const solNumber = Number(solFixed);
+    const solMultiplier = 10 ** 9;
+    const solResult = solNumber * solMultiplier;
+    console.log("solFixed:", solFixed, "solNumber:", solNumber, "solMultiplier:", solMultiplier, "solResult:", solResult);
+    
+    const tokenFixed = tokenLiquidity.toFixed(decimals);
+    const tokenNumber = Number(tokenFixed);
+    const tokenMultiplier = 10 ** decimals;
+    const tokenResult = tokenNumber * tokenMultiplier;
+    console.log("tokenFixed:", tokenFixed, "tokenNumber:", tokenNumber, "tokenMultiplier:", tokenMultiplier, "tokenResult:", tokenResult);
+    
+    // Handle large numbers by using BN for the calculation to avoid scientific notation
+    const tokenLiquidityBN = new BN(tokenNumber.toString());
+    const multiplierBN = new BN(tokenMultiplier.toString());
+    const tokenResultBN = tokenLiquidityBN.mul(multiplierBN);
+    console.log("tokenResultBN:", tokenResultBN.toString());
+
+    // Validate results before creating BN
+    if (!Number.isFinite(solResult) || solResult < 0) {
+        throw new Error(`Invalid solResult: ${solResult}. solLiquidity: ${solLiquidity}, solFixed: ${solFixed}, solNumber: ${solNumber}`);
+    }
+    if (!Number.isFinite(tokenResult) || tokenResult < 0) {
+        throw new Error(`Invalid tokenResult: ${tokenResult}. tokenLiquidity: ${tokenLiquidity}, decimals: ${decimals}, tokenFixed: ${tokenFixed}, tokenNumber: ${tokenNumber}`);
+    }
+    
+    console.log("solResult:", solResult.toString());
+    console.log("tokenResultBN:", tokenResultBN.toString());
+    
+    // Use the properly calculated BN values
+    const solLiquidityAmount = new BN(solResult.toString());
+    const tokenLiquidityAmount = tokenResultBN;
 
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, vaultKey, true, TOKEN_2022_PROGRAM_ID);
 

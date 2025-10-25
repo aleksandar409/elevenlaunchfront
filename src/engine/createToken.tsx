@@ -1,4 +1,3 @@
-import { TOKEN_DECIMALS } from "./consts";
 import { connection } from "./config";
 import { Keypair, 
     SystemProgram, 
