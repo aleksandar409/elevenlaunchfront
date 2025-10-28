@@ -548,7 +548,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
                                         ['Min Buy Amount', `${token.minBuyin} SOL`],
                                         ['Max Buy Amount', `${token.maxBuyin} SOL`],
                                         ['Platform Fee', '1.0% (on success only)'],
-                                        ['Creator Liquidity', '1.5 SOL']
+                                        // ['Creator Liquidity', '1.5 SOL']
                                     ].map(([label, value]) => (
                                         <div key={label} className="flex justify-between py-3 border-b border-white/10 last:border-b-0">
                                             <span className="text-slate-400 font-medium">{label}</span>
