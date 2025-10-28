@@ -559,7 +559,7 @@ export const TokenPage = (): JSX.Element => {
                   const inputElement = document.getElementById('copy-ca') as HTMLInputElement | null;
                   const inputValue = inputElement ? inputElement.value : '';
                   navigator.clipboard.writeText(inputValue);
-                  alert('Content copied to clipboard');
+                  toast.success('Content copied to clipboard');
                 }}
               >
                 copy
@@ -649,7 +649,7 @@ export const TokenPage = (): JSX.Element => {
                   const inputElement = document.getElementById('copy-ca') as HTMLInputElement | null;
                   const inputValue = inputElement ? inputElement.value : '';
                   navigator.clipboard.writeText(inputValue);
-                  alert('Content copied to clipboard');
+                  toast.success('Content copied to clipboard');
                 }}
               >
                 copy

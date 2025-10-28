@@ -365,11 +365,55 @@ export const contract_createSharedLaunchTx = async (
     }
 
     const reserverBaseAta = getAssociatedTokenAddressSync(baseMint, poolStateKey, true, TOKEN_2022_PROGRAM_ID);
+    
+    // Use proper BigNumber calculations to avoid precision issues
     // const tokenPerSlotAmount = new BN(Number(tokenPerSlot.toFixed(decimals)) * (10 ** decimals));
-    const hardcapAmount = new BN(Number(hardcap.toFixed(decimals)) * LAMPORTS_PER_SOL);
-    const tokenLiqAmount = new BN(Number(tokenLiq.toFixed(decimals)) * (10 ** decimals));
-    const tokenShareAmount = new BN(Number(tokenShare.toFixed(decimals)) * (10 ** decimals));
+    
+    // Calculate hardcap using BN for large numbers
+    const hardcapFixed = hardcap.toFixed(9);
+    const hardcapNumber = Number(hardcapFixed);
+    const hardcapMultiplier = LAMPORTS_PER_SOL;
+    const hardcapResult = hardcapNumber * hardcapMultiplier;
+    
+    // Calculate tokenLiq using BN for large numbers
+    const tokenLiqFixed = tokenLiq.toFixed(decimals);
+    const tokenLiqNumber = Number(tokenLiqFixed);
+    const tokenLiqMultiplier = 10 ** decimals;
+    const tokenLiqResult = tokenLiqNumber * tokenLiqMultiplier;
+    
+    // Calculate tokenShare using BN for large numbers
+    const tokenShareFixed = tokenShare.toFixed(decimals);
+    const tokenShareNumber = Number(tokenShareFixed);
+    const tokenShareMultiplier = 10 ** decimals;
+    const tokenShareResult = tokenShareNumber * tokenShareMultiplier;
+    
+    // Handle large numbers by using BN for the calculation to avoid scientific notation
+    const hardcapBN = new BN(hardcapNumber.toString());
+    const hardcapMultiplierBN = new BN(hardcapMultiplier.toString());
+    const hardcapAmount = hardcapBN.mul(hardcapMultiplierBN);
+    
+    const tokenLiqBN = new BN(tokenLiqNumber.toString());
+    const tokenLiqMultiplierBN = new BN(tokenLiqMultiplier.toString());
+    const tokenLiqAmount = tokenLiqBN.mul(tokenLiqMultiplierBN);
+    
+    const tokenShareBN = new BN(tokenShareNumber.toString());
+    const tokenShareMultiplierBN = new BN(tokenShareMultiplier.toString());
+    const tokenShareAmount = tokenShareBN.mul(tokenShareMultiplierBN);
+    
+    // Validate results before using
+    if (!Number.isFinite(hardcapResult) || hardcapResult < 0) {
+        throw new Error(`Invalid hardcapResult: ${hardcapResult}. hardcap: ${hardcap}, hardcapFixed: ${hardcapFixed}, hardcapNumber: ${hardcapNumber}`);
+    }
+    if (!Number.isFinite(tokenLiqResult) || tokenLiqResult < 0) {
+        throw new Error(`Invalid tokenLiqResult: ${tokenLiqResult}. tokenLiq: ${tokenLiq}, decimals: ${decimals}, tokenLiqFixed: ${tokenLiqFixed}, tokenLiqNumber: ${tokenLiqNumber}`);
+    }
+    if (!Number.isFinite(tokenShareResult) || tokenShareResult < 0) {
+        throw new Error(`Invalid tokenShareResult: ${tokenShareResult}. tokenShare: ${tokenShare}, decimals: ${decimals}, tokenShareFixed: ${tokenShareFixed}, tokenShareNumber: ${tokenShareNumber}`);
+    }
     const endTime = new BN(Math.floor(Date.now() + 86400 * 30 * 1000));
+
+    console.log("tokenLiqAmount:", tokenLiqAmount.toString());
+    console.log("tokenShareAmount:", tokenShareAmount.toString());
 
     const ix = await program.methods
         .createSharedLaunch({ 

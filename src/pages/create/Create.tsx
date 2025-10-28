@@ -226,7 +226,7 @@ export const Create = (): JSX.Element => {
 
   const handleCreateCoin = async () => {
     if (!walletCtx || !walletCtx.publicKey) {
-      alert('Please connect your wallet first!');
+      toast.error('Please connect your wallet first!');
       return;
     }
 
@@ -479,7 +479,7 @@ export const Create = (): JSX.Element => {
       // configSummary += `• Update Authority: ${formData.revokeUpdateAuth ? '✅ Revoked (Secure)' : '⚠️ NOT Revoked (Risky)'}\n`;
       // configSummary += `• LP Tokens: ${formData.burnLpTokens ? '✅ Will be burned (Secure)' : '⚠️ Will NOT be burned (Risky)'}\n\n`;
 
-      // alert(configSummary);
+      // toast.success(configSummary);
 
       // Reset form and go back to discover
       setShowForm(false);

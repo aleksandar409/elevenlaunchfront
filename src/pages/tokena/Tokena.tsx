@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from "react-toastify";
 import { AlertCircle, Upload, Calendar, Lock, Flame, Shield, DollarSign, Users, Rocket, Info, X } from 'lucide-react';
 import FormSelect from '../../components/Forms/FormSelect';
 
@@ -10,25 +11,25 @@ export const TokenCreationPage = (): JSX.Element => {
     tokenSymbol: '',
     tokenImage: null,
     description: '',
-    
+
     // SPL Configuration
     totalSupply: '1000000000',
     decimals: '9',
     revokeMint: false,
     revokeFreeze: false,
     revokeUpdate: false,
-    
+
     // Liquidity Options
     liquidityOption: 'none', // 'burn', 'lock', 'none'
     lockDuration: 30,
     lockUnit: 'days',
-    
+
     // Single Launch
     creatorBuyIn: '',  // SOL amount creator wants to invest
     specifyTokenDistribution: false,  // Toggle for custom distribution
     liquidityPoolPercent: 100,  // Default 100% to LP if not specified
     creatorTokenPercent: 0,
-    
+
     // Shared Launch
     targetAmount: '',
     minBuyIn: '',
@@ -39,20 +40,20 @@ export const TokenCreationPage = (): JSX.Element => {
     autoLaunch: true,
     startDate: '',
     endDate: '',
-    
+
     // Social Links
     website: '',
     discord: '',
     twitter: '',
     telegram: '',
-    
+
     // Protection Features
     antiDumpEnabled: false,
     antiDumpType: 'timeRelease', // 'timeRelease' or 'gradual'
     antiDumpHours: 24,
     antiDumpGradualPercent: 10,
     antiDumpGradualInterval: 6,
-    
+
     sniperProtectionEnabled: false,
     launchFeePercent: 99,
     sniperDuration: 5,
@@ -62,7 +63,7 @@ export const TokenCreationPage = (): JSX.Element => {
     refundToPresale: true,
     refundToSpecified: false,
     specifiedWallets: '',
-    
+
     tradingFeesEnabled: false,
     buyFeePercent: 0,
     sellFeePercent: 0,
@@ -126,7 +127,7 @@ export const TokenCreationPage = (): JSX.Element => {
         newErrors.participantsShare = 'Trading pool and participants share must equal 100%';
       }
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -186,11 +187,10 @@ export const TokenCreationPage = (): JSX.Element => {
             <div className="grid md:grid-cols-2 gap-4">
               <button
                 onClick={() => setLaunchType('single')}
-                className={`p-6 rounded-xl border-2 transition-all ${
-                  launchType === 'single'
+                className={`p-6 rounded-xl border-2 transition-all ${launchType === 'single'
                     ? 'border-purple-500 bg-purple-500/10'
                     : 'border-gray-700 hover:border-purple-500/50'
-                }`}
+                  }`}
               >
                 <h3 className="text-xl font-semibold text-white mb-2">Single Launch</h3>
                 <p className="text-gray-400 text-sm mb-2">
@@ -201,14 +201,13 @@ export const TokenCreationPage = (): JSX.Element => {
                   <div className="text-gray-500">+ Your optional SOL buy-in</div>
                 </div>
               </button>
-              
+
               <button
                 onClick={() => setLaunchType('shared')}
-                className={`p-6 rounded-xl border-2 transition-all ${
-                  launchType === 'shared'
+                className={`p-6 rounded-xl border-2 transition-all ${launchType === 'shared'
                     ? 'border-purple-500 bg-purple-500/10'
                     : 'border-gray-700 hover:border-purple-500/50'
-                }`}
+                  }`}
               >
                 <h3 className="text-xl font-semibold text-white mb-2">Shared Launch</h3>
                 <p className="text-gray-400 text-sm mb-2">
@@ -223,7 +222,7 @@ export const TokenCreationPage = (): JSX.Element => {
             {/* Basic Token Information */}
             <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-purple-500/20">
               <h2 className="text-2xl font-semibold text-white mb-6">Token Information</h2>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -239,7 +238,7 @@ export const TokenCreationPage = (): JSX.Element => {
                   />
                   {errors.tokenName && <p className="text-red-400 text-xs mt-1">{errors.tokenName}</p>}
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
                     Token Symbol *
@@ -301,7 +300,7 @@ export const TokenCreationPage = (): JSX.Element => {
                       Set your initial investment and configure token distribution
                     </p>
                   </div>
-                  
+
                   <div className="space-y-4">
                     {/* Info Box */}
                     <div className="p-3 bg-blue-900/10 border border-blue-500/20 rounded-lg">
@@ -311,7 +310,7 @@ export const TokenCreationPage = (): JSX.Element => {
                         <br />• <strong>Initial Liquidity Buy:</strong> Token distribution (default: 100% to LP)
                       </p>
                     </div>
-                    
+
                     {/* Creator Buy-in Amount */}
                     <div>
                       <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -332,7 +331,7 @@ export const TokenCreationPage = (): JSX.Element => {
                         No minimum/maximum required. You can launch with 0 SOL (only platform fee required)
                       </p>
                     </div>
-                    
+
                     {/* Initial Liquidity Buy - Token Distribution */}
                     <div className="border-t border-gray-700 pt-4">
                       <div className="mb-2">
@@ -341,7 +340,7 @@ export const TokenCreationPage = (): JSX.Element => {
                           Choose % of tokens going to liquidity pool vs your wallet. If not selected, 100% goes to LP.
                         </p>
                       </div>
-                      
+
                       <label className="flex items-center mb-3">
                         <input
                           type="checkbox"
@@ -362,7 +361,7 @@ export const TokenCreationPage = (): JSX.Element => {
                           Customize token distribution (Optional)
                         </span>
                       </label>
-                      
+
                       {!formData.specifyTokenDistribution && (
                         <div className="ml-8 p-3 bg-gray-900/50 rounded-lg border border-yellow-500/20">
                           <div className="flex items-center text-sm text-yellow-400 mb-1">
@@ -377,7 +376,7 @@ export const TokenCreationPage = (): JSX.Element => {
                           </p>
                         </div>
                       )}
-                      
+
                       {formData.specifyTokenDistribution && (
                         <div className="ml-8 space-y-3">
                           <div>
@@ -402,14 +401,14 @@ export const TokenCreationPage = (): JSX.Element => {
                               className="w-full"
                             />
                           </div>
-                          
+
                           <div className="flex justify-between items-center p-3 bg-gray-900/50 rounded-lg">
                             <span className="text-sm text-gray-400">To Your Wallet:</span>
                             <span className="text-sm font-medium text-green-400">{formData.creatorTokenPercent}%</span>
                           </div>
                         </div>
                       )}
-                      
+
                       <div className="mt-3 p-3 bg-blue-900/20 border border-blue-500/30 rounded-lg">
                         <p className="text-xs text-blue-300">
                           💡 <strong>How it works:</strong>
@@ -428,7 +427,7 @@ export const TokenCreationPage = (): JSX.Element => {
                           )}
                         </p>
                       </div>
-                      
+
                       {/* Visual Summary */}
                       {(formData.creatorBuyIn && parseFloat(formData.creatorBuyIn) > 0) && (
                         <div className="mt-4 p-4 bg-gradient-to-r from-purple-900/20 to-pink-900/20 rounded-lg border border-purple-500/30">
@@ -465,7 +464,7 @@ export const TokenCreationPage = (): JSX.Element => {
             {/* SPL Token Configuration */}
             <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-purple-500/20">
               <h2 className="text-2xl font-semibold text-white mb-6">SPL Token Configuration</h2>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -480,7 +479,7 @@ export const TokenCreationPage = (): JSX.Element => {
                   />
                   {errors.totalSupply && <p className="text-red-400 text-xs mt-1">{errors.totalSupply}</p>}
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
                     Decimals
@@ -508,7 +507,7 @@ export const TokenCreationPage = (): JSX.Element => {
                   />
                   <span className="text-gray-300">Revoke Mint Authority (Cannot mint more tokens)</span>
                 </label>
-                
+
                 <label className="flex items-center">
                   <input
                     type="checkbox"
@@ -519,7 +518,7 @@ export const TokenCreationPage = (): JSX.Element => {
                   />
                   <span className="text-gray-300">Revoke Freeze Authority (Cannot freeze accounts)</span>
                 </label>
-                
+
                 <label className="flex items-center">
                   <input
                     type="checkbox"
@@ -547,7 +546,7 @@ export const TokenCreationPage = (): JSX.Element => {
                     />
                     <span className="text-gray-300">No action</span>
                   </label>
-                  
+
                   <label className="flex items-center">
                     <input
                       type="radio"
@@ -562,7 +561,7 @@ export const TokenCreationPage = (): JSX.Element => {
                       Burn LP tokens (Permanent liquidity)
                     </span>
                   </label>
-                  
+
                   <label className="flex items-center">
                     <input
                       type="radio"
@@ -577,7 +576,7 @@ export const TokenCreationPage = (): JSX.Element => {
                       Lock LP tokens
                     </span>
                   </label>
-                  
+
                   {formData.liquidityOption === 'lock' && (
                     <div className="ml-8 flex items-center space-x-3">
                       <input
@@ -614,7 +613,7 @@ export const TokenCreationPage = (): JSX.Element => {
                   <Users className="mr-3 text-purple-400" />
                   Shared Launch Configuration
                 </h2>
-                
+
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -631,7 +630,7 @@ export const TokenCreationPage = (): JSX.Element => {
                     />
                     {errors.targetAmount && <p className="text-red-400 text-xs mt-1">{errors.targetAmount}</p>}
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
                       Creator Buy-in (SOL)
@@ -664,7 +663,7 @@ export const TokenCreationPage = (): JSX.Element => {
                     />
                     {errors.minBuyIn && <p className="text-red-400 text-xs mt-1">{errors.minBuyIn}</p>}
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
                       Maximum Buy-in (SOL) *
@@ -698,7 +697,7 @@ export const TokenCreationPage = (): JSX.Element => {
                     />
                     {errors.tradingPoolPercent && <p className="text-red-400 text-xs mt-1">{errors.tradingPoolPercent}</p>}
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
                       Participants Share %
@@ -742,7 +741,7 @@ export const TokenCreationPage = (): JSX.Element => {
                       className="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"
                     />
                   </div>
-                  
+
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
                       End Date (Optional)
@@ -765,7 +764,7 @@ export const TokenCreationPage = (): JSX.Element => {
                 <Shield className="mr-3 text-purple-400" />
                 Protection Features
               </h2>
-              
+
               {/* Anti-dump Protection (not for single launch) */}
               {launchType === 'shared' && (
                 <div className="mb-6 pb-6 border-b border-gray-700">
@@ -780,7 +779,7 @@ export const TokenCreationPage = (): JSX.Element => {
                     <span className="text-gray-300 font-medium">Enable Anti-dump Protection</span>
                     <Info className="w-4 h-4 ml-2 text-gray-500" />
                   </label>
-                  
+
                   {formData.antiDumpEnabled && (
                     <div className="ml-8 space-y-4">
                       <div>
@@ -811,7 +810,7 @@ export const TokenCreationPage = (): JSX.Element => {
                           </div>
                         )}
                       </div>
-                      
+
                       <div>
                         <label className="flex items-center mb-3">
                           <input
@@ -880,7 +879,7 @@ export const TokenCreationPage = (): JSX.Element => {
                 {formData.tradingFeesEnabled && (
                   <p className="ml-8 text-yellow-400 text-sm">Cannot enable with trading fees</p>
                 )}
-                
+
                 {formData.sniperProtectionEnabled && (
                   <div className="ml-8 space-y-4">
                     <div className="grid md:grid-cols-2 gap-4">
@@ -898,7 +897,7 @@ export const TokenCreationPage = (): JSX.Element => {
                           className="w-full px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"
                         />
                       </div>
-                      
+
                       <div>
                         <label className="block text-sm text-gray-400 mb-2">
                           Duration (minutes)
@@ -913,7 +912,7 @@ export const TokenCreationPage = (): JSX.Element => {
                         />
                       </div>
                     </div>
-                    
+
                     <div>
                       <label className="block text-sm text-gray-400 mb-2">
                         Afterwards Trading Fee %
@@ -929,7 +928,7 @@ export const TokenCreationPage = (): JSX.Element => {
                         className="w-32 px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"
                       />
                     </div>
-                    
+
                     <div>
                       <FormSelect
                         label="Fee Destination"
@@ -945,7 +944,7 @@ export const TokenCreationPage = (): JSX.Element => {
                         selectClassName="w-full px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none appearance-none"
                       />
                     </div>
-                    
+
                     <div>
                       <label className="flex items-center mb-3">
                         <input
@@ -957,7 +956,7 @@ export const TokenCreationPage = (): JSX.Element => {
                         />
                         <span className="text-gray-300">Refund launch fees to wallets</span>
                       </label>
-                      
+
                       {formData.refundLaunchFees && (
                         <div className="ml-8 space-y-2">
                           <label className="flex items-center">
@@ -970,7 +969,7 @@ export const TokenCreationPage = (): JSX.Element => {
                             />
                             <span className="text-gray-400 text-sm">Pre-sale wallets</span>
                           </label>
-                          
+
                           <label className="flex items-center">
                             <input
                               type="checkbox"
@@ -981,7 +980,7 @@ export const TokenCreationPage = (): JSX.Element => {
                             />
                             <span className="text-gray-400 text-sm">Specified wallets</span>
                           </label>
-                          
+
                           {formData.refundToSpecified && (
                             <textarea
                               name="specifiedWallets"
@@ -1018,7 +1017,7 @@ export const TokenCreationPage = (): JSX.Element => {
                 {formData.sniperProtectionEnabled && (
                   <p className="ml-8 text-yellow-400 text-sm">Cannot enable with sniper protection</p>
                 )}
-                
+
                 {formData.tradingFeesEnabled && (
                   <div className="ml-8 grid md:grid-cols-2 gap-4">
                     <div>
@@ -1036,7 +1035,7 @@ export const TokenCreationPage = (): JSX.Element => {
                         className="w-full px-3 py-2 bg-gray-900/50 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none"
                       />
                     </div>
-                    
+
                     <div>
                       <label className="block text-sm text-gray-400 mb-2">
                         Sell Fee %
@@ -1060,7 +1059,7 @@ export const TokenCreationPage = (): JSX.Element => {
             {/* Social Links */}
             <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-purple-500/20">
               <h2 className="text-2xl font-semibold text-white mb-6">Social Links (Optional)</h2>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -1075,7 +1074,7 @@ export const TokenCreationPage = (): JSX.Element => {
                     placeholder="https://example.com"
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
                     Twitter
@@ -1089,7 +1088,7 @@ export const TokenCreationPage = (): JSX.Element => {
                     placeholder="@username"
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
                     Discord
@@ -1103,7 +1102,7 @@ export const TokenCreationPage = (): JSX.Element => {
                     placeholder="https://discord.gg/..."
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
                     Telegram
@@ -1170,7 +1169,7 @@ export const TokenCreationPage = (): JSX.Element => {
                 <X className="w-6 h-6" />
               </button>
             </div>
-            
+
             <div className="space-y-4 text-gray-300">
               <div className="bg-gray-900/50 rounded-lg p-4">
                 <h3 className="font-semibold text-white mb-2">Token Details</h3>
@@ -1190,16 +1189,16 @@ export const TokenCreationPage = (): JSX.Element => {
                   )}
                 </div>
               </div>
-              
+
               <div className="bg-gray-900/50 rounded-lg p-4">
                 <h3 className="font-semibold text-white mb-2">Estimated Fees</h3>
                 <div className="text-sm">{calculatePlatformFee()}</div>
               </div>
-              
+
               <div className="flex gap-4 mt-6">
                 <button
                   onClick={() => {
-                    alert('Token launched successfully! 🎉');
+                    toast.success('Token launched successfully! 🎉');
                     setShowPreview(false);
                   }}
                   className="flex-1 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg text-white font-semibold"

@@ -207,7 +207,7 @@ export const AwaitingTokenDetail = (): JSX.Element => {
 
     const handleBuy = async () => {
         if (!walletCtx || !walletCtx.publicKey) {
-            alert('Please connect your wallet first!');
+            toast.error('Please connect your wallet first!');
             return;
         }
 
